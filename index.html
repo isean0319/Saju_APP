@@ -8579,6 +8579,215 @@
       return { year, yg, tenS, tenB, grpS, summary: grpNote[grpS] || '흐름을 차분히 살피며 균형을 잡기 좋은 해입니다.', notes: notes.slice(0, 5) };
     }
 
+    function buildRealLifeGuideSection(chart, topGrp, lowGrp, climate) {
+      const dInfo = CHAR_INFO[chart.dayStem] || {};
+      const dayEl = dInfo.el || 'earth';
+      const lowEl = chart.lowEl || 'water';
+      const topName = (topGrp && topGrp[0]) ? topGrp[0] : '비겁';
+      const lowName = (lowGrp && lowGrp[0]) ? lowGrp[0] : '인성';
+      const season = (climate && climate.season) ? climate.season : '봄';
+
+      const CAREER_BY_EL = {
+        wood: {
+          title: '성장 · 기획 · 교육의 결',
+          fields: ['교육·강의·코칭', '콘텐츠 기획·출판', '디자인·건축·조경', '상담·심리·육성', '친환경·라이프스타일 브랜드'],
+          workMode: '처음 씨앗을 심고 키워 가는 단계에서 에너지가 크게 올라요.'
+        },
+        fire: {
+          title: '표현 · 소통 · 무대의 결',
+          fields: ['미디어·영상·방송', '마케팅·홍보·브랜딩', '공연·예능·스토리텔링', 'IT 서비스·트렌드 기획', '조명·미식·카페/공간 연출'],
+          workMode: '사람의 시선이 모이거나 분위기를 환하게 바꾸는 활동에서 빛나요.'
+        },
+        earth: {
+          title: '신뢰 · 연결 · 기반의 결',
+          fields: ['부동산·공간 운영·인테리어', '프로젝트 조율·운영 관리', '상담·중재·커뮤니티 운영', '요리·건강·웰니스 케어', '아카이브·기록·플랫폼 기획'],
+          workMode: '흩어진 조각을 모아 오래 가는 토대를 다지는 데 강점이 있어요.'
+        },
+        metal: {
+          title: '분석 · 완성 · 기준의 결',
+          fields: ['데이터·금융·회계·세무', '개발·엔지니어링·품질 설계', '법무·규정·전문 컨설팅', '의료·정밀 기술·장인 공예', '편집·비평·프로덕트 고도화'],
+          workMode: '복잡한 문제를 깔끔한 기준으로 정리해 완성도를 높이는 일에 잘 맞아요.'
+        },
+        water: {
+          title: '통찰 · 유연 · 흐름의 결',
+          fields: ['연구·전략·리서치', '글쓰기·번역·지식 큐레이션', '여행·무역·글로벌 교류', '예술·음악·감성 콘텐츠', '네트워크·유통·아이디어 중개'],
+          workMode: '경계를 자유롭게 넘나들며 숨은 흐름과 맥락을 읽어 내는 데 탁월해요.'
+        }
+      };
+
+      const CAREER_BY_GRP = {
+        비겁: {
+          style: '내 속도로 주도권을 쥐고 움직이는 독립형',
+          addFields: ['1인 브랜드·창업·프리랜서', '스포츠·액티비티·현장 리더십'],
+          tip: '누군가의 지시만 따르기보다 작은 영역이라도 직접 결정할 수 있을 때 몰입도가 2배로 올라가요.'
+        },
+        식상: {
+          style: '만들고 표현하며 즐거움을 나누는 창작형',
+          addFields: ['크리에이터·스튜디오·공방', '기획·개발·실전 제작'],
+          tip: '머릿속 아이디어를 글, 그림, 말, 결과물로 바로 꺼내 보는 활동이 가장 오래 가는 원동력이에요.'
+        },
+        재성: {
+          style: '현실 감각으로 결과를 연결하는 실행형',
+          addFields: ['커머스·비즈니스·매장 운영', '자산 관리·실용 서비스'],
+          tip: '눈에 보이는 성과나 누군가에게 실제로 도움이 되는 가치가 분명할수록 꾸준히 힘이 붙어요.'
+        },
+        관성: {
+          style: '약속과 신뢰를 지켜 품격을 쌓는 조율형',
+          addFields: ['전문 자격·공공·제도 설계', '운영 총괄·품질·신뢰 관리'],
+          tip: '분명한 목표와 기준이 있는 환경에서 책임감을 발휘할 때 주변의 두터운 신뢰가 자연스럽게 따라와요.'
+        },
+        인성: {
+          style: '깊이 탐구하고 따뜻하게 품는 연구·돌봄형',
+          addFields: ['지식 연구·자격 취득·아카이브', '치유·교육·문서/기획 자문'],
+          tip: '서둘러 결론을 내리기보다 충분히 읽고 소화할 시간이 주어질 때 가장 빛나는 통찰이 나와요.'
+        }
+      };
+
+      const STUDY_BY_GRP = {
+        비겁: '혼자만의 목표와 데드라인을 정하고, 직접 손으로 풀며 부딪쳐 익히는 실전 방식이 잘 맞아요.',
+        식상: '읽고 끝내기보다 블로그·노트·말로 누군가에게 설명해 보며 아웃풋을 낼 때 기억이 오래 남아요.',
+        재성: '목표 점수·자격·실생활 활용처처럼 “어디에 쓰이는지”가 뚜렷하면 집중력이 단숨에 올라가요.',
+        관성: '주간 계획표와 체크리스트를 만들어 정해진 시간에 꾸준히 반복하는 루틴형 공부가 강점이에요.',
+        인성: '원리와 큰 흐름부터 차분히 이해하고, 조용한 공간에서 깊이 파고들수록 실력이 단단하게 쌓여요.'
+      };
+
+      const LOW_GRP_NUDGE = {
+        비겁: '가끔은 주변 의견을 잠시 끄고 “내가 진짜 원하는 선택” 하나를 먼저 정해 보세요.',
+        식상: '완벽한 준비를 기다리기보다 60%만 된 아이디어라도 가볍게 꺼내 표현해 보면 길이 열려요.',
+        재성: '멋진 생각 뒤에 “언제, 얼마만큼, 어떻게 마무리할지” 한 줄만 덧붙여 보면 실행력이 살아나요.',
+        관성: '스스로를 조이기보다 지키기 쉬운 작은 약속 하루 1개부터 시작해 리듬을 잡아 보세요.',
+        인성: '계속 달리기만 하기보다 아무것도 하지 않고 멍때리는 회복 시간을 일정표에 꼭 넣어 주세요.'
+      };
+
+      const MONEY_BY_GRP = {
+        비겁: '마음에 꽂히면 과감히 쓰는 편이라, 자동이체로 먼저 묶어 두고 남은 금액을 자유롭게 쓰는 구조가 편해요.',
+        식상: '취향·경험·배움에 돈을 아끼지 않는 편이에요. 즐거움 예산과 저축 통장을 따로 나누면 죄책감 없이 즐길 수 있어요.',
+        재성: '가격 대비 효용과 흐름을 잘 읽는 감각이 있어요. 큰 그림의 목표 자산을 정해 두면 불필요한 지출이 자연히 줄어요.',
+        관성: '계획적이고 안정적인 관리를 선호해요. 고정 지출과 비상금을 단단히 세워 두면 마음이 가장 편안해져요.',
+        인성: '소유보다 안정과 여유를 중시해요. 지출 내역을 가볍게 기록만 해 두어도 흐름이 한눈에 정리돼요.'
+      };
+
+      const MONEY_BY_EL = {
+        wood: '성장·강의·도구처럼 나를 키우는 투자에 특히 보람을 느껴요.',
+        fire: '분위기·만남·기분 전환 지출이 늘기 쉬워 “기쁜 지출 한도”를 정해 두면 좋아요.',
+        earth: '집·건강·생활 기반을 단단히 하는 소비가 장기적으로 만족도가 높아요.',
+        metal: '질 좋은 물건 하나를 오래 쓰는 미니멀·정선 소비가 잘 어울려요.',
+        water: '여행·경험·유연한 현금 흐름을 확보해 둘수록 마음의 여유가 커져요.'
+      };
+
+      const HOBBY_BY_LOW_EL = {
+        wood: {
+          hobby: '식물 가꾸기 · 숲길 산책 · 스트레칭 · 드로잉/글쓰기',
+          exercise: '요가, 필라테스, 가벼운 조깅처럼 몸을 길게 펴고 호흡을 키우는 움직임',
+          rest: '아침 햇살 아래 창문을 열고 기지개를 켜는 5분 루틴'
+        },
+        fire: {
+          hobby: '햇볕 산책 · 사진 찍기 · 요리/베이킹 · 공연·전시 관람',
+          exercise: '댄스, 유산소, 배드민턴처럼 땀이 살짝 나며 기분이 밝아지는 운동',
+          rest: '저녁에 따뜻한 조명과 좋아하는 음악을 켜고 하루를 환기하는 시간'
+        },
+        earth: {
+          hobby: '도예/손공예 · 집밥 만들기 · 정리정돈 · 동네 산책',
+          exercise: '걷기, 등산, 코어·맨몸 근력처럼 땅을 단단히 딛는 안정적인 운동',
+          rest: '따뜻한 차 한 잔과 규칙적인 식사·수면으로 몸의 중심을 맞추는 휴식'
+        },
+        metal: {
+          hobby: '악기·정밀 공예 · 독서 메모 · 퍼즐/체스 · 미니멀 정리',
+          exercise: '웨이트, 복싱, 호흡 명상처럼 리듬과 집중이 또렷한 운동',
+          rest: '책상 위를 비우고 조용한 소음을 줄여 머릿속을 선명하게 정리하는 시간'
+        },
+        water: {
+          hobby: '반신욕/스파 · 바다/호수 보기 · 수채화/음악 감상 · 멍때리기',
+          exercise: '수영, 아쿠아로빅, 밤 산책, 유연성 중심 스트레칭',
+          rest: '스마트폰을 잠시 멀리 두고 따뜻한 물로 긴장을 천천히 녹여 주는 저녁'
+        }
+      };
+
+      const SPACE_BY_LOW_EL = {
+        wood: {
+          travel: '초록 숲이 깊은 산자락 · 수목원 · 정원 카페',
+          desk: '작은 화분 하나, 우드 톤 소품, 햇살이 스며드는 창가 자리'
+        },
+        fire: {
+          travel: '햇빛이 밝은 해안 마을 · 활기 있는 시장과 야경 명소',
+          desk: '따뜻한 전구색 스탠드, 포인트 소품, 시야가 탁 트인 밝은 벽면'
+        },
+        earth: {
+          travel: '고즈넉한 한옥 마을 · 탁 트인 들판 · 온천과 힐링 숙소',
+          desk: '베이지·아이보리 톤 패브릭, 안정감 있는 머그잔, 묵직한 수납함'
+        },
+        metal: {
+          travel: '모던한 미술관·건축 여행 · 공기 맑은 고지대 전망대',
+          desk: '여백을 남긴 깔끔한 상판, 메탈/화이트 톤 필기구, 선 정리 클립'
+        },
+        water: {
+          travel: '조용한 바다·강변 · 물소리 들리는 계곡 · 비 오는 날의 북카페',
+          desk: '네이비·블루 톤 소품, 물컵이나 텀블러 상시 배치, 은은한 디퓨저'
+        }
+      };
+
+      const SEASON_VIBE = {
+        봄: '새로운 시작과 호기심이 살아나는 계절의 기운이라, 가볍게 시도해 볼 수 있는 작은 프로젝트가 특히 잘 맞아요.',
+        여름: '열정과 생기가 넘치는 계절의 기운이라, 중간중간 시원하게 식혀 주는 휴식 타이밍이 완성도를 지켜 줘요.',
+        가을: '결실과 정리가 돋보이는 계절의 기운이라, 이것저것 벌이기보다 핵심 하나를 깊게 다듬을 때 빛나요.',
+        겨울: '내면의 지혜가 깊어지는 계절의 기운이라, 조용히 충전하며 쌓아 둔 실력이 결정적인 순간에 힘을 발휘해요.'
+      };
+      const seasonKey = Object.keys(SEASON_VIBE).find(k => season.includes(k)) || '봄';
+
+      const cEl = CAREER_BY_EL[dayEl];
+      const cGrp = CAREER_BY_GRP[topName];
+      const mergedFields = [...new Set([...cEl.fields.slice(0, 3), ...cGrp.addFields])];
+      const hb = HOBBY_BY_LOW_EL[lowEl];
+      const sp = SPACE_BY_LOW_EL[lowEl];
+
+      return `
+        <!-- ⑦ 실생활 접목 가이드 -->
+        <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-[#2D6A4F]">⑦ 실생활 접목 · 적성 · 활동 · 라이프스타일</h3>
+            <span class="text-[11px] text-[#666E68]">${dInfo.elName ? dInfo.elName.split('(')[0] : EL_NAME[dayEl]} 일간 × ${topName} 중심 × ${seasonKey} 계절</span>
+          </div>
+
+          <div class="rounded-xl bg-[#E8F3EE] border border-[#B7DEC9] p-3.5 space-y-2 text-xs leading-relaxed text-[#1E563E]">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span class="font-bold text-sm">어울리는 진로 · 활동 분야</span>
+              <span class="px-2 py-0.5 rounded-full bg-white/80 text-[10px] font-bold text-[#2D6A4F]">${cEl.title}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${mergedFields.map(f => `<span class="px-2.5 py-1 rounded-lg bg-white border border-[#B7DEC9]/80 text-[11px] font-semibold text-[#1E563E]">${f}</span>`).join('')}
+            </div>
+            <p>${cEl.workMode} 특히 <strong>${cGrp.style}</strong> 성향이 더해져, ${cGrp.tip}</p>
+            <p class="text-[11px] text-[#2D6A4F]/90">${SEASON_VIBE[seasonKey]}</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs leading-relaxed">
+            <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 space-y-1.5 text-[#48504B]">
+              <div class="font-bold text-[#1F2421]">몰입 · 공부 스타일</div>
+              <p>${STUDY_BY_GRP[topName]}</p>
+              <p class="text-[11px] text-[#666E68]">보완 팁(${lowName}): ${LOW_GRP_NUDGE[lowName]}</p>
+            </div>
+            <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 space-y-1.5 text-[#48504B]">
+              <div class="font-bold text-[#1F2421]">돈 · 소비 리듬</div>
+              <p>${MONEY_BY_GRP[topName]}</p>
+              <p class="text-[11px] text-[#666E68]">${MONEY_BY_EL[dayEl]}</p>
+            </div>
+            <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 space-y-1 text-[#48504B]">
+              <div class="font-bold text-[#1F2421]">${EL_NAME[lowEl]} 채우는 취미 · 운동 & 휴식</div>
+              <div><strong>취미:</strong> ${hb.hobby}</div>
+              <div><strong>운동:</strong> ${hb.exercise}</div>
+              <div><strong>휴식:</strong> ${hb.rest}</div>
+            </div>
+            <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 space-y-1 text-[#48504B]">
+              <div class="font-bold text-[#1F2421]">추천 여행 분위기 & 공간 포인트</div>
+              <div><strong>여행:</strong> ${sp.travel}</div>
+              <div><strong>책상·집:</strong> ${sp.desk}</div>
+              <div class="text-[11px] text-[#666E68] pt-0.5">부족한 ${EL_NAME[lowEl]} 기운을 억지로 채우기보다 기분 좋은 배경처럼 살짝 곁들여 보세요.</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-[#666E68]">※ 적성과 라이프스타일 제안은 사주의 기질 조합을 일상 언어로 풀어낸 참고 지도예요. 지금 마음이 끌리는 활동 하나부터 가볍게 실험해 보세요.</p>
+        </article>`;
+    }
+
     function buildCompatibilitySection(selfChart, spouseChart, commonBranches) {
       if (!spouseChart) return '';
       const selfPack = getElementHabitPack(selfChart.lowEl);
@@ -8636,7 +8845,7 @@
       return `
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-[#2D6A4F]">⑦ 두 사람 인연 · 교차 리포트</h3>
+            <h3 class="text-sm font-bold text-[#2D6A4F]">⑧ 두 사람 인연 · 교차 리포트</h3>
             <span class="text-[11px] text-[#666E68]">${escapeAttr(selfChart.name)} · ${escapeAttr(spouseChart.name)}</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs leading-relaxed">
@@ -8926,6 +9135,8 @@
           </div>
           <p class="text-[11px] text-[#666E68]">※ 사주는 정해진 길흉이 아니라 나답게 편안해지는 리듬을 찾는 참고 지도입니다. 마음에 드는 습관 하나만 가볍게 시도해 보세요.</p>
         </article>
+
+        ${buildRealLifeGuideSection(chart, topGrp, lowGrp, climate)}
 
         ${buildCompatibilitySection(selfChart, spouseChart, commonBranches)}
       `;
