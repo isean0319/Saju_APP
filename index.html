@@ -379,7 +379,11 @@ strong, b { font-weight: 700; }
 .md\:flex { display:flex; }
 .md\:hidden { display:none; }
 }
-</style>
+    details.report-acc > summary { list-style: none; cursor: pointer; }
+    details.report-acc > summary::-webkit-details-marker { display: none; }
+    details.report-acc[open] > summary .acc-chev { transform: rotate(180deg); }
+    .acc-chev { transition: transform 0.2s ease; display: inline-block; }
+  </style>
   <style>
     :root {
       --bg: #FAF8F3;
@@ -9888,6 +9892,44 @@ strong, b { font-weight: 700; }
         </div>`;
     }
 
+    function calcGyeokguk(chart) {
+      const mBranch = chart.monthBranch;
+      const hidden = (typeof JIJANGGAN !== 'undefined' && JIJANGGAN[mBranch]) ? JIJANGGAN[mBranch] : [];
+      const stems = chart.pillars.filter(p => p.stem && p.label !== '일주').map(p => p.stem);
+      let chosenStem = hidden.length ? hidden[hidden.length - 1] : null;
+      let reason = '월지 본기 기준';
+      for (let i = hidden.length - 1; i >= 0; i--) {
+        if (stems.includes(hidden[i])) {
+          chosenStem = hidden[i];
+          reason = `월지 지장간(${chosenStem}) 천간 투출`;
+          break;
+        }
+      }
+      if (!chosenStem) return { name: '일반 격국', ten: '', reason: '월지 기준 참고', desc: '타고난 계절의 흐름을 참고해 균형을 찾는 기본 명식이에요.' };
+      const ten = getTenGod(chart.dayStem, chosenStem);
+      let name = `${ten}격`;
+      if (ten === '비견') name = '건록격';
+      else if (ten === '겁재') name = '양인격';
+      const descMap = {
+        '정관': '원칙·약속·신뢰를 바탕으로 차근차근 자리를 다져 가는 단정한 결입니다.',
+        '편관': '위기 대응력과 책임감이 뚜렷해 어려운 과제 앞에서도 중심을 잡는 힘입니다.',
+        '정재': '꼼꼼한 현실 감각과 성실함으로 일상의 안정을 탄탄히 쌓아 가는 결입니다.',
+        '편재': '흐름을 읽는 유연함과 넓은 시야로 새로운 기회를 포착하는 활기찬 결입니다.',
+        '정인': '배움·이해·따뜻한 돌봄으로 주변과 나를 지혜롭게 채워 가는 결입니다.',
+        '편인': '남다른 통찰과 직관력으로 깊이 있는 관심사를 탐구해 내는 섬세한 결입니다.',
+        '식신': '꾸준한 표현력과 여유로운 감각으로 좋아하는 일을 오래 키워 가는 결입니다.',
+        '상관': '예리한 안목과 창의적인 말·글로 기존의 틀을 새롭게 다듬어 가는 결입니다.',
+        '건록격': '스스로의 힘으로 길을 열고 자립심을 지켜 가는 단단한 중심의 결입니다.',
+        '양인격': '강한 추진력과 흔들림 없는 뚝심으로 목표를 향해 밀고 나가는 결입니다.'
+      };
+      return {
+        name,
+        ten: `${ten}(${chosenStem})`,
+        reason,
+        desc: descMap[ten] || '계절의 기운을 중심으로 나만의 리듬을 만들어 가는 명식이에요.'
+      };
+    }
+
     function renderReport() {
       const container = document.getElementById('tab-report');
       if (!container) return;
@@ -9912,6 +9954,7 @@ strong, b { font-weight: 700; }
         isGongmang: p.label !== '일주' && gongmang.branches.includes(p.branch)
       }));
       const shinsal = analyzeShinsal(chart);
+      const gyeokguk = calcGyeokguk(chart);
       const habitMain = getElementHabitPack(strength.primaryEl);
       const habitSec = getElementHabitPack(strength.secondaryEl);
       const curYear = new Date().getFullYear();
@@ -9919,6 +9962,16 @@ strong, b { font-weight: 700; }
       const yrB = buildYearReading(chart, curYear + 1);
       if (reportSelectedYear !== curYear && reportSelectedYear !== curYear + 1) reportSelectedYear = curYear;
       const activeYr = reportSelectedYear === curYear ? yrA : yrB;
+      const yrNotes = [];
+      if (chart.dayBranch) {
+        if (inPairList(activeYr.yg.branch, chart.dayBranch, BRANCH_CHUNG)) yrNotes.push(`일지(${chart.dayBranch})와 충(${activeYr.yg.branch}${chart.dayBranch}) — 환경·리듬 변화가 큰 해`);
+        if (pairKey(activeYr.yg.branch, chart.dayBranch, BRANCH_YUKHAP)) yrNotes.push(`일지(${chart.dayBranch})와 육합 — 가까운 관계·협업이 잘 맞물리는 해`);
+        if (inPairList(activeYr.yg.branch, chart.dayBranch, BRANCH_WONJIN)) yrNotes.push(`일지(${chart.dayBranch})와 원진 — 피로 시 예민함·대화 속도 조절 권장`);
+      }
+      if (daewun && daewun.current && daewun.current.branch) {
+        if (inPairList(activeYr.yg.branch, daewun.current.branch, BRANCH_CHUNG)) yrNotes.push(`현재 대운(${daewun.current.stem}${daewun.current.branch})과 세운 충 — 큰 방향 전환·새 선택에 여유 두기`);
+        else if (activeYr.yg.branch === daewun.current.branch) yrNotes.push(`현재 대운(${daewun.current.stem}${daewun.current.branch})과 같은 지지 중첩 — 해당 주제가 또렷하게 드러나는 해`);
+      }
 
       // 십성 5그룹 집계 (일간 제외)
       const groups = { '비겁': 0, '식상': 0, '재성': 0, '관성': 0, '인성': 0 };
@@ -9988,6 +10041,13 @@ strong, b { font-weight: 700; }
         <!-- ① 총평 -->
 ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfChart, spouseChart, childChart, commonBranches) : reportSelectedPerson === 'duo' && spouseChart ? buildDuoReportHtml(selfChart, spouseChart, commonBranches) : `
                 ${buildStoryEssayHtml(chart, dInfo, climate, strength, topGrp, lowGrp, shinsal, relations, activeYr)}
+        <div class="flex items-center justify-between gap-2 px-1">
+          <span class="text-[11px] font-bold text-[#666E68]">아래 상세 분석은 필요한 카드만 펼쳐 보세요</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btn-acc-open-all" class="px-2.5 py-1 rounded-lg bg-white border border-[#E8E2D8] text-[10px] font-bold text-[#2D6A4F]">모두 펼치기</button>
+            <button type="button" id="btn-acc-close-all" class="px-2.5 py-1 rounded-lg bg-white border border-[#E8E2D8] text-[10px] font-bold text-[#666E68]">모두 접기</button>
+          </div>
+        </div>
 
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between">
@@ -10020,6 +10080,13 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
             <strong>음양 비율:</strong> 양 ${chart.yinyang.yang} · 음 ${chart.yinyang.음} &nbsp;|&nbsp; <strong>우선 보완 추천:</strong> ${strength.primaryLabel}(1순위) · ${strength.secondaryLabel}(2순위) &nbsp;|&nbsp; <strong>계절 조후 팁:</strong> ${climate.tip}
           </div>
           ${buildYongsinDetailHtml(chart, strength, climate)}
+          <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 text-xs leading-relaxed">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span class="font-bold text-[#1F2421]">격국(格局) 참고 · <span class="text-[#2D6A4F]">${gyeokguk.name}</span></span>
+              <span class="text-[10px] text-[#666E68]">${gyeokguk.reason}</span>
+            </div>
+            <p class="mt-1 text-[#48504B]">${gyeokguk.desc}</p>
+          </div>
         </article>
 
         <!-- ② 십성 에너지 -->
@@ -10041,7 +10108,7 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
         </article>
 
         <!-- ③ 합·충·형·파·해·원진 & 신살 -->
-        <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
+        <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>③ 합·충·원진 (기둥 간 연결) · 귀인·신살</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3">
           <h3 class="text-sm font-bold text-[#2D6A4F]">③ 합·충·원진 (기둥 간 연결) · 귀인·신살</h3>
           <div class="space-y-2">
             <div class="text-[11px] font-bold text-[#666E68]">합·충·형·파·해·원진 (한눈에 연결도)</div>
@@ -10089,7 +10156,7 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
               </div>`).join('')}
           </div>
           <div class="text-[11px] text-[#666E68]">· 월지 ${chart.monthBranch} 속 숨은 글자(지장간): <strong class="hanja text-[#1F2421]">${JIJANGGAN[chart.monthBranch] || '-'}</strong></div>
-        </article>
+        </div></details>
 
         <!-- ④ 연운 & 12개월 월운 -->
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
@@ -10106,10 +10173,12 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
           ${activeYr.notes.length ? `<div class="space-y-1.5 text-xs">${activeYr.notes.map(n => `<div class="px-3 py-2 rounded-lg ${n.tone === 'good' ? 'bg-[#E8F3EE] text-[#1E563E]' : 'bg-[#FFFBEB] text-[#78350F]'}">· ${n.text}</div>`).join('')}</div>` : ''}
           <div class="grid grid-cols-3 sm:grid-cols-4 gap-2 pt-1">${monthsHtml}</div>
           <div class="text-[10px] text-[#666E68]">※ 월운은 절기 기준 대표 간지입니다. 가벼운 흐름 참고용으로 활용해 주세요.</div>
+                  ${yrNotes.length ? `<div class="rounded-xl bg-[#FFFBEB] border border-[#FDE68A] p-2.5 text-[11px] leading-relaxed text-[#78350F] space-y-0.5"><div class="font-bold">올해 핵심 체크 (원국·대운 연결)</div>${yrNotes.map(n => `<div>· ${n}</div>`).join('')}</div>` : ''}
+          <p class="text-[10px] text-[#778079] leading-relaxed">※ 절기 경계일(입춘 등)이나 밤 23시 30분~0시 30분 사이 출생은 앱·만세력 학파(야자시/조자시)에 따라 연·월·일주가 달라질 수 있으니 참고용으로 확인해 주세요.</p>
         </article>
 
         ${daewun ? `
-        <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
+        <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>대운(大運) · 10년 단위 큰 흐름</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-[#2D6A4F]">대운(大運) · 10년 단위 큰 흐름</h3>
             <span class="text-[11px] text-[#666E68]">${daewun.direction} · 약 ${daewun.startAge}세 시작 (절기 평균 기준)</span>
@@ -10127,16 +10196,16 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
               </div>`).join('')}
           </div>
           <p class="text-[11px] text-[#666E68] leading-relaxed">대운은 10년마다 바뀌는 삶의 계절이에요. 현재 구간은 만 나이 약 ${daewun.curAge}세 기준으로 표시했으며, 출생 시각·절기 분 단위에 따라 시작 나이는 1년 안팎 차이가 날 수 있습니다.</p>
-        </article>` : ''}
+        </div></details>` : ''}
 
         <!-- ⑤ 이름 × 사주 통합 -->
-        <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
+        <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>⑤ 한자 이름 × 사주 균형</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3">
           <h3 class="text-sm font-bold text-[#2D6A4F]">⑤ 한자 이름 × 사주 균형</h3>
           ${nameBlock}
-        </article>
+        </div></details>
 
         <!-- ⑥ 실전 개운법 -->
-        <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
+        <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>⑥ 나만을 위한 일상 균형 개운법</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3">
           <h3 class="text-sm font-bold text-[#2D6A4F]">⑥ 나만을 위한 일상 균형 개운법</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs leading-relaxed">
             <div class="rounded-xl bg-[#E8F3EE] border border-[#B7DEC9] p-3.5 space-y-1 text-[#1E563E]">
@@ -10155,7 +10224,7 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
             </div>
           </div>
           <p class="text-[11px] text-[#666E68]">※ 사주는 정해진 길흉이 아니라 나답게 편안해지는 리듬을 찾는 참고 지도입니다. 마음에 드는 습관 하나만 가볍게 시도해 보세요.</p>
-        </article>
+        </div></details>
 
         ${buildRealLifeGuideSection(chart, topGrp, lowGrp, climate)}
 
@@ -10175,6 +10244,10 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
           renderReport();
         });
       });
+      const openAllBtn = document.getElementById('btn-acc-open-all');
+      const closeAllBtn = document.getElementById('btn-acc-close-all');
+      if (openAllBtn) openAllBtn.addEventListener('click', () => container.querySelectorAll('details.report-acc').forEach(d => { d.open = true; }));
+      if (closeAllBtn) closeAllBtn.addEventListener('click', () => container.querySelectorAll('details.report-acc').forEach(d => { d.open = false; }));
       const copyBtn = document.getElementById('btn-copy-report');
       if (copyBtn) {
         copyBtn.addEventListener('click', () => {
