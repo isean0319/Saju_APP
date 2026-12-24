@@ -9761,6 +9761,133 @@ strong, b { font-weight: 700; }
         </article>`;
     }
 
+    function buildRelationMapHtml(orderedPillars, relations) {
+      if (!relations || !relations.length) {
+        return `<div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 text-xs text-[#666E68]">원국 안에 두드러지는 합·충·원진이 없어 전반적으로 차분하고 고른 흐름을 지녔어요.</div>`;
+      }
+      const pCols = orderedPillars.filter(p => p.stem && p.branch);
+      const colIdx = {};
+      pCols.forEach((p, i) => { colIdx[p.label] = i; });
+      const n = pCols.length;
+      const W = 320;
+      const step = n > 1 ? W / n : W;
+      const cx = i => step * i + step / 2;
+
+      const goodCount = relations.filter(r => r.tone === 'good').length;
+      const warnCount = relations.filter(r => r.tone === 'warn').length;
+      const adjCount = relations.filter(r => r.dist === 1).length;
+
+      // Separate top (천간) and bottom (지지) arcs
+      const topArcs = [];
+      const botArcs = [];
+      relations.forEach((r, ri) => {
+        const parts = (r.where || '').split('·').map(s => s.trim());
+        const i1 = colIdx[parts[0]];
+        const i2 = colIdx[parts[1]];
+        if (i1 === undefined || i2 === undefined || i1 === i2) return;
+        const isStem = r.kind.includes('천간');
+        const x1 = cx(Math.min(i1, i2));
+        const x2 = cx(Math.max(i1, i2));
+        const mx = (x1 + x2) / 2;
+        const span = Math.abs(i2 - i1);
+        const color = r.tone === 'good' ? '#2D6A4F' : '#B45309';
+        const dash = r.dist === 1 ? '' : 'stroke-dasharray="4 3"';
+        const sw = r.dist === 1 ? '2.2' : '1.4';
+        if (isStem) {
+          const y = 46;
+          const h = 14 + span * 11 + (topArcs.length % 2) * 5;
+          topArcs.push(`<path d="M ${x1} ${y} Q ${mx} ${y - h} ${x2} ${y}" fill="none" stroke="${color}" stroke-width="${sw}" ${dash} opacity="0.9"/>`);
+        } else {
+          const y = 104;
+          const h = 14 + span * 11 + (botArcs.length % 2) * 5;
+          botArcs.push(`<path d="M ${x1} ${y} Q ${mx} ${y + h} ${x2} ${y}" fill="none" stroke="${color}" stroke-width="${sw}" ${dash} opacity="0.9"/>`);
+        }
+      });
+
+      const nodeSvg = pCols.map((p, i) => {
+        const x = cx(i);
+        const isDay = p.label === '일주';
+        const role = p.label === '시주' ? '자녀·말년' : p.label === '일주' ? '나·배우자' : p.label === '월주' ? '환경·계절' : '초년·뿌리';
+        return `
+          <g>
+            <rect x="${x - 31}" y="46" width="62" height="58" rx="12" fill="${isDay ? '#E8F3EE' : '#FAF8F3'}" stroke="${isDay ? '#2D6A4F' : '#DCD5C8'}" stroke-width="${isDay ? '1.8' : '1'}"/>
+            <text x="${x}" y="61" text-anchor="middle" font-size="9.5" font-weight="700" fill="${isDay ? '#2D6A4F' : '#666E68'}">${p.label}</text>
+            <text x="${x}" y="80" text-anchor="middle" font-size="14" font-weight="700" fill="#1F2421">${p.stem}${p.branch}</text>
+            <text x="${x}" y="95" text-anchor="middle" font-size="8.5" fill="#778079">${role}</text>
+          </g>`;
+      }).join('');
+
+      // Deduplicate identical kind+pair across distances so user doesn't read the same sentence twice
+      const grouped = [];
+      const seen = new Map();
+      relations.forEach(r => {
+        const key = `${r.kind}|${r.pair}`;
+        if (seen.has(key)) {
+          const item = seen.get(key);
+          item.wheres.push(r.where);
+          if (r.dist < item.dist) {
+            item.dist = r.dist;
+            item.distLabel = r.distLabel;
+            item.stageDesc = r.stageDesc;
+          }
+          if (!item.distLabels.includes(r.distLabel)) item.distLabels.push(r.distLabel);
+        } else {
+          const obj = { ...r, wheres: [r.where], distLabels: [r.distLabel] };
+          seen.set(key, obj);
+          grouped.push(obj);
+        }
+      });
+
+      const nearList = grouped.filter(g => g.dist === 1);
+      const farList = grouped.filter(g => g.dist !== 1);
+
+      const renderItem = g => `
+        <div class="rounded-xl border p-2.5 text-xs leading-relaxed ${g.tone === 'good' ? 'bg-[#E8F3EE]/80 border-[#B7DEC9] text-[#1E563E]' : g.tone === 'warn' ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#78350F]' : 'bg-[#FAF8F3] border-[#E8E2D8] text-[#48504B]'}">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <span class="font-bold">${g.kind} · ${g.pair} <span class="font-normal opacity-80">(${g.wheres.join(', ')})</span></span>
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-white/80 text-[#1F2421]">${g.distLabels.join(' · ')}</span>
+          </div>
+          <div class="mt-0.5 text-[11px] opacity-90">${g.desc}</div>
+        </div>`;
+
+      return `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+            <span class="px-2.5 py-1 rounded-full bg-[#E8F3EE] text-[#1E563E]">합·조화 ${goodCount}건</span>
+            <span class="px-2.5 py-1 rounded-full bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A]">변화·조율 ${warnCount}건</span>
+            <span class="px-2.5 py-1 rounded-full bg-[#FAF8F3] text-[#48504B] border border-[#E8E2D8]">바로 옆(인접) ${adjCount}건</span>
+          </div>
+
+          <div class="rounded-xl bg-white border border-[#E8E2D8] px-2 py-2.5">
+            <div class="flex items-center justify-between text-[10px] text-[#666E68] px-1 mb-0.5">
+              <span>위쪽 선: 천간(생각)</span>
+              <span>아래쪽 선: 지지(일상)</span>
+            </div>
+            <svg viewBox="0 0 ${W} 152" class="w-full h-auto" role="img" aria-label="사주 네 기둥 합·충·원진 연결도">
+              ${topArcs.join('')}
+              ${botArcs.join('')}
+              ${nodeSvg}
+            </svg>
+            <div class="flex flex-wrap items-center justify-center gap-3 text-[10px] text-[#666E68] mt-1">
+              <span><strong style="color:#2D6A4F">━━</strong> 합·조화</span>
+              <span><strong style="color:#B45309">━━</strong> 충·원진(조율)</span>
+              <span>실선: 인접 · 점선: 떨어짐</span>
+            </div>
+          </div>
+
+          ${nearList.length ? `
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-bold text-[#1F2421]">바로 옆 기둥 · 먼저 체감해요</div>
+              ${nearList.map(renderItem).join('')}
+            </div>` : ''}
+          ${farList.length ? `
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-bold text-[#666E68]">떨어진 기둥 · 배경처럼 은근히 작용해요</div>
+              ${farList.map(renderItem).join('')}
+            </div>` : ''}
+        </div>`;
+    }
+
     function renderReport() {
       const container = document.getElementById('tab-report');
       if (!container) return;
@@ -9915,18 +10042,10 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
 
         <!-- ③ 합·충·형·파·해·원진 & 신살 -->
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
-          <h3 class="text-sm font-bold text-[#2D6A4F]">③ 기둥 간 상호작용 · 귀인·신살</h3>
+          <h3 class="text-sm font-bold text-[#2D6A4F]">③ 합·충·원진 (기둥 간 연결) · 귀인·신살</h3>
           <div class="space-y-2">
-            <div class="text-[11px] font-bold text-[#666E68]">기둥과 기둥 사이의 상호작용 (가까운 인접 조합 우선)</div>
-            ${relations.length ? relations.map(r => `
-              <div class="rounded-xl border p-3 text-xs leading-relaxed ${r.tone === 'good' ? 'bg-[#E8F3EE] border-[#B7DEC9] text-[#1E563E]' : r.tone === 'warn' ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#78350F]' : 'bg-[#FAF8F3] border-[#E8E2D8] text-[#48504B]'}">
-                <div class="flex flex-wrap items-center justify-between gap-1">
-                  <span class="font-bold">${r.kind} · ${r.pair} <span class="font-normal opacity-75">(${r.where})</span></span>
-                  <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${r.dist === 1 ? 'bg-white/80 text-[#1F2421]' : 'bg-white/50 opacity-80'}">${r.distLabel}</span>
-                </div>
-                <div class="mt-1 text-[11px] opacity-85">${r.stageDesc}</div>
-                <div class="mt-0.5">${r.desc}</div>
-              </div>`).join('') : `<div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 text-xs text-[#666E68]">원국 안에 두드러지는 합·충·원진이 없어 전반적으로 차분하고 고른 흐름을 지녔어요.</div>`}
+            <div class="text-[11px] font-bold text-[#666E68]">합·충·형·파·해·원진 (한눈에 연결도)</div>
+            ${buildRelationMapHtml(orderedPillars, relations)}
           </div>
           <div class="space-y-1.5 pt-1">
             <div class="text-[11px] font-bold text-[#666E68]">각 기둥 안의 상하 조화 (천간 ↔ 지지)</div>
