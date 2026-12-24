@@ -7622,31 +7622,229 @@
       return list.includes(a + b) || list.includes(b + a);
     }
 
+    function getPillarPairMeta(labelA, labelB) {
+      const order = { '연주': 0, '월주': 1, '일주': 2, '시주': 3 };
+      const ia = order[labelA] ?? 0, ib = order[labelB] ?? 0;
+      const [first, second] = ia <= ib ? [labelA, labelB] : [labelB, labelA];
+      const dist = Math.abs(ia - ib);
+      const distLabel = dist === 1 ? '인접 · 체감 큼' : dist === 2 ? '한 칸 건너' : '멀리 · 은근함';
+      const distNote = dist === 1
+        ? '바로 옆에 맞닿아 있어 일상에서 가장 먼저, 생생하게 느껴져요.'
+        : dist === 2
+        ? '한 칸 떨어져 있어 평소엔 잔잔하다가 대운·세운에서 이어질 때 또렷해져요.'
+        : '양끝에 떨어져 있어 삶의 큰 배경과 분위기 속에서 은근하게 흐릅니다.';
+      const meaningMap = {
+        '연주·월주': '초년·뿌리 ↔ 계절·청년기 (성장 환경과 사회 첫발의 연결)',
+        '월주·일주': '주변 환경 ↔ 나 (머무는 환경·계절과 내 마음의 조율)',
+        '일주·시주': '나·배우자 ↔ 자녀·말년·휴식 (가까운 일상과 안식처의 흐름)',
+        '연주·일주': '초년·뿌리 ↔ 나 (타고난 배경이 내 성향에 스미는 결)',
+        '월주·시주': '청년·환경 ↔ 말년·결실 (젊을 때 쌓은 리듬이 후반부로 이어지는 흐름)',
+        '연주·시주': '초년·바깥 ↔ 말년·안쪽 (삶의 처음과 끝을 잇는 큰 그림)'
+      };
+      const key = `${first}·${second}`;
+      return {
+        where: key,
+        dist,
+        distLabel,
+        distNote,
+        stageDesc: meaningMap[key] || `${key}의 흐름이 서로 이어집니다.`
+      };
+    }
+
+    function analyzePillarVertical(chart) {
+      const gen = { wood:'fire', fire:'earth', earth:'metal', metal:'water', water:'wood' };
+      const elShort = { wood:'목', fire:'화', earth:'토', metal:'금', water:'수' };
+      const stageMap = { '연주':'초년·뿌리', '월주':'청년·계절', '일주':'나·배우자', '시주':'말년·휴식' };
+      return chart.pillars.filter(p => p.stem && p.branch).map(p => {
+        const sEl = STEM_EL[p.stem];
+        const bEl = BRANCH_EL[p.branch];
+        let kind = '조율(상극)', tone = 'warn', desc = '겉(생각)과 속(현실)이 서로 다른 결이라 균형을 맞추는 힘이 자랍니다.';
+        if (sEl === bEl) {
+          kind = '비화(같은 기운)';
+          tone = 'good';
+          desc = `위아래 모두 ${elShort[sEl]} 기운이라 이 시기의 색깔이 또렷하고 뚝심이 단단해요.`;
+        } else if (gen[sEl] === bEl) {
+          kind = '상생(위→아래)';
+          tone = 'good';
+          desc = `생각(${elShort[sEl]})이 현실(${elShort[bEl]})로 자연스럽게 이어져 펼치기 편한 흐름입니다.`;
+        } else if (gen[bEl] === sEl) {
+          kind = '상생(아래→위)';
+          tone = 'good';
+          desc = `현실 바탕(${elShort[bEl]})이 내 마음(${elShort[sEl]})을 든든히 받쳐 주는 안정적인 구조예요.`;
+        }
+        return {
+          label: p.label,
+          stage: stageMap[p.label] || p.label,
+          ganji: `${p.stem}${p.branch}`,
+          sEl: elShort[sEl],
+          bEl: elShort[bEl],
+          kind,
+          tone,
+          desc
+        };
+      });
+    }
+
+    const TWELVE_STAGES = ['장생','목욕','관대','건록','제왕','쇠','병','사','묘','절','태','양'];
+    const TWELVE_STAGE_START = {
+      '甲': ['亥', 1], '乙': ['午', -1],
+      '丙': ['寅', 1], '丁': ['酉', -1],
+      '戊': ['寅', 1], '己': ['酉', -1],
+      '庚': ['巳', 1], '辛': ['子', -1],
+      '壬': ['申', 1], '癸': ['卯', -1]
+    };
+    const TWELVE_STAGE_DESC = {
+      '장생': '새싹이 돋아나는 힘 · 시작과 호기심이 좋아요.',
+      '목욕': '다듬고 표현하는 힘 · 매력과 감성이 살아나요.',
+      '관대': '자립을 준비하는 힘 · 의욕과 성장 욕구가 커요.',
+      '건록': '스스로 뿌리내리는 힘 · 안정감과 실속이 탄탄해요.',
+      '제왕': '에너지가 가장 뻗는 시기 · 중심을 잡는 힘이 커요.',
+      '쇠': '무르익은 여유 · 한 박자 물러서서 보는 지혜가 있어요.',
+      '병': '섬세한 관찰력 · 공감과 감수성이 깊어지는 자리예요.',
+      '사': '차분한 몰입 · 생각과 내면이 고요히 정리돼요.',
+      '묘': '에너지를 담아두는 창고 · 아끼고 갈무리하는 힘이에요.',
+      '절': '비우고 새로 여는 전환점 · 유연하게 방향을 바꿔요.',
+      '태': '씨앗을 품은 가능성 · 상상력과 기획의 시작점이에요.',
+      '양': '보살피며 키우는 기운 · 천천히 단단하게 길러내요.'
+    };
+
+    function calcTwelveStage(dayStem, branch) {
+      const cfg = TWELVE_STAGE_START[dayStem];
+      if (!cfg || !branch) return null;
+      const [startBranch, dir] = cfg;
+      const bi = BRANCHES.indexOf(branch);
+      const si = BRANCHES.indexOf(startBranch);
+      if (bi === -1 || si === -1) return null;
+      const idx = ((bi - si) * dir + 12) % 12;
+      const name = TWELVE_STAGES[idx];
+      return { name, desc: TWELVE_STAGE_DESC[name] || '' };
+    }
+
+    function calcGongmang(chart) {
+      const si = STEMS.indexOf(chart.dayStem);
+      const bi = BRANCHES.indexOf(chart.dayBranch);
+      if (si === -1 || bi === -1) return { branches: [], hitPillars: [] };
+      const xunStart = (bi - si + 12) % 12;
+      const branches = [BRANCHES[(xunStart + 10) % 12], BRANCHES[(xunStart + 11) % 12]];
+      const hitPillars = chart.pillars
+        .filter(p => p.label !== '일주' && p.branch && branches.includes(p.branch))
+        .map(p => `${p.label}(${p.branch})`);
+      return { branches, hitPillars };
+    }
+
+    function calcDaewun(chart, profile, currentYear) {
+      const yStem = chart.pillars.find(p => p.label === '연주')?.stem;
+      const mPillar = chart.pillars.find(p => p.label === '월주');
+      if (!yStem || !mPillar || !mPillar.stem || !mPillar.branch) return null;
+      const isYearYang = STEMS.indexOf(yStem) % 2 === 0;
+      const isMale = (profile && profile.gender ? profile.gender : 'M') === 'M';
+      const forward = (isYearYang && isMale) || (!isYearYang && !isMale);
+      const dir = forward ? 1 : -1;
+
+      const dateStr = (profile && profile.date) || chart.date || '';
+      let birthYear = currentYear - 30;
+      let startAge = 5;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        const [by, bm, bd] = dateStr.split('-').map(Number);
+        birthYear = by;
+        const bDate = Date.UTC(by, bm - 1, bd);
+        // Average solar-term (jeolgi) dates across prev, current, next year
+        const jeolgiMD = [[1,6],[2,4],[3,6],[4,5],[5,6],[6,6],[7,7],[8,8],[9,8],[10,8],[11,7],[12,7]];
+        const terms = [];
+        for (const yy of [by - 1, by, by + 1]) {
+          for (const [mm, dd] of jeolgiMD) terms.push(Date.UTC(yy, mm - 1, dd));
+        }
+        let minDays = 15;
+        if (forward) {
+          const next = terms.find(t => t > bDate);
+          if (next) minDays = Math.round((next - bDate) / 86400000);
+        } else {
+          const prevs = terms.filter(t => t <= bDate);
+          if (prevs.length) minDays = Math.round((bDate - prevs[prevs.length - 1]) / 86400000);
+        }
+        startAge = Math.max(1, Math.min(10, Math.round(minDays / 3)));
+      }
+
+      const msi = STEMS.indexOf(mPillar.stem);
+      const mbi = BRANCHES.indexOf(mPillar.branch);
+      const curAge = Math.max(0, currentYear - birthYear);
+      const list = [];
+      for (let i = 1; i <= 8; i++) {
+        const stem = STEMS[(msi + dir * i + 100) % 10];
+        const branch = BRANCHES[(mbi + dir * i + 120) % 12];
+        const ageStart = startAge + (i - 1) * 10;
+        const ageEnd = ageStart + 9;
+        const yearStart = birthYear + ageStart;
+        const isCurrent = curAge >= ageStart && curAge <= ageEnd;
+        const tg = getTenGod(chart.dayStem, stem);
+        const stage = calcTwelveStage(chart.dayStem, branch);
+        list.push({
+          stem, branch, ageStart, ageEnd, yearStart, isCurrent,
+          tenGod: tg || '',
+          stage: stage ? stage.name : '',
+          el: EL_NAME[STEM_EL[stem]] ? EL_NAME[STEM_EL[stem]].split('(')[0] : ''
+        });
+      }
+      return {
+        direction: forward ? '순행' : '역행',
+        startAge,
+        curAge,
+        list
+      };
+    }
+
     function analyzeChartRelations(chart) {
       const ps = chart.pillars.filter(p => p.stem && p.branch);
       const hits = [];
       for (let i = 0; i < ps.length; i++) {
         for (let j = i + 1; j < ps.length; j++) {
           const a = ps[i], b = ps[j];
+          const meta = getPillarPairMeta(a.label, b.label);
           const sHap = pairKey(a.stem, b.stem, STEM_HAP);
-          if (sHap) hits.push({ kind: '천간합', tone: 'good', pair: `${a.stem}${b.stem}`, where: `${a.label}·${b.label}`, desc: `${sHap[1]} 기운으로 자연스럽게 이어지고 어우러집니다.` });
-          if (inPairList(a.stem, b.stem, STEM_CHUNG)) hits.push({ kind: '천간충', tone: 'warn', pair: `${a.stem}${b.stem}`, where: `${a.label}·${b.label}`, desc: '생각이나 계획에 방향 전환이 잘 일어나며, 여유 있는 일정이 도움이 됩니다.' });
+          if (sHap) hits.push({ kind: '천간합', tone: 'good', pair: `${a.stem}${b.stem}`, ...meta, desc: `${sHap[1]} 기운으로 자연스럽게 이어지고 어우러집니다.` });
+          if (inPairList(a.stem, b.stem, STEM_CHUNG)) hits.push({ kind: '천간충', tone: 'warn', pair: `${a.stem}${b.stem}`, ...meta, desc: '생각이나 계획에 방향 전환이 잘 일어나며, 여유 있는 일정이 도움이 됩니다.' });
 
           const bYuk = pairKey(a.branch, b.branch, BRANCH_YUKHAP);
-          if (bYuk) hits.push({ kind: '육합', tone: 'good', pair: `${a.branch}${b.branch}`, where: `${a.label}·${b.label}`, desc: `${bYuk[1]} 기운으로 다정하게 맞물리며 정서적 친화력을 높여 줍니다.` });
+          if (bYuk) hits.push({ kind: '육합', tone: 'good', pair: `${a.branch}${b.branch}`, ...meta, desc: `${bYuk[1]} 기운으로 다정하게 맞물리며 정서적 친화력을 높여 줍니다.` });
           const bBan = pairKey(a.branch, b.branch, BRANCH_BANHAP);
-          if (bBan) hits.push({ kind: '반합', tone: 'good', pair: `${a.branch}${b.branch}`, where: `${a.label}·${b.label}`, desc: `${bBan[1]} 방향으로 힘을 모아 한 가지 목표에 집중하기 좋습니다.` });
-          if (inPairList(a.branch, b.branch, BRANCH_CHUNG)) hits.push({ kind: '지지충', tone: 'warn', pair: `${a.branch}${b.branch}`, where: `${a.label}·${b.label}`, desc: '환경·감정의 움직임이 활발한 구조로, 변화를 유연하게 받아들이면 활력이 됩니다.' });
+          if (bBan) hits.push({ kind: '반합', tone: 'good', pair: `${a.branch}${b.branch}`, ...meta, desc: `${bBan[1]} 방향으로 힘을 모아 한 가지 목표에 집중하기 좋습니다.` });
+          if (inPairList(a.branch, b.branch, BRANCH_CHUNG)) hits.push({ kind: '지지충', tone: 'warn', pair: `${a.branch}${b.branch}`, ...meta, desc: '환경·감정의 움직임이 활발한 구조로, 변화를 유연하게 받아들이면 활력이 됩니다.' });
           const bHyung = pairKey(a.branch, b.branch, BRANCH_HYUNG);
-          if (bHyung) hits.push({ kind: '형', tone: 'warn', pair: `${a.branch}${b.branch}`, where: `${a.label}·${b.label}`, desc: `${bHyung[1]} — 디테일을 다듬으며 기준이 높아지는 만큼 스스로를 부드럽게 다독이세요.` });
-          if (a.branch === b.branch && BRANCH_JAHYUNG.includes(a.branch)) hits.push({ kind: '자형', tone: 'warn', pair: `${a.branch}${b.branch}`, where: `${a.label}·${b.label}`, desc: '같은 기운이 겹쳐 생각이 깊어지기 쉬우니 가끔은 환기하며 내려놓으세요.' });
-          if (inPairList(a.branch, b.branch, BRANCH_WONJIN)) hits.push({ kind: '원진', tone: 'warn', pair: `${a.branch}${b.branch}`, where: `${a.label}·${b.label}`, desc: '섬세하고 예민한 감수성으로, 피로할 때 사소한 서운함이 길어지지 않게 챙기세요.' });
-          else if (inPairList(a.branch, b.branch, BRANCH_HAE)) hits.push({ kind: '해', tone: 'neutral', pair: `${a.branch}${b.branch}`, where: `${a.label}·${b.label}`, desc: '리듬이 어긋날 때만 한 박자 쉬어 가면 무리 없이 지나갑니다.' });
+          if (bHyung) hits.push({ kind: '형', tone: 'warn', pair: `${a.branch}${b.branch}`, ...meta, desc: `${bHyung[1]} — 디테일을 다듬으며 기준이 높아지는 만큼 스스로를 부드럽게 다독이세요.` });
+          if (a.branch === b.branch && BRANCH_JAHYUNG.includes(a.branch)) hits.push({ kind: '자형', tone: 'warn', pair: `${a.branch}${b.branch}`, ...meta, desc: '같은 기운이 겹쳐 생각이 깊어지기 쉬우니 가끔은 환기하며 내려놓으세요.' });
+          if (inPairList(a.branch, b.branch, BRANCH_WONJIN)) hits.push({ kind: '원진', tone: 'warn', pair: `${a.branch}${b.branch}`, ...meta, desc: '섬세하고 예민한 감수성으로, 피로할 때 사소한 서운함이 길어지지 않게 챙기세요.' });
+          else if (inPairList(a.branch, b.branch, BRANCH_HAE)) hits.push({ kind: '해', tone: 'neutral', pair: `${a.branch}${b.branch}`, ...meta, desc: '리듬이 어긋날 때만 한 박자 쉬어 가면 무리 없이 지나갑니다.' });
+          if (typeof BRANCH_PA !== 'undefined' && inPairList(a.branch, b.branch, BRANCH_PA)) hits.push({ kind: '파', tone: 'neutral', pair: `${a.branch}${b.branch}`, ...meta, desc: '익숙한 패턴을 살짝 고쳐 쓰게 되는 자리라, 작은 변화에 유연하면 편해요.' });
         }
       }
+      // 삼합(3글자 완성) 체크
+      const samhapDefs = [
+        { chars: ['寅','午','戌'], el: '화(火)', desc: '열정·온기·추진력이 크게 한 방향으로 모이는 삼합 완성 구조입니다.' },
+        { chars: ['申','子','辰'], el: '수(水)', desc: '지혜·유연함·집중력이 크게 한 방향으로 모이는 삼합 완성 구조입니다.' },
+        { chars: ['亥','卯','未'], el: '목(木)', desc: '성장·생기·부드러운 확장의 힘이 크게 모이는 삼합 완성 구조입니다.' },
+        { chars: ['巳','酉','丑'], el: '금(金)', desc: '결실·정교함·단단한 기준의 힘이 크게 모이는 삼합 완성 구조입니다.' }
+      ];
+      samhapDefs.forEach(def => {
+        const matched = def.chars.filter(ch => ps.some(p => p.branch === ch));
+        if (matched.length === 3) {
+          const where = def.chars.map(ch => ps.filter(p => p.branch === ch).map(p => p.label).join('/')).join('·');
+          hits.push({
+            kind: '삼합 완성',
+            tone: 'good',
+            pair: def.chars.join(''),
+            where,
+            dist: 0,
+            distLabel: '3글자 완성',
+            distNote: '세 글자가 모두 모여 큰 흐름을 이룹니다.',
+            stageDesc: `${def.el} 기운으로 원국 전체의 방향이 하나로 묶여요.`,
+            desc: def.desc
+          });
+        }
+      });
+
+      hits.sort((x, y) => x.dist - y.dist);
       return hits;
     }
-
     function analyzeShinsal(chart) {
       const branches = chart.pillars.filter(p => p.branch).map(p => ({ label: p.label, b: p.branch }));
       const gwiinTargets = CHEON_EUL_MAP[chart.dayStem] || [];
@@ -7744,38 +7942,78 @@
       const spPack = getElementHabitPack(spouseChart.lowEl);
       const sGives = spouseChart.elements[selfChart.lowEl] || 0;
       const aGives = selfChart.elements[spouseChart.lowEl] || 0;
-      const crossHits = [];
+
+      const crossChips = [];
+      const selfByLabel = Object.fromEntries(selfChart.pillars.map(p => [p.label, p]));
+      const spByLabel = Object.fromEntries(spouseChart.pillars.map(p => [p.label, p]));
+
+      // 핵심 교차 체크: 일주↔일주, 시주↔시주
+      const keyPairs = [
+        { a: selfByLabel['일주'], b: spByLabel['일주'], title: '일주 ↔ 일주 (일상·배우자궁)' },
+        { a: selfByLabel['시주'], b: spByLabel['시주'], title: '시주 ↔ 시주 (자녀·말년궁)' },
+        { a: selfByLabel['월주'], b: spByLabel['월주'], title: '월주 ↔ 월주 (계절·생활리듬)' }
+      ].filter(kp => kp.a && kp.b && kp.a.stem && kp.b.stem);
+
+      const pairCards = keyPairs.map(kp => {
+        const notes = [];
+        const sh = pairKey(kp.a.stem, kp.b.stem, STEM_HAP);
+        if (sh) notes.push(`천간합 ${sh[0]}(${sh[1]})`);
+        if (inPairList(kp.a.stem, kp.b.stem, STEM_CHUNG)) notes.push(`천간충 ${kp.a.stem}${kp.b.stem}`);
+        if (kp.a.branch === kp.b.branch) notes.push(`같은 지지 ${kp.a.branch}`);
+        const by = pairKey(kp.a.branch, kp.b.branch, BRANCH_YUKHAP);
+        if (by) notes.push(`육합 ${by[0]}(${by[1]})`);
+        const bb = pairKey(kp.a.branch, kp.b.branch, BRANCH_BANHAP);
+        if (bb) notes.push(`반합 ${bb[0]}(${bb[1]})`);
+        if (inPairList(kp.a.branch, kp.b.branch, BRANCH_CHUNG)) notes.push(`충 ${kp.a.branch}${kp.b.branch} (리듬 조율)`);
+        if (inPairList(kp.a.branch, kp.b.branch, BRANCH_WONJIN)) notes.push(`원진 ${kp.a.branch}${kp.b.branch} (감정 배려)`);
+        const badgeText = notes.length ? notes.join(' · ') : '무난하고 편안한 호흡';
+        const isGood = notes.some(n => n.includes('합') || n.includes('같은 지지'));
+        return `
+          <div class="rounded-xl border p-2.5 text-xs leading-relaxed ${isGood ? 'bg-[#E8F3EE] border-[#B7DEC9] text-[#1E563E]' : 'bg-[#FAF8F3] border-[#E8E2D8] text-[#48504B]'}">
+            <div class="flex flex-wrap items-center justify-between gap-1 font-bold">
+              <span>${kp.title}</span>
+              <span class="hanja font-bold">${kp.a.stem}${kp.a.branch} ↔ ${kp.b.stem}${kp.b.branch}</span>
+            </div>
+            <div class="mt-0.5 text-[11px]">${badgeText}</div>
+          </div>`;
+      }).join('');
+
+      // 전체 기둥 간 추가 교차 인연 (상위 4개)
       selfChart.pillars.forEach(ap => {
         spouseChart.pillars.forEach(bp => {
-          if (!ap.stem || !bp.stem) return;
-          const sh = pairKey(ap.stem, bp.stem, STEM_HAP);
-          if (sh && ap.label === '일주' && bp.label === '일주') crossHits.push(`두 분 일간이 <strong>${sh[0]} 천간합</strong>으로 다정하게 어우러집니다.`);
+          if (!ap.stem || !bp.stem || ap.label === bp.label) return;
           const by = pairKey(ap.branch, bp.branch, BRANCH_YUKHAP);
-          if (by && ap.label === '일주' && bp.label === '일주') crossHits.push(`두 분 일지가 <strong>${by[0]} 육합</strong>이라 일상 속 호흡이 포근합니다.`);
-          if (inPairList(ap.branch, bp.branch, BRANCH_CHUNG) && ap.label === '일주' && bp.label === '일주') crossHits.push(`두 분 일지가 <strong>${ap.branch}${bp.branch} 충</strong>이라 서로 다른 리듬을 존중할 때 균형이 좋아집니다.`);
+          if (by) crossChips.push(`${escapeAttr(selfChart.name)} ${ap.label}(${ap.branch}) ↔ ${escapeAttr(spouseChart.name)} ${bp.label}(${bp.branch}) 육합`);
+          if (ap.branch === bp.branch) crossChips.push(`${escapeAttr(selfChart.name)} ${ap.label} = ${escapeAttr(spouseChart.name)} ${bp.label} (${ap.branch} 공유)`);
+          if (inPairList(ap.branch, bp.branch, BRANCH_CHUNG)) crossChips.push(`${escapeAttr(selfChart.name)} ${ap.label}(${ap.branch}) ↔ ${escapeAttr(spouseChart.name)} ${bp.label}(${bp.branch}) 충`);
         });
       });
+      const extraCross = [...new Set(crossChips)].slice(0, 4);
+
       return `
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-[#2D6A4F]">⑦ 두 사람 인연 · 보완 리포트</h3>
+            <h3 class="text-sm font-bold text-[#2D6A4F]">⑦ 두 사람 인연 · 교차 리포트</h3>
             <span class="text-[11px] text-[#666E68]">${escapeAttr(selfChart.name)} · ${escapeAttr(spouseChart.name)}</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs leading-relaxed">
             <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3">
               <div class="font-bold text-[#1F2421] mb-1">공통 지지(아랫줄 닮은꼴)</div>
-              <div class="text-[#48504B]">${commonBranches.length ? `<strong>${commonBranches.join(' · ')}</strong> 글자를 함께 품고 있어, 비슷한 계절감과 생활 리듬을 공유합니다.` : '겹치는 지지 없이 서로 다른 결을 보완해 주는 조합이에요.'}</div>
+              <div>${commonBranches.length ? `<span class="hanja font-bold text-[#2D6A4F]">${commonBranches.join(' · ')}</span> — 비슷한 감각과 생활 온도를 나누는 연결 고리예요.` : '겹치는 지지가 없어 서로 다른 시야로 빈틈을 채워 주는 조합이에요.'}</div>
             </div>
             <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3">
-              <div class="font-bold text-[#1F2421] mb-1">서로 채워 주는 오행</div>
-              <div class="text-[#48504B]">${escapeAttr(selfChart.name)}님이 적은 <strong>${EL_NAME[selfChart.lowEl]}</strong> 기운이 상대 원국에 <strong>${sGives}개</strong>, ${escapeAttr(spouseChart.name)}님이 적은 <strong>${EL_NAME[spouseChart.lowEl]}</strong> 기운이 본인 원국에 <strong>${aGives}개</strong> 들어 있어요.</div>
+              <div class="font-bold text-[#1F2421] mb-1">오행 상호 보완</div>
+              <div>${escapeAttr(selfChart.name)}님이 적은 <strong>${EL_NAME[selfChart.lowEl]}</strong> 기운이 상대 원국에 <strong>${sGives}개</strong>, ${escapeAttr(spouseChart.name)}님이 적은 <strong>${EL_NAME[spouseChart.lowEl]}</strong> 기운이 본인 원국에 <strong>${aGives}개</strong> 들어 있어요.</div>
             </div>
           </div>
-          ${crossHits.length ? `<div class="rounded-xl bg-[#E8F3EE] border border-[#B7DEC9] p-3 text-xs leading-relaxed text-[#1E563E] space-y-1">${crossHits.map(h => `<div>· ${h}</div>`).join('')}</div>` : ''}
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold text-[#666E68]">핵심 기둥 1:1 교차 연결</div>
+            <div class="space-y-2">${pairCards}</div>
+          </div>
+          ${extraCross.length ? `<div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 text-xs leading-relaxed text-[#48504B] space-y-1"><div class="text-[11px] font-bold text-[#666E68] mb-0.5">다른 기둥끼리 만나는 인연</div>${extraCross.map(h => `<div>· ${h}</div>`).join('')}</div>` : ''}
           <p class="text-xs text-[#666E68] leading-relaxed">함께 지낼 때는 ${escapeAttr(selfChart.name)}님의 보완(${selfPack.title})과 ${escapeAttr(spouseChart.name)}님의 보완(${spPack.title})을 가끔씩 번갈아 챙겨 주면 훨씬 편안해집니다.</p>
         </article>`;
     }
-
     function renderReport() {
       const container = document.getElementById('tab-report');
       if (!container) return;
@@ -7789,6 +8027,15 @@
       const climate = getSeasonClimateInfo(chart.monthBranch);
       const strength = calcStrengthEstimate(chart);
       const relations = analyzeChartRelations(chart);
+      const verticals = analyzePillarVertical(chart);
+      const gongmang = calcGongmang(chart);
+      const daewun = calcDaewun(chart, activeProfile, new Date().getFullYear());
+      const stageCards = chart.pillars.filter(p => p.stem && p.branch).map(p => ({
+        label: p.label,
+        ganji: `${p.stem}${p.branch}`,
+        stage: calcTwelveStage(chart.dayStem, p.branch),
+        isGongmang: p.label !== '일주' && gongmang.branches.includes(p.branch)
+      }));
       const shinsal = analyzeShinsal(chart);
       const habitMain = getElementHabitPack(strength.primaryEl);
       const habitSec = getElementHabitPack(strength.secondaryEl);
@@ -7914,13 +8161,49 @@
 
         <!-- ③ 합·충·형·파·해·원진 & 신살 -->
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
-          <h3 class="text-sm font-bold text-[#2D6A4F]">③ 원국 속 합·충·원진과 귀인·신살</h3>
+          <h3 class="text-sm font-bold text-[#2D6A4F]">③ 기둥 간 상호작용 · 귀인·신살</h3>
           <div class="space-y-2">
+            <div class="text-[11px] font-bold text-[#666E68]">기둥과 기둥 사이의 상호작용 (가까운 인접 조합 우선)</div>
             ${relations.length ? relations.map(r => `
               <div class="rounded-xl border p-3 text-xs leading-relaxed ${r.tone === 'good' ? 'bg-[#E8F3EE] border-[#B7DEC9] text-[#1E563E]' : r.tone === 'warn' ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#78350F]' : 'bg-[#FAF8F3] border-[#E8E2D8] text-[#48504B]'}">
-                <div class="font-bold">${r.kind} · ${r.pair} <span class="font-normal opacity-75">(${r.where})</span></div>
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <span class="font-bold">${r.kind} · ${r.pair} <span class="font-normal opacity-75">(${r.where})</span></span>
+                  <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${r.dist === 1 ? 'bg-white/80 text-[#1F2421]' : 'bg-white/50 opacity-80'}">${r.distLabel}</span>
+                </div>
+                <div class="mt-1 text-[11px] opacity-85">${r.stageDesc}</div>
                 <div class="mt-0.5">${r.desc}</div>
               </div>`).join('') : `<div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 text-xs text-[#666E68]">원국 안에 두드러지는 합·충·원진이 없어 전반적으로 차분하고 고른 흐름을 지녔어요.</div>`}
+          </div>
+          <div class="space-y-1.5 pt-1">
+            <div class="text-[11px] font-bold text-[#666E68]">각 기둥 안의 상하 조화 (천간 ↔ 지지)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${verticals.map(v => `
+                <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-2.5 text-xs leading-relaxed">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-bold text-[#1F2421]">${v.label} <span class="hanja">${v.ganji}</span> <span class="text-[10px] font-normal text-[#666E68]">(${v.stage})</span></span>
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${v.tone === 'good' ? 'bg-[#E8F3EE] text-[#1E563E]' : 'bg-[#FFFBEB] text-[#78350F]'}">${v.kind}</span>
+                  </div>
+                  <div class="mt-0.5 text-[11px] text-[#48504B]">${v.desc}</div>
+                </div>`).join('')}
+            </div>
+          </div>
+          <div class="space-y-1.5 pt-1">
+            <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+              <span class="font-bold text-[#666E68]">각 기둥의 12운성(에너지 흐름) · 공망</span>
+              <span class="text-[#666E68]">일주 기준 공망: <strong class="hanja text-[#1F2421]">${gongmang.branches.join(' · ')}</strong>${gongmang.hitPillars.length ? ` (${gongmang.hitPillars.join(', ')} 해당)` : ' (원국 해당 없음)'}</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${stageCards.map(sc => `
+                <div class="rounded-xl border p-2.5 text-xs leading-relaxed ${sc.isGongmang ? 'bg-[#FFFBEB] border-[#FDE68A]' : 'bg-[#FAF8F3] border-[#E8E2D8]'}">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-bold text-[#1F2421]">${sc.label}</span>
+                    <span class="hanja text-[11px] text-[#666E68]">${sc.ganji}</span>
+                  </div>
+                  <div class="mt-0.5 font-bold text-[#2D6A4F]">${sc.stage ? sc.stage.name : '-'}${sc.isGongmang ? ' <span class="text-[10px] font-bold text-[#92400E]">· 공망</span>' : ''}</div>
+                  <div class="mt-0.5 text-[10px] text-[#48504B]">${sc.stage ? sc.stage.desc : ''}</div>
+                </div>`).join('')}
+            </div>
+            <p class="text-[11px] text-[#666E68]">공망(空亡)은 흉하다는 뜻이 아니라 힘이 잠시 비어 있는 여백이라, 고정관념을 내려놓고 유연하게 채워 가기 좋은 자리예요.</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
             ${shinsal.map(s => `
@@ -7951,6 +8234,27 @@
           <div class="grid grid-cols-3 sm:grid-cols-4 gap-2 pt-1">${monthsHtml}</div>
           <div class="text-[10px] text-[#666E68]">※ 월운은 절기 기준 대표 간지입니다. 가벼운 흐름 참고용으로 활용해 주세요.</div>
         </article>
+
+        ${daewun ? `
+        <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-[#2D6A4F]">대운(大運) · 10년 단위 큰 흐름</h3>
+            <span class="text-[11px] text-[#666E68]">${daewun.direction} · 약 ${daewun.startAge}세 시작 (절기 평균 기준)</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${daewun.list.map(dw => `
+              <div class="rounded-xl border p-2.5 text-center transition ${dw.isCurrent ? 'bg-[#E8F3EE] border-[#2D6A4F] ring-1 ring-[#2D6A4F]/30' : 'bg-[#FAF8F3] border-[#E8E2D8]'}">
+                <div class="flex items-center justify-center gap-1 text-[10px] font-bold ${dw.isCurrent ? 'text-[#1E563E]' : 'text-[#666E68]'}">
+                  <span>${dw.ageStart}~${dw.ageEnd}세</span>
+                  ${dw.isCurrent ? '<span class="px-1 rounded bg-[#2D6A4F] text-white">현재</span>' : ''}
+                </div>
+                <div class="hanja text-lg font-bold text-[#1F2421] leading-tight mt-0.5">${dw.stem}${dw.branch}</div>
+                <div class="text-[10px] text-[#48504B]">${dw.tenGod} · ${dw.stage}</div>
+                <div class="text-[10px] text-[#666E68]">${dw.yearStart}년~</div>
+              </div>`).join('')}
+          </div>
+          <p class="text-[11px] text-[#666E68] leading-relaxed">대운은 10년마다 바뀌는 삶의 계절이에요. 현재 구간은 만 나이 약 ${daewun.curAge}세 기준으로 표시했으며, 출생 시각·절기 분 단위에 따라 시작 나이는 1년 안팎 차이가 날 수 있습니다.</p>
+        </article>` : ''}
 
         <!-- ⑤ 이름 × 사주 통합 -->
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
