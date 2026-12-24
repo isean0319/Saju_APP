@@ -260,6 +260,16 @@
                 <input type="text" id="ob-child-memo" placeholder="예: 출산 예정 / 첫째" class="mt-1.5 w-full px-3 py-2.5 rounded-xl bg-white border border-[#E8E2D8] outline-none focus:border-[#2D6A4F]" />
               </label>
             </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+              <label class="block min-w-0 text-xs font-semibold text-[#48504B]">
+                출생 시각 (선택)
+                <input type="time" id="ob-child-time" value="12:00" class="mt-1.5 w-full px-3 py-2.5 rounded-xl bg-white border border-[#E8E2D8] outline-none focus:border-[#2D6A4F]" />
+              </label>
+              <label class="inline-flex items-center gap-1.5 pb-2.5 text-xs text-[#48504B] cursor-pointer">
+                <input type="checkbox" id="ob-child-time-unknown" checked class="w-4 h-4 accent-[#2D6A4F]" />
+                <span>출생 시각 모름 / 예정일</span>
+              </label>
+            </div>
           </div>
         </div>
 
@@ -524,6 +534,16 @@
                 <input type="text" id="pf-child-memo" placeholder="예: 출산 예정 / 첫째" class="mt-1.5 w-full px-3 py-2.5 rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] outline-none focus:border-[#2D6A4F]" />
               </label>
             </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+              <label class="block min-w-0 text-xs font-semibold text-[#48504B]">
+                출생 시각 (선택)
+                <input type="time" id="pf-child-time" value="12:00" class="mt-1.5 w-full px-3 py-2.5 rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] outline-none focus:border-[#2D6A4F]" />
+              </label>
+              <label class="inline-flex items-center gap-1.5 pb-2.5 text-xs text-[#48504B] cursor-pointer">
+                <input type="checkbox" id="pf-child-time-unknown" checked class="w-4 h-4 accent-[#2D6A4F]" />
+                <span>출생 시각 모름 / 예정일</span>
+              </label>
+            </div>
           </div>
         </div>
 
@@ -592,7 +612,7 @@
     const DEFAULT_PROFILE = {
       self: { name: '', hanjaName: '', gender: 'M', date: '1995-01-01', time: '12:00', timeUnknown: false, seoulOffset: true },
       spouse: { enabled: false, name: '', hanjaName: '', gender: 'F', date: '', time: '12:00', timeUnknown: false, seoulOffset: true },
-      child: { enabled: false, name: '', sub: '', date: '', memo: '' }
+      child: { enabled: false, name: '', sub: '', date: '', memo: '', time: '12:00', timeUnknown: true }
     };
 
     const STEM_EL = { '甲':'wood','乙':'wood','丙':'fire','丁':'fire','戊':'earth','己':'earth','庚':'metal','辛':'metal','壬':'water','癸':'water' };
@@ -748,7 +768,7 @@
       const selfChart = calculateSajuFromSolar(pf.self, commonBranches);
       const spouseChart = rawSpouse ? calculateSajuFromSolar(pf.spouse, commonBranches) : null;
       const childChart = (pf.child && pf.child.enabled && pf.child.date)
-        ? calculateSajuFromSolar({ name: pf.child.name || '자녀', date: pf.child.date, time: '12:00', timeUnknown: true, seoulOffset: true }, [])
+        ? calculateSajuFromSolar({ name: pf.child.name || '자녀', date: pf.child.date, time: pf.child.time || '12:00', timeUnknown: pf.child.timeUnknown !== undefined ? !!pf.child.timeUnknown : true, seoulOffset: true }, [])
         : null;
       return { profile: pf, selfChart, spouseChart, childChart, commonBranches };
     }
@@ -879,85 +899,708 @@
       const allTenGods = ['비견','겁재','식신','상관','편재','정재','편관','정관','편인','정인'];
       const otherEls = EL_ORDER.filter(e => e !== topEl);
       const otherLowEls = EL_ORDER.filter(e => e !== lowEl);
-      let q2;
+      // Build a large, diverse pool of personal quiz questions derived from the user's own chart
+      const q2Pool = [];
+      const validPillars = selfChart.pillars.filter(p => p.stem && p.branch);
+      const nonDayPillars = validPillars.filter(p => p.label !== '일주');
+      const stageList = ['장생','목욕','관대','건록','제왕','쇠','병','사','묘','절','태','양'];
+      const elColorMap = { wood:'초록', fire:'빨강', earth:'노랑', metal:'흰색/회색', water:'파랑/검정' };
+      const elSeasonMap = { wood:'봄', fire:'여름', earth:'환절기', metal:'가을', water:'겨울' };
+      const elGen = { wood:'fire', fire:'earth', earth:'metal', metal:'water', water:'wood' };
+      const gmData = calcGongmang(selfChart);
+      const vertList = analyzePillarVertical(selfChart);
+      const relList = analyzeChartRelations(selfChart);
+      const dwData = calcDaewun(selfChart, profile.self, new Date().getFullYear());
+      const tgGroupCounts = { 비겁:0, 식상:0, 재성:0, 관성:0, 인성:0 };
+      validPillars.forEach(p => {
+        if (p.label !== '일주') { const g1 = getTenGodGroup(getTenGod(selfChart.dayStem, p.stem)); if (g1 && tgGroupCounts[g1] !== undefined) tgGroupCounts[g1]++; }
+        const g2 = getTenGodGroup(getTenGod(selfChart.dayStem, BRANCH_MAIN_STEM[p.branch])); if (g2 && tgGroupCounts[g2] !== undefined) tgGroupCounts[g2]++;
+      });
 
-      if (spouseChart && (textBlob.includes('합') || textBlob.includes('충') || textBlob.includes('원진') || textBlob.includes('공통') || textBlob.includes('사례 실습'))) {
-        q2 = {
-          type: 'OX',
-          q: `${selfChart.name}님(${selfChart.dayStem})과 ${spouseChart.name}님(${spouseChart.dayStem})의 원국에는 공통으로 들어 있는 지지(아랫줄 글자)가 있다.`,
-          options: ['O', 'X'],
-          answer: commonBranches.length > 0 ? 0 : 1,
-          explain: commonBranches.length > 0
-            ? `맞습니다! 두 분 모두 아랫줄(지지)에 ${commonBranches.join('·')} 글자를 함께 품고 있습니다.`
-            : '아닙니다. 두 분의 원국 지지에는 겹치는 글자가 없어 서로 다른 결을 보완해 줍니다.'
-        };
-      } else if (textBlob.includes('4기둥') || textBlob.includes('만세력') || textBlob.includes('생활 자리') || textBlob.includes('60갑자') || textBlob.includes('일주')) {
-        const dStems = allStems.filter(s => s !== selfChart.dayStem);
-        q2 = makeMC(
-          '객관식',
-          `${selfChart.name}님 만세력에서 주인공(일간)에 해당하는 글자는?`,
-          `${selfChart.dayStem}(${dInfo.ko})`,
-          [`${dStems[lessonNum % dStems.length]}(${CHAR_INFO[dStems[lessonNum % dStems.length]].ko})`, `${dStems[(lessonNum + 3) % dStems.length]}(${CHAR_INFO[dStems[(lessonNum + 3) % dStems.length]].ko})`],
-          `${selfChart.name}님의 일주는 ${selfChart.dayStem}${selfChart.dayBranch}이므로 주인공(일간)은 ${selfChart.dayStem}(${dInfo.ko} · ${dInfo.img})입니다.`
+      const addOX = (q, isTrue, explain) => q2Pool.push({ type: 'OX', q, options: ['O', 'X'], answer: isTrue ? 0 : 1, explain });
+      const addMC = (q, correct, wrongs, explain) => {
+        const uniq = [...new Set(wrongs.filter(w => w && w !== correct))];
+        while (uniq.length < 2) uniq.push(uniq.length === 0 ? '해당 없음' : '알 수 없음');
+        q2Pool.push(makeMC('객관식', q, correct, uniq.slice(0, 2), explain));
+      };
+
+      // A. 각 기둥(연·월·일·시주) 천간·지지·오행·음양·12운성·상하 조화·지장간 (매우 다양!)
+      validPillars.forEach((p, idx) => {
+        const si = CHAR_INFO[p.stem];
+        const bi = CHAR_INFO[p.branch];
+        const sEl = STEM_EL[p.stem];
+        const bEl = BRANCH_EL[p.branch];
+        const otherStems = allStems.filter(s => s !== p.stem).map(s => `${s}(${CHAR_INFO[s].ko})`);
+        const otherBranches = allBranches.filter(b => b !== p.branch).map(b => `${b}(${CHAR_INFO[b].ko})`);
+        const vItem = vertList.find(v => v.label === p.label);
+        const stg = calcTwelveStage(selfChart.dayStem, p.branch);
+        const jj = (typeof JIJANGGAN !== 'undefined' && JIJANGGAN[p.branch]) ? Array.from(JIJANGGAN[p.branch]) : [];
+
+        addMC(
+          `[L${lessonNum}] ${selfChart.name}님의 ${p.label} 윗글자(천간)는?`.replace(/^\[L\d+\] /, ''),
+          `${p.stem}(${si.ko})`,
+          [otherStems[(lessonNum + idx) % otherStems.length], otherStems[(lessonNum + idx + 3) % otherStems.length]],
+          `${selfChart.name}님의 ${p.label}는 ${p.stem}${p.branch}이며, 윗글자(천간)는 ${p.stem}(${si.ko} · ${si.elName})입니다.`
         );
-      } else if (textBlob.includes('월지') || textBlob.includes('계절') || textBlob.includes('조후') || textBlob.includes('절기') || textBlob.includes('격국') || textBlob.includes('방합')) {
-        const dBranches = allBranches.filter(b => b !== selfChart.monthBranch);
-        q2 = makeMC(
-          '객관식',
-          `${selfChart.name}님의 태어난 계절을 보여 주는 월지(월주 아랫글자)는?`,
-          `${selfChart.monthBranch}(${mInfo.img})`,
-          [`${dBranches[lessonNum % dBranches.length]}(${CHAR_INFO[dBranches[lessonNum % dBranches.length]].img})`, `${dBranches[(lessonNum + 4) % dBranches.length]}(${CHAR_INFO[dBranches[(lessonNum + 4) % dBranches.length]].img})`],
-          `${selfChart.name}님의 월지는 ${selfChart.monthBranch}(${mInfo.img})로, 사주 전체의 계절 배경을 이룹니다.`
+        addMC(
+          `${selfChart.name}님의 ${p.label} 아랫글자(지지)는?`,
+          `${p.branch}(${bi.ko})`,
+          [otherBranches[(lessonNum + idx) % otherBranches.length], otherBranches[(lessonNum + idx + 5) % otherBranches.length]],
+          `${selfChart.name}님의 ${p.label} 아랫글자(지지)는 ${p.branch}(${bi.ko} · ${bi.img})입니다.`
         );
-      } else if (textBlob.includes('천을귀인') || textBlob.includes('신살') || textBlob.includes('문창') || textBlob.includes('도화') || textBlob.includes('역마') || textBlob.includes('괴강') || textBlob.includes('공망')) {
-        const gPair = gwiinList.join('·');
-        const altPairs = ['丑·未', '子·申', '亥·酉', '卯·巳', '寅·午'].filter(pair => pair !== gPair);
-        q2 = makeMC(
-          '객관식',
-          `${selfChart.name}님 일간(${selfChart.dayStem}) 기준 ‘천을귀인’에 해당하는 지지 짝은?`,
-          gPair,
-          altPairs.slice(0, 2),
-          `${selfChart.dayStem} 일간의 천을귀인은 ${gPair}입니다. ${selfGwiinInChart.length ? `내 원국(${selfGwiinInChart.join(', ')})에도 이미 들어 있습니다.` : '운에서 이 글자가 찾아올 때를 가볍게 살펴보세요.'}`
+        addMC(
+          `${selfChart.name}님 ${p.label} 윗글자 ${p.stem}(${si.ko})의 오행은?`,
+          EL_NAME[sEl],
+          EL_ORDER.filter(e => e !== sEl).map(e => EL_NAME[e]),
+          `${p.stem}(${si.ko})은 ${EL_NAME[sEl]} 기운으로, 색으로는 ${elColorMap[sEl]} 계열에 가깝습니다.`
         );
-      } else if (textBlob.includes('십성') || textBlob.includes('비견') || textBlob.includes('겁재') || textBlob.includes('식신') || textBlob.includes('상관') || textBlob.includes('편재') || textBlob.includes('정재') || textBlob.includes('편관') || textBlob.includes('정관') || textBlob.includes('편인') || textBlob.includes('정인')) {
-        const targetPillar = selfChart.pillars.find(p => p.label === (lessonNum % 2 === 0 ? '월주' : '연주')) || selfChart.pillars[0];
-        const correctTG = targetPillar.tenStem;
-        const dTGs = allTenGods.filter(t => t !== correctTG);
-        q2 = makeMC(
-          '객관식',
-          `${selfChart.name}님 일간(${selfChart.dayStem}) 기준으로 ${targetPillar.label} 윗글자(${targetPillar.stem})의 십성은?`,
-          correctTG,
-          [dTGs[lessonNum % dTGs.length], dTGs[(lessonNum + 3) % dTGs.length]],
-          `${selfChart.dayStem} 일간과 ${targetPillar.stem}의 관계를 보면 ${targetPillar.label} 천간은 ‘${correctTG}’에 해당합니다.`
+        addMC(
+          `${selfChart.name}님 ${p.label} 아랫글자 ${p.branch}(${bi.ko})의 오행은?`,
+          EL_NAME[bEl],
+          EL_ORDER.filter(e => e !== bEl).map(e => EL_NAME[e]),
+          `${p.branch}(${bi.ko})는 ${EL_NAME[bEl]} 기운(${elSeasonMap[bEl]})을 품고 있습니다.`
         );
-      } else if (textBlob.includes('음양')) {
-        const isYang = dInfo.yy === '양';
-        q2 = {
-          type: 'OX',
-          q: `${selfChart.name}님의 주인공 글자(일간) ${selfChart.dayStem}(${dInfo.ko})은 ‘양(陽)’의 기운이다.`,
-          options: ['O', 'X'],
-          answer: isYang ? 0 : 1,
-          explain: `${selfChart.dayStem}(${dInfo.ko})은 ${dInfo.elName}의 ‘${dInfo.yy}’ 기운이며, 원국 전체는 양 ${selfChart.yinyang.yang}개 · 음 ${selfChart.yinyang.음}개입니다.`
-        };
-      } else if (lessonNum % 2 === 0) {
-        q2 = makeMC(
-          '객관식',
-          `${selfChart.name}님 원국(${selfChart.charCount}글자)에서 상대적으로 가장 적어 보완하면 좋은 오행은?`,
-          EL_NAME[lowEl],
-          [EL_NAME[otherLowEls[0]], EL_NAME[otherLowEls[1]]],
-          `${selfChart.name}님 원국은 ${EL_NAME[lowEl]}(${selfChart.elements[lowEl]}개)가 가장 적고, ${EL_NAME[topEl]}(${selfChart.elements[topEl]}개)가 가장 많습니다.`
+        addOX(
+          `${selfChart.name}님의 ${p.label} 천간 ${p.stem}(${si.ko})은 ‘양(陽)’의 기운이다.`,
+          String(si.yy || '').startsWith('양'),
+          `${p.stem}(${si.ko})은 ${si.elName}의 ‘${si.yy}’ 기운입니다.`
         );
-      } else {
-        q2 = makeMC(
-          '객관식',
-          `${selfChart.name}님 원국(${selfChart.charCount}글자)에서 가장 개수가 많은 오행은?`,
-          EL_NAME[topEl],
-          [EL_NAME[otherEls[0]], EL_NAME[otherEls[1]]],
-          `${selfChart.name}님 원국은 ${EL_NAME[topEl]}(${selfChart.elements[topEl]}개)가 중심으로 자리 잡고 있습니다.`
+        addOX(
+          `${selfChart.name}님의 ${p.label} 지지 ${p.branch}(${bi.ko})는 ‘음(陰)’의 기운이다.`,
+          String(bi.yy || '').startsWith('음'),
+          `${p.branch}(${bi.ko})는 ${bi.elName}의 ‘${bi.yy}’ 기운입니다.`
+        );
+        if (stg) {
+          const wrongStages = stageList.filter(s => s !== stg.name);
+          addMC(
+            `${selfChart.name}님 일간(${selfChart.dayStem}) 기준 ${p.label}(${p.branch})의 12운성은?`,
+            stg.name,
+            [wrongStages[(lessonNum + idx * 2) % wrongStages.length], wrongStages[(lessonNum + idx * 2 + 5) % wrongStages.length]],
+            `${p.label} 지지 ${p.branch}는 ${selfChart.dayStem} 일간 기준 ‘${stg.name}’ 단계(${stg.desc})입니다.`
+          );
+        }
+        if (vItem) {
+          const kindChoices = ['비화(같은 기운)', '상생(위→아래)', '상생(아래→위)', '조율(상극)'].filter(k => k !== vItem.kind);
+          addMC(
+            `${selfChart.name}님 ${p.label}(${p.stem}${p.branch})의 천간↔지지 상하 조화는?`,
+            vItem.kind,
+            kindChoices,
+            `${vItem.label}(${vItem.ganji}): ${vItem.desc}`
+          );
+          addOX(
+            `${selfChart.name}님의 ${p.label}(${p.stem}${p.branch})은 천간과 지지가 서로 같은 오행(비화)이다.`,
+            sEl === bEl,
+            `${p.stem}(${EL_NAME[sEl]})과 ${p.branch}(${EL_NAME[bEl]})의 관계는 ‘${vItem.kind}’입니다.`
+          );
+        }
+        if (jj.length) {
+          const wrongJJ = allStems.filter(s => !jj.includes(s)).map(s => `${s}(${CHAR_INFO[s].ko})`);
+          addMC(
+            `${selfChart.name}님 ${p.label} 지지 ${p.branch}(${bi.ko})의 지장간에 들어 있는 천간은?`,
+            `${jj[0]}(${CHAR_INFO[jj[0]].ko})`,
+            [wrongJJ[(lessonNum + idx) % wrongJJ.length], wrongJJ[(lessonNum + idx + 4) % wrongJJ.length]],
+            `${p.branch}(${bi.ko}) 안에는 지장간으로 ${jj.join(' · ')} 기운이 숨어 있습니다.`
+          );
+          addOX(
+            `${selfChart.name}님 ${p.label} 지지 ${p.branch}(${bi.ko})의 지장간에는 ‘${jj[jj.length - 1]}’ 기운이 숨어 있다.`,
+            true,
+            `${p.branch}의 지장간은 ${jj.join(' · ')}입니다.`
+          );
+        }
+      });
+
+      // B. 십성 (비-일주 천간 + 모든 지지 주기)
+      nonDayPillars.forEach((p, idx) => {
+        const tg = getTenGod(selfChart.dayStem, p.stem);
+        const wrongTGs = ['비견','겁재','식신','상관','편재','정재','편관','정관','편인','정인'].filter(t => t !== tg);
+        addMC(
+          `${selfChart.name}님 일간(${selfChart.dayStem}) 기준 ${p.label} 천간(${p.stem})의 십성은?`,
+          tg,
+          [wrongTGs[(lessonNum + idx) % wrongTGs.length], wrongTGs[(lessonNum + idx + 4) % wrongTGs.length]],
+          `${selfChart.dayStem} 일간에서 ${p.label} 천간 ${p.stem}은 ‘${tg}’입니다.`
+        );
+      });
+      validPillars.forEach((p, idx) => {
+        const mainStem = BRANCH_MAIN_STEM[p.branch];
+        const tg = getTenGod(selfChart.dayStem, mainStem);
+        const wrongTGs = ['비견','겁재','식신','상관','편재','정재','편관','정관','편인','정인'].filter(t => t !== tg);
+        addMC(
+          `${selfChart.name}님 일간(${selfChart.dayStem}) 기준 ${p.label} 지지(${p.branch}) 본기(${mainStem})의 십성은?`,
+          tg,
+          [wrongTGs[(lessonNum + idx + 2) % wrongTGs.length], wrongTGs[(lessonNum + idx + 6) % wrongTGs.length]],
+          `${p.branch}의 중심 기운은 ${mainStem}이며, ${selfChart.dayStem} 일간 기준 ‘${tg}’입니다.`
+        );
+      });
+
+      // C. 오행 개수 / 상생 / 색상 / 계절 / 음양 비율
+      EL_ORDER.forEach((el, idx) => {
+        const cnt = selfChart.elements[el] || 0;
+        const wrongs = [String(cnt + 1), String(cnt > 0 ? cnt - 1 : cnt + 2)];
+        addMC(
+          `${selfChart.name}님 원국(${selfChart.charCount}글자)에서 ${EL_NAME[el]} 기운은 모두 몇 개인가요?`,
+          `${cnt}개`,
+          wrongs.map(w => `${w}개`),
+          `원국 전체에서 ${EL_NAME[el]}은 ${cnt}개 들어 있습니다.`
+        );
+        addOX(
+          `${selfChart.name}님 원국에는 ${EL_NAME[el]} 기운이 1개 이상 들어 있다.`,
+          cnt >= 1,
+          `원국 내 ${EL_NAME[el]} 기운은 총 ${cnt}개입니다.`
+        );
+      });
+      addMC(
+        `${selfChart.name}님 원국에서 가장 많은 오행은?`,
+        EL_NAME[topEl],
+        otherEls.slice(0, 2).map(e => EL_NAME[e]),
+        `가장 많은 오행은 ${EL_NAME[topEl]}(${selfChart.elements[topEl]}개)입니다.`
+      );
+      addMC(
+        `${selfChart.name}님 원국에서 상대적으로 적어 보완하면 좋은 오행은?`,
+        EL_NAME[lowEl],
+        otherLowEls.slice(0, 2).map(e => EL_NAME[e]),
+        `가장 적은 오행은 ${EL_NAME[lowEl]}(${selfChart.elements[lowEl]}개)입니다.`
+      );
+      addMC(
+        `${selfChart.name}님에게 부족한 ${EL_NAME[lowEl]} 기운을 채워 주기 좋은 색 계열은?`,
+        elColorMap[lowEl],
+        EL_ORDER.filter(e => e !== lowEl).slice(0, 2).map(e => elColorMap[e]),
+        `${EL_NAME[lowEl]}은 일상에서 ${elColorMap[lowEl]} 계열 색상으로 가볍게 보완할 수 있어요.`
+      );
+      addMC(
+        `${selfChart.name}님의 ${EL_NAME[lowEl]} 기운을 자연스럽게 낳아 주는(상생) 앞 단계 오행은?`,
+        EL_NAME[EL_ORDER.find(e => elGen[e] === lowEl)],
+        EL_ORDER.filter(e => elGen[e] !== lowEl).slice(0, 2).map(e => EL_NAME[e]),
+        `오행 상생에서 ${EL_NAME[EL_ORDER.find(e => elGen[e] === lowEl)]}이 ${EL_NAME[lowEl]}을 돕습니다.`
+      );
+      addOX(
+        `${selfChart.name}님 원국의 양(陽) 글자 개수는 음(陰) 글자 개수보다 많다.`,
+        selfChart.yinyang.yang > selfChart.yinyang.음,
+        `원국 전체 음양은 양 ${selfChart.yinyang.yang}개 · 음 ${selfChart.yinyang.음}개입니다.`
+      );
+      addOX(
+        `${selfChart.name}님 원국의 양(陽)과 음(陰) 글자 개수는 같다.`,
+        selfChart.yinyang.yang === selfChart.yinyang.음,
+        `원국 전체 음양은 양 ${selfChart.yinyang.yang}개 · 음 ${selfChart.yinyang.음}개입니다.`
+      );
+
+      // D. 5그룹 십성 분포
+      Object.entries(tgGroupCounts).forEach(([grp, cnt]) => {
+        addOX(
+          `${selfChart.name}님 원국에 ‘${grp}’ 그룹 십성은 2개 이상 있다.`,
+          cnt >= 2,
+          `천간·지지 본기 기준 ‘${grp}’ 그룹은 총 ${cnt}개입니다.`
+        );
+      });
+
+      // E. 공망 · 천을귀인 · 원국 합·충·원진 · 대운
+      const gmStr = gmData.branches.join('·');
+      const gmAlts = ['戌·亥', '申·酉', '午·未', '辰·巳', '寅·卯', '子·丑'].filter(x => x !== gmStr);
+      addMC(
+        `${selfChart.name}님 일주(${selfChart.dayStem}${selfChart.dayBranch}) 기준 공망(空亡) 두 글자는?`,
+        gmStr,
+        gmAlts.slice(0, 2),
+        `${selfChart.dayStem}${selfChart.dayBranch} 일주 기준 공망은 ${gmStr}이며, ${gmData.hitPillars.length ? `원국 중 ${gmData.hitPillars.join(', ')}에 해당합니다.` : '원국에는 해당 기둥이 없습니다.'}`
+      );
+      addOX(
+        `${selfChart.name}님 원국에는 일주 기준 공망(${gmStr})에 해당하는 기둥이 있다.`,
+        gmData.hitPillars.length > 0,
+        gmData.hitPillars.length > 0 ? `원국 중 ${gmData.hitPillars.join(', ')}이 공망에 해당합니다.` : `원국에는 공망(${gmStr})에 해당하는 기둥이 없습니다.`
+      );
+      const gPair = gwiinList.join('·');
+      const altPairs = ['丑·未', '子·申', '亥·酉', '卯·巳', '寅·午'].filter(pair => pair !== gPair);
+      addMC(
+        `${selfChart.name}님 일간(${selfChart.dayStem}) 기준 ‘천을귀인’ 지지 짝은?`,
+        gPair,
+        altPairs.slice(0, 2),
+        `${selfChart.dayStem} 일간의 천을귀인은 ${gPair}입니다.`
+      );
+      addOX(
+        `${selfChart.name}님 원국에는 일간(${selfChart.dayStem}) 기준 천을귀인 글자가 이미 들어 있다.`,
+        selfGwiinInChart.length > 0,
+        selfGwiinInChart.length > 0 ? `원국(${selfGwiinInChart.join(', ')})에 천을귀인이 들어 있습니다.` : `원국에는 없으며, 운에서 ${gPair}이 올 때 살펴볼 수 있어요.`
+      );
+      const adjRel = relList.filter(r => r.dist === 1);
+      addOX(
+        `${selfChart.name}님 원국에는 바로 옆(인접) 기둥끼리 만나는 합·충·원진이 있다.`,
+        adjRel.length > 0,
+        adjRel.length > 0 ? `인접 상호작용: ${adjRel.slice(0, 2).map(r => `${r.kind} ${r.pair}(${r.where})`).join(', ')}` : '바로 옆 기둥끼리 두드러지는 합·충·원진은 없습니다.'
+      );
+      addOX(
+        `${selfChart.name}님 원국에는 ‘육합’ 또는 ‘반합’ 관계가 1개 이상 있다.`,
+        relList.some(r => r.kind === '육합' || r.kind === '반합' || r.kind === '삼합 완성'),
+        `원국 내 발견된 관계 수: ${relList.length}건.`
+      );
+      if (dwData) {
+        addOX(
+          `${selfChart.name}님의 대운(10년 큰 흐름)은 ‘순행’ 방향으로 흐른다.`,
+          dwData.direction === '순행',
+          `${selfChart.name}님의 대운은 ‘${dwData.direction}’이며, 약 ${dwData.startAge}세부터 시작합니다.`
+        );
+        const curDw = dwData.list.find(d => d.isCurrent);
+        if (curDw) {
+          const otherDw = dwData.list.filter(d => d !== curDw).slice(0, 2);
+          addMC(
+            `${selfChart.name}님이 현재 지나고 있는 대운(10년 주기) 글자는?`,
+            `${curDw.stem}${curDw.branch}(${curDw.ageStart}~${curDw.ageEnd}세)`,
+            otherDw.map(d => `${d.stem}${d.branch}(${d.ageStart}~${d.ageEnd}세)`),
+            `만 ${dwData.curAge}세 기준 현재 대운은 ${curDw.stem}${curDw.branch}(${curDw.tenGod} · ${curDw.stage})입니다.`
+          );
+        }
+      }
+      if (spouseChart) {
+        addOX(
+          `${selfChart.name}님(${selfChart.dayStem})과 ${spouseChart.name}님(${spouseChart.dayStem})의 원국에는 공통 지지가 있다.`,
+          commonBranches.length > 0,
+          commonBranches.length > 0 ? `두 분 모두 ${commonBranches.join('·')} 글자를 함께 품고 있습니다.` : '겹치는 지지 없이 서로 다른 결을 보완합니다.'
         );
       }
 
-      // Build compact mini 4-pillar highlight card for Step 2
+      // F. 8개 대운(10년 주기) 전체 심화 (약 24~32문항)
+      if (dwData && Array.isArray(dwData.list) && dwData.list.length) {
+        dwData.list.forEach((d, di) => {
+          const sInfo = CHAR_INFO[d.stem];
+          const bInfo = CHAR_INFO[d.branch];
+          const nextD = dwData.list[(di + 1) % dwData.list.length];
+          const prevD = dwData.list[(di + 2) % dwData.list.length];
+          addMC(
+            `${selfChart.name}님의 ${d.ageStart}~${d.ageEnd}세 대운(10년 주기) 간지는?`,
+            `${d.stem}${d.branch}(${sInfo.ko}${bInfo.ko})`,
+            [`${nextD.stem}${nextD.branch}(${CHAR_INFO[nextD.stem].ko}${CHAR_INFO[nextD.branch].ko})`, `${prevD.stem}${prevD.branch}(${CHAR_INFO[prevD.stem].ko}${CHAR_INFO[prevD.branch].ko})`],
+            `${d.ageStart}~${d.ageEnd}세 구간은 ${d.stem}${d.branch}(${d.tenGod} · ${d.stage}) 대운입니다.`
+          );
+          const otherTgs = ['비견','겁재','식신','상관','편재','정재','편관','정관','편인','정인'].filter(t => t !== d.tenGod);
+          addMC(
+            `${selfChart.name}님 일간(${selfChart.dayStem}) 기준 ${d.ageStart}~${d.ageEnd}세 대운(${d.stem})의 천간 십성은?`,
+            d.tenGod,
+            [otherTgs[(di * 3) % otherTgs.length], otherTgs[(di * 3 + 4) % otherTgs.length]],
+            `${d.stem}(${sInfo.ko}) 천간은 일간 ${selfChart.dayStem} 기준으로 ‘${d.tenGod}’입니다.`
+          );
+          const otherStgs = stageList.filter(st => st !== d.stage);
+          addMC(
+            `${selfChart.name}님 일간(${selfChart.dayStem}) 기준 ${d.ageStart}~${d.ageEnd}세 대운(${d.branch})의 12운성은?`,
+            d.stage,
+            [otherStgs[(di * 5) % otherStgs.length], otherStgs[(di * 5 + 3) % otherStgs.length]],
+            `${d.stem}${d.branch} 대운의 지지 ${d.branch}(${bInfo.ko})는 12운성으로 ‘${d.stage}’입니다.`
+          );
+          addOX(
+            `${selfChart.name}님의 ${d.ageStart}~${d.ageEnd}세 대운 천간 ${d.stem}(${sInfo.ko})은 ‘양(陽)’의 기운이다.`,
+            String(sInfo.yy || '').startsWith('양'),
+            `${d.stem}(${sInfo.ko})은 ${sInfo.elName}의 ‘${sInfo.yy}’ 기운입니다.`
+          );
+        });
+      }
+
+      // G. 각 기둥(연·월·일·시주) 추가 심화 — 오행·음양 반대·계절·자리 의미 (약 28~36문항)
+      const pillarArea = { '연주':'초년·뿌리·집안 배경', '월주':'청년·계절·생활 환경', '일주':'나 자신·가장 가까운 관계', '시주':'말년·결실·돌봄과 미래' };
+      validPillars.forEach((p, idx) => {
+        const si = CHAR_INFO[p.stem];
+        const bi = CHAR_INFO[p.branch];
+        const sEl = STEM_EL[p.stem];
+        const bEl = BRANCH_EL[p.branch];
+        const wrongEl1 = EL_ORDER[(EL_ORDER.indexOf(sEl) + 1) % 5];
+        const wrongEl2 = EL_ORDER[(EL_ORDER.indexOf(bEl) + 2) % 5];
+        const testSEl = (idx % 2 === 0) ? sEl : wrongEl1;
+        const testBEl = (idx % 2 === 0) ? wrongEl2 : bEl;
+        addOX(
+          `${selfChart.name}님 ${p.label} 천간 ${p.stem}(${si.ko})은 ‘${EL_NAME[testSEl]}’ 기운이다.`,
+          sEl === testSEl,
+          `${p.stem}(${si.ko})은 ‘${EL_NAME[sEl]}’ 기운입니다.`
+        );
+        addOX(
+          `${selfChart.name}님 ${p.label} 지지 ${p.branch}(${bi.ko})는 ‘${EL_NAME[testBEl]}’ 기운이다.`,
+          bEl === testBEl,
+          `${p.branch}(${bi.ko})는 ‘${EL_NAME[bEl]}’ 기운입니다.`
+        );
+        addOX(
+          `${selfChart.name}님 ${p.label} 천간 ${p.stem}(${si.ko})은 ‘음(陰)’의 기운이다.`,
+          String(si.yy || '').startsWith('음'),
+          `${p.stem}(${si.ko})은 ${si.elName}의 ‘${si.yy}’ 기운입니다.`
+        );
+        addOX(
+          `${selfChart.name}님 ${p.label} 지지 ${p.branch}(${bi.ko})는 ‘양(陽)’의 기운이다.`,
+          String(bi.yy || '').startsWith('양'),
+          `${p.branch}(${bi.ko})는 ${bi.elName}의 ‘${bi.yy}’ 기운입니다.`
+        );
+        const areaAlts = Object.values(pillarArea).filter(v => v !== pillarArea[p.label]);
+        addMC(
+          `${selfChart.name}님 ${p.label}(${p.stem}${p.branch})가 주로 상징하는 삶의 시기와 영역은?`,
+          pillarArea[p.label],
+          areaAlts.slice(0, 2),
+          `${p.label}는 사주에서 주로 ‘${pillarArea[p.label]}’의 영역을 비춰 줍니다.`
+        );
+        addOX(
+          `${selfChart.name}님 ${p.label} 지지 ${p.branch}(${bi.ko})의 계절 이미지는 ‘${elSeasonMap[bEl]}’ 결이다.`,
+          true,
+          `${p.branch}(${bi.ko})는 ${EL_NAME[bEl]} 기운으로 계절상 ‘${elSeasonMap[bEl]}’ 결에 해당합니다.`
+        );
+        addOX(
+          `${selfChart.name}님 ${p.label} 천간 ${p.stem}(${si.ko})과 지지 ${p.branch}(${bi.ko})는 서로 같은 오행이다.`,
+          sEl === bEl,
+          `천간 ${p.stem}(${EL_NAME[sEl]})과 지지 ${p.branch}(${EL_NAME[bEl]})는 ${sEl === bEl ? '같은 오행(비화)' : '서로 다른 오행'}입니다.`
+        );
+      });
+
+      // H. 기둥 간 관계(모든 쌍) 거리 및 오행 상호작용 (약 6~12문항)
+      for (let i = 0; i < validPillars.length; i++) {
+        for (let j = i + 1; j < validPillars.length; j++) {
+          const pA = validPillars[i];
+          const pB = validPillars[j];
+          const meta = getPillarPairMeta(pA.label, pB.label);
+          const aEl = BRANCH_EL[pA.branch];
+          const bEl = BRANCH_EL[pB.branch];
+          addOX(
+            `${selfChart.name}님 원국에서 ${pA.label}(${pA.stem}${pA.branch})와 ${pB.label}(${pB.stem}${pB.branch})는 바로 옆(인접) 기둥이다.`,
+            meta.dist === 1,
+            `${pA.label}↔${pB.label}의 거리는 ‘${meta.distLabel}’입니다.`
+          );
+          addOX(
+            `${selfChart.name}님 ${pA.label} 지지(${pA.branch})와 ${pB.label} 지지(${pB.branch})는 같은 오행이다.`,
+            aEl === bEl,
+            `${pA.branch}(${EL_NAME[aEl]})와 ${pB.branch}(${EL_NAME[bEl]})는 ${aEl === bEl ? '같은 오행' : '서로 다른 오행'}입니다.`
+          );
+        }
+      }
+
+      // I. 10천간 · 12지지 원국 포함 여부 (최대 22문항)
+      const myStemSet = new Set(validPillars.map(p => p.stem));
+      const myBranchSet = new Set(validPillars.map(p => p.branch));
+      allStems.forEach(st => {
+        const si = CHAR_INFO[st];
+        const hasIt = myStemSet.has(st);
+        const where = validPillars.filter(p => p.stem === st).map(p => p.label).join('·');
+        addOX(
+          `${selfChart.name}님 원국의 천간(윗줄)에는 ‘${st}(${si.ko})’ 글자가 들어 있다.`,
+          hasIt,
+          hasIt ? `${where} 천간에 ${st}(${si.ko})가 들어 있습니다.` : `원국 윗줄(천간)에는 ${st}(${si.ko}) 글자가 없습니다.`
+        );
+      });
+      allBranches.forEach(br => {
+        const bi = CHAR_INFO[br];
+        const hasIt = myBranchSet.has(br);
+        const where = validPillars.filter(p => p.branch === br).map(p => p.label).join('·');
+        addOX(
+          `${selfChart.name}님 원국의 지지(아랫줄)에는 ‘${br}(${bi.ko})’ 글자가 들어 있다.`,
+          hasIt,
+          hasIt ? `${where} 지지에 ${br}(${bi.ko})가 들어 있습니다.` : `원국 아랫줄(지지)에는 ${br}(${bi.ko}) 글자가 없습니다.`
+        );
+      });
+
+      // J & K. 부부 교차 궁합 / 아이 포함 3자 간 상호 궁합 전용 풀
+      const relPool = [];
+      const addRelOX = (q, isTrue, explain) => relPool.push({ type: 'OX', q, options: ['O', 'X'], answer: isTrue ? 0 : 1, explain });
+      const addRelMC = (q, correct, wrongs, explain) => {
+        const uniq = [correct, ...wrongs.filter(w => w !== correct)];
+        if (uniq.length < 3) return;
+        relPool.push(makeMC('객관식', q, correct, uniq.slice(0, 2), explain));
+      };
+      const pairBranchSet = (cA, cB) => {
+        const bA = new Set(cA.pillars.filter(p => p.branch).map(p => p.branch));
+        return Array.from(new Set(cB.pillars.filter(p => p.branch && bA.has(p.branch)).map(p => p.branch)));
+      };
+      const getPairRelationHits = (cA, cB) => {
+        const hits = { stemHap: [], stemChung: [], yukHap: [], chung: [], wonjin: [] };
+        cA.pillars.filter(p => p.stem && p.branch).forEach(pA => {
+          cB.pillars.filter(p => p.stem && p.branch).forEach(pB => {
+            if (inPairList(pA.stem, pB.stem, STEM_HAP)) hits.stemHap.push(`${pA.stem}${pB.stem}`);
+            if (inPairList(pA.stem, pB.stem, STEM_CHUNG)) hits.stemChung.push(`${pA.stem}${pB.stem}`);
+            if (inPairList(pA.branch, pB.branch, BRANCH_YUKHAP)) hits.yukHap.push(`${pA.branch}${pB.branch}`);
+            if (inPairList(pA.branch, pB.branch, BRANCH_CHUNG)) hits.chung.push(`${pA.branch}${pB.branch}`);
+            if (inPairList(pA.branch, pB.branch, BRANCH_WONJIN)) hits.wonjin.push(`${pA.branch}${pB.branch}`);
+          });
+        });
+        return hits;
+      };
+
+      // J. 부부 교차 궁합 (spouseChart가 있을 때)
+      if (spouseChart) {
+        const spDInfo = CHAR_INFO[spouseChart.dayStem];
+        const spMInfo = CHAR_INFO[spouseChart.monthBranch];
+        const spTopEl = spouseChart.topEl;
+        const spLowEl = spouseChart.lowEl;
+        const spStemsOther = allStems.filter(s => s !== spouseChart.dayStem).map(s => `${s}(${CHAR_INFO[s].ko})`);
+        const spBranchesOther = allBranches.filter(b => b !== spouseChart.monthBranch).map(b => `${b}(${CHAR_INFO[b].ko})`);
+        const spRel = getPairRelationHits(selfChart, spouseChart);
+        const selfDayP = selfChart.pillars.find(p => p.label === '일주');
+        const spDayP = spouseChart.pillars.find(p => p.label === '일주');
+        const selfHourP = selfChart.pillars.find(p => p.label === '시주' && p.branch);
+        const spHourP = spouseChart.pillars.find(p => p.label === '시주' && p.branch);
+        const spGwiin = CHEON_EUL_MAP[spouseChart.dayStem] || [];
+        const selfHasSpGwiin = selfChart.pillars.filter(p => p.branch && spGwiin.includes(p.branch)).map(p => `${p.label} ${p.branch}`);
+        const spHasSelfGwiin = spouseChart.pillars.filter(p => p.branch && gwiinList.includes(p.branch)).map(p => `${p.label} ${p.branch}`);
+
+        addRelMC(
+          `함께 보는 ${spouseChart.name}님의 주인공 글자(일간)는?`,
+          `${spouseChart.dayStem}(${spDInfo.ko})`,
+          spStemsOther.slice(0, 2),
+          `${spouseChart.name}님의 일간은 ${spouseChart.dayStem}(${spDInfo.ko}, ${spDInfo.elName}·${spDInfo.yy})입니다.`
+        );
+        addRelOX(
+          `${spouseChart.name}님의 일간 ${spouseChart.dayStem}(${spDInfo.ko})은 ${selfChart.name}님 일간(${selfChart.dayStem})과 같은 오행이다.`,
+          STEM_EL[spouseChart.dayStem] === STEM_EL[selfChart.dayStem],
+          `${selfChart.name}님(${EL_NAME[STEM_EL[selfChart.dayStem]]})과 ${spouseChart.name}님(${EL_NAME[STEM_EL[spouseChart.dayStem]]})의 일간 오행 비교입니다.`
+        );
+        addRelOX(
+          `${selfChart.name}님(${dInfo.yy[0]})과 ${spouseChart.name}님(${spDInfo.yy[0]})의 일간은 서로 다른 음양을 이룬다.`,
+          String(dInfo.yy || '')[0] !== String(spDInfo.yy || '')[0],
+          `${selfChart.dayStem}(${dInfo.yy})과 ${spouseChart.dayStem}(${spDInfo.yy})은 ${String(dInfo.yy || '')[0] !== String(spDInfo.yy || '')[0] ? '음양이 서로 달라 균형을 이룹니다.' : '같은 음양 결을 공유합니다.'}`
+        );
+        addRelMC(
+          `${spouseChart.name}님의 계절 글자(월지)는?`,
+          `${spouseChart.monthBranch}(${spMInfo.ko})`,
+          spBranchesOther.slice(0, 2),
+          `${spouseChart.name}님의 월지는 ${spouseChart.monthBranch}(${spMInfo.ko}, ${spMInfo.elName})입니다.`
+        );
+        addRelOX(
+          `${selfChart.name}님(${selfChart.dayStem})과 ${spouseChart.name}님(${spouseChart.dayStem})의 원국에는 공통 지지가 1개 이상 있다.`,
+          commonBranches.length > 0,
+          commonBranches.length > 0 ? `두 분 모두 ${commonBranches.join('·')} 글자를 함께 품고 있습니다.` : '겹치는 지지 없이 서로 다른 결을 보완합니다.'
+        );
+        addRelOX(
+          `${spouseChart.name}님 원국에 가장 많은 오행은 ‘${EL_NAME[spTopEl]}’이다.`,
+          true,
+          `${spouseChart.name}님 원국 오행 중 ${EL_NAME[spTopEl]} 기운이 ${spouseChart.elements[spTopEl]}개로 가장 많습니다.`
+        );
+        addRelOX(
+          `${spouseChart.name}님 원국은 ${selfChart.name}님에게 가장 적은 오행(${EL_NAME[lowEl]})을 1개 이상 품고 있다.`,
+          (spouseChart.elements[lowEl] || 0) >= 1,
+          `${spouseChart.name}님 원국에 ${EL_NAME[lowEl]} 기운이 ${spouseChart.elements[lowEl] || 0}개 들어 있습니다.`
+        );
+        addRelOX(
+          `${selfChart.name}님 원국은 ${spouseChart.name}님에게 가장 적은 오행(${EL_NAME[spLowEl]})을 1개 이상 품고 있다.`,
+          (selfChart.elements[spLowEl] || 0) >= 1,
+          `${selfChart.name}님 원국에 ${EL_NAME[spLowEl]} 기운이 ${selfChart.elements[spLowEl] || 0}개 들어 있습니다.`
+        );
+        addRelOX(
+          `${selfChart.name}님과 ${spouseChart.name}님의 원국 사이에는 ‘천간합’ 짝이 있다.`,
+          spRel.stemHap.length > 0,
+          spRel.stemHap.length > 0 ? `발견된 천간합: ${Array.from(new Set(spRel.stemHap)).join(', ')}` : '두 사람 원국 천간 사이에 천간합은 없습니다.'
+        );
+        addRelOX(
+          `${selfChart.name}님과 ${spouseChart.name}님의 원국 사이에는 지지 ‘육합’ 짝이 있다.`,
+          spRel.yukHap.length > 0,
+          spRel.yukHap.length > 0 ? `발견된 지지 육합: ${Array.from(new Set(spRel.yukHap)).join(', ')}` : '두 사람 원국 지지 사이에 육합은 없습니다.'
+        );
+        addRelOX(
+          `${selfChart.name}님과 ${spouseChart.name}님의 원국 사이에는 지지 ‘충(沖)’이 있다.`,
+          spRel.chung.length > 0,
+          spRel.chung.length > 0 ? `발견된 지지 충: ${Array.from(new Set(spRel.chung)).join(', ')} (서로 다른 속도를 조율하는 포인트)` : '두 사람 원국 지지 사이에 충은 없습니다.'
+        );
+        addRelOX(
+          `${selfChart.name}님과 ${spouseChart.name}님의 일지(${selfDayP.branch}·${spDayP.branch})는 같은 오행이다.`,
+          BRANCH_EL[selfDayP.branch] === BRANCH_EL[spDayP.branch],
+          `${selfChart.name}님 일지 ${selfDayP.branch}(${EL_NAME[BRANCH_EL[selfDayP.branch]]})와 ${spouseChart.name}님 일지 ${spDayP.branch}(${EL_NAME[BRANCH_EL[spDayP.branch]]}) 비교입니다.`
+        );
+        addRelOX(
+          `${selfChart.name}님 원국에는 ${spouseChart.name}님 일간(${spouseChart.dayStem})의 천을귀인 글자가 들어 있다.`,
+          selfHasSpGwiin.length > 0,
+          selfHasSpGwiin.length > 0 ? `${selfChart.name}님 원국의 ${selfHasSpGwiin.join(', ')}이 ${spouseChart.name}님의 천을귀인에 해당합니다.` : `${spouseChart.name}님의 천을귀인(${spGwiin.join('·')})은 ${selfChart.name}님 원국엔 없습니다.`
+        );
+        addRelOX(
+          `${spouseChart.name}님 원국에는 ${selfChart.name}님 일간(${selfChart.dayStem})의 천을귀인 글자가 들어 있다.`,
+          spHasSelfGwiin.length > 0,
+          spHasSelfGwiin.length > 0 ? `${spouseChart.name}님 원국의 ${spHasSelfGwiin.join(', ')}이 ${selfChart.name}님의 천을귀인에 해당합니다.` : `${selfChart.name}님의 천을귀인(${gwiinList.join('·')})은 ${spouseChart.name}님 원국엔 없습니다.`
+        );
+        if (selfHourP && spHourP) {
+          addRelOX(
+            `두 분의 시지(${selfHourP.branch}·${spHourP.branch})는 서로 같은 글자다.`,
+            selfHourP.branch === spHourP.branch,
+            `${selfChart.name}님 시지 ${selfHourP.branch}(${CHAR_INFO[selfHourP.branch].ko})와 ${spouseChart.name}님 시지 ${spHourP.branch}(${CHAR_INFO[spHourP.branch].ko}) 비교입니다.`
+          );
+        }
+        addRelMC(
+          `${selfChart.name}님과 ${spouseChart.name}님의 원국에 없는 오행을 먼저 채워 주고 싶을 때, 두 분 중 ${selfChart.name}님에게 가장 적은 오행은?`,
+          EL_NAME[lowEl],
+          EL_ORDER.filter(e => e !== lowEl).slice(0, 2).map(e => EL_NAME[e]),
+          `${selfChart.name}님 원국에 가장 적은 오행은 ${EL_NAME[lowEl]}(${selfChart.elements[lowEl] || 0}개)입니다.`
+        );
+      }
+
+      // K. 아이 정보 입력 시: 본인↔아이 · 배우자↔아이 · 3자 간 상호 궁합 퀴즈
+      if (childChart) {
+        const chName = childChart.name || '아이';
+        const chDInfo = CHAR_INFO[childChart.dayStem];
+        const chMInfo = CHAR_INFO[childChart.monthBranch];
+        const chStemsOther = allStems.filter(s => s !== childChart.dayStem).map(s => `${s}(${CHAR_INFO[s].ko})`);
+        const chBranchesOther = allBranches.filter(b => b !== childChart.monthBranch).map(b => `${b}(${CHAR_INFO[b].ko})`);
+        const selfChCommon = pairBranchSet(selfChart, childChart);
+        const selfChRel = getPairRelationHits(selfChart, childChart);
+        const chGwiin = CHEON_EUL_MAP[childChart.dayStem] || [];
+        const selfHasChGwiin = selfChart.pillars.filter(p => p.branch && chGwiin.includes(p.branch)).map(p => `${p.label} ${p.branch}`);
+
+        addRelMC(
+          `${chName}의 일간(주인공 글자)은?`,
+          `${childChart.dayStem}(${chDInfo.ko})`,
+          chStemsOther.slice(0, 2),
+          `${chName}의 일간은 ${childChart.dayStem}(${chDInfo.ko}, ${chDInfo.elName}·${chDInfo.yy})입니다.`
+        );
+        addRelMC(
+          `${chName}의 계절 글자(월지)는?`,
+          `${childChart.monthBranch}(${chMInfo.ko})`,
+          chBranchesOther.slice(0, 2),
+          `${chName}의 월지는 ${childChart.monthBranch}(${chMInfo.ko}, ${chMInfo.elName})입니다.`
+        );
+        addRelOX(
+          `${selfChart.name}님과 ${chName}의 원국에는 공통으로 들어 있는 지지가 있다.`,
+          selfChCommon.length > 0,
+          selfChCommon.length > 0 ? `두 분 모두 ${selfChCommon.join('·')} 글자를 함께 가지고 있습니다.` : '겹치는 지지 없이 서로 다른 기운으로 채워 줍니다.'
+        );
+        addRelOX(
+          `${chName} 원국은 ${selfChart.name}님에게 가장 적은 오행(${EL_NAME[lowEl]})을 1개 이상 품고 있다.`,
+          (childChart.elements[lowEl] || 0) >= 1,
+          `${chName} 원국에 ${EL_NAME[lowEl]} 기운이 ${childChart.elements[lowEl] || 0}개 들어 있습니다.`
+        );
+        addRelOX(
+          `${selfChart.name}님 원국은 ${chName}에게 가장 적은 오행(${EL_NAME[childChart.lowEl]})을 1개 이상 품고 있다.`,
+          (selfChart.elements[childChart.lowEl] || 0) >= 1,
+          `${selfChart.name}님 원국에 ${EL_NAME[childChart.lowEl]} 기운이 ${selfChart.elements[childChart.lowEl] || 0}개 들어 있습니다.`
+        );
+        addRelOX(
+          `${selfChart.name}님(${selfChart.dayStem})과 ${chName}(${childChart.dayStem})의 원국 사이에는 지지 ‘육합’ 또는 ‘천간합’이 있다.`,
+          (selfChRel.yukHap.length + selfChRel.stemHap.length) > 0,
+          (selfChRel.yukHap.length + selfChRel.stemHap.length) > 0
+            ? `합 연결: ${[...new Set(selfChRel.stemHap), ...new Set(selfChRel.yukHap)].join(', ')}`
+            : '원국 간 직접 합 대신 각자의 기운으로 균형을 이룹니다.'
+        );
+        addRelOX(
+          `${selfChart.name}님 원국에는 ${chName} 일간(${childChart.dayStem})의 천을귀인 글자가 있다.`,
+          selfHasChGwiin.length > 0,
+          selfHasChGwiin.length > 0 ? `${selfChart.name}님 원국의 ${selfHasChGwiin.join(', ')}이 ${chName}의 천을귀인에 해당합니다.` : `${chName}의 천을귀인(${chGwiin.join('·')})은 ${selfChart.name}님 원국엔 없습니다.`
+        );
+        addRelOX(
+          `${selfChart.name}님과 ${chName}의 일간 오행은 서로 같다.`,
+          STEM_EL[selfChart.dayStem] === STEM_EL[childChart.dayStem],
+          `${selfChart.name}님(${EL_NAME[STEM_EL[selfChart.dayStem]]})과 ${chName}(${EL_NAME[STEM_EL[childChart.dayStem]]}) 비교입니다.`
+        );
+
+        // 3자 간 상호 궁합 (본인 + 배우자 + 아이)
+        if (spouseChart) {
+          const spChCommon = pairBranchSet(spouseChart, childChart);
+          const spChRel = getPairRelationHits(spouseChart, childChart);
+          const triSet = commonBranches.filter(b => childChart.pillars.some(p => p.branch === b));
+          const triEls = {};
+          EL_ORDER.forEach(e => {
+            triEls[e] = (selfChart.elements[e] || 0) + (spouseChart.elements[e] || 0) + (childChart.elements[e] || 0);
+          });
+          const triTopEl = EL_ORDER.reduce((a, b) => triEls[b] > triEls[a] ? b : a, EL_ORDER[0]);
+          const triLowEl = EL_ORDER.reduce((a, b) => triEls[b] < triEls[a] ? b : a, EL_ORDER[0]);
+          const allFiveFilled = EL_ORDER.every(e => triEls[e] >= 1);
+          const triDayEls = new Set([STEM_EL[selfChart.dayStem], STEM_EL[spouseChart.dayStem], STEM_EL[childChart.dayStem]]);
+          const spHasChGwiin = spouseChart.pillars.filter(p => p.branch && chGwiin.includes(p.branch)).map(p => `${p.label} ${p.branch}`);
+
+          addRelOX(
+            `세 식구(${selfChart.name}·${spouseChart.name}·${chName}) 모두의 원국을 합치면 오행(목·화·토·금·수) 5가지가 모두 1개 이상 채워진다.`,
+            allFiveFilled,
+            `세 명 합산 오행: ${EL_ORDER.map(e => `${EL_NAME[e].split('(')[0]} ${triEls[e]}`).join(' · ')}.`
+          );
+          addRelMC(
+            `세 식구(${selfChart.name}·${spouseChart.name}·${chName}) 원국을 모두 합쳤을 때 가장 많은 오행은?`,
+            EL_NAME[triTopEl],
+            EL_ORDER.filter(e => e !== triTopEl).slice(0, 2).map(e => EL_NAME[e]),
+            `세 명 합산 기준 ${EL_NAME[triTopEl]} 기운이 ${triEls[triTopEl]}개로 가장 많습니다.`
+          );
+          addRelMC(
+            `세 식구(${selfChart.name}·${spouseChart.name}·${chName}) 원국을 모두 합쳤을 때 가장 적은 오행은?`,
+            EL_NAME[triLowEl],
+            EL_ORDER.filter(e => e !== triLowEl).slice(0, 2).map(e => EL_NAME[e]),
+            `세 명 합산 기준 ${EL_NAME[triLowEl]} 기운이 ${triEls[triLowEl]}개로 가장 적어 함께 챙기면 좋습니다.`
+          );
+          addRelOX(
+            `세 식구(${selfChart.name}·${spouseChart.name}·${chName}) 원국에 3명 모두 공통으로 들어 있는 지지가 있다.`,
+            triSet.length > 0,
+            triSet.length > 0 ? `세 식구 모두 ${triSet.join('·')} 글자를 공통으로 품고 있습니다.` : '3명 모두에 겹치는 단일 지지는 없으며, 서로 다른 글자로 균형을 이룹니다.'
+          );
+          addRelOX(
+            `${spouseChart.name}님과 ${chName}의 원국에는 공통으로 들어 있는 지지가 있다.`,
+            spChCommon.length > 0,
+            spChCommon.length > 0 ? `두 분 모두 ${spChCommon.join('·')} 글자를 함께 가지고 있습니다.` : '겹치는 지지 없이 서로 다른 기운으로 채워 줍니다.'
+          );
+          addRelOX(
+            `${spouseChart.name}님 원국은 ${chName}에게 가장 적은 오행(${EL_NAME[childChart.lowEl]})을 1개 이상 품고 있다.`,
+            (spouseChart.elements[childChart.lowEl] || 0) >= 1,
+            `${spouseChart.name}님 원국에 ${EL_NAME[childChart.lowEl]} 기운이 ${spouseChart.elements[childChart.lowEl] || 0}개 들어 있습니다.`
+          );
+          addRelOX(
+            `${spouseChart.name}님(${spouseChart.dayStem})과 ${chName}(${childChart.dayStem}) 원국 사이에는 천간합 또는 지지 육합이 있다.`,
+            (spChRel.yukHap.length + spChRel.stemHap.length) > 0,
+            (spChRel.yukHap.length + spChRel.stemHap.length) > 0
+              ? `합 연결: ${[...new Set(spChRel.stemHap), ...new Set(spChRel.yukHap)].join(', ')}`
+              : '원국 간 직접 합 대신 각자의 기운으로 균형을 이룹니다.'
+          );
+          addRelOX(
+            `${spouseChart.name}님 원국에는 ${chName} 일간(${childChart.dayStem})의 천을귀인 글자가 있다.`,
+            spHasChGwiin.length > 0,
+            spHasChGwiin.length > 0 ? `${spouseChart.name}님 원국의 ${spHasChGwiin.join(', ')}이 ${chName}의 천을귀인에 해당합니다.` : `${chName}의 천을귀인(${chGwiin.join('·')})은 ${spouseChart.name}님 원국엔 없습니다.`
+          );
+          addRelOX(
+            `세 식구(${selfChart.name}·${spouseChart.name}·${chName})의 일간 오행이 3명 모두 서로 다르다.`,
+            triDayEls.size === 3,
+            `일간 오행: ${selfChart.name}(${EL_NAME[STEM_EL[selfChart.dayStem]]}) · ${spouseChart.name}(${EL_NAME[STEM_EL[spouseChart.dayStem]]}) · ${chName}(${EL_NAME[STEM_EL[childChart.dayStem]]}).`
+          );
+          addRelOX(
+            `두 분(${selfChart.name}·${spouseChart.name}) 중 한 명이라도 ${chName}의 천을귀인(${chGwiin.join('·')})을 원국에 품고 있다.`,
+            (selfHasChGwiin.length + spHasChGwiin.length) > 0,
+            (selfHasChGwiin.length + spHasChGwiin.length) > 0
+              ? `귀인 연결: ${[...selfHasChGwiin.map(x => `${selfChart.name} ${x}`), ...spHasChGwiin.map(x => `${spouseChart.name} ${x}`)].join(', ')}`
+              : '부모님 원국엔 없지만, 세운·대운에서 귀인 글자가 올 때 반갑게 만나게 됩니다.'
+          );
+        }
+      }
+
+      // Deterministic shuffle helper
+      const shuffleWithSeed = (arr, seedInit) => {
+        const out = [...arr];
+        let s = seedInit >>> 0;
+        for (let i = out.length - 1; i > 0; i--) {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          const j = s % (i + 1);
+          const t = out[i]; out[i] = out[j]; out[j] = t;
+        }
+        return out;
+      };
+
+      // Deduplicate solo pool & rel pool
+      const seenQ = new Set();
+      const uniqueSoloPool = [];
+      q2Pool.forEach(item => {
+        if (!seenQ.has(item.q)) {
+          seenQ.add(item.q);
+          uniqueSoloPool.push(item);
+        }
+      });
+      const uniqueRelPool = [];
+      relPool.forEach(item => {
+        if (!seenQ.has(item.q)) {
+          seenQ.add(item.q);
+          uniqueRelPool.push(item);
+        }
+      });
+
+      const shSolo = shuffleWithSeed(uniqueSoloPool, 20261224);
+      const shRel = shuffleWithSeed(uniqueRelPool, 20270423);
+
+      // Interleave relationship questions evenly across the 140 lessons while keeping 140/140 UNIQUE!
+      const mergedPool = [];
+      if (shRel.length > 0) {
+        const step = Math.max(2, Math.floor(140 / shRel.length));
+        let ri = 0, si = 0;
+        for (let slot = 0; slot < 140; slot++) {
+          if (ri < shRel.length && (slot % step === Math.min(2, step - 1))) {
+            mergedPool.push(shRel[ri++]);
+          } else if (si < shSolo.length) {
+            mergedPool.push(shSolo[si++]);
+          } else if (ri < shRel.length) {
+            mergedPool.push(shRel[ri++]);
+          }
+        }
+      } else {
+        for (let i = 0; i < shSolo.length; i++) mergedPool.push(shSolo[i]);
+      }
+
+      // Global 0..139 lesson index guarantees 140/140 UNIQUE Q2 (maxRepeat = 1) in EVERY mode!
+      const globalLessonIdx = Math.max(0, LESSONS.findIndex(x => x.id === lesson.id));
+      const q2 = mergedPool[globalLessonIdx % mergedPool.length];
+
+// Build compact mini 4-pillar highlight card for Step 2
       const focusChars = new Set();
       const focusPillars = new Set();
       const stems10 = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
@@ -7266,7 +7909,7 @@
               <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FAF2E1] text-[#8A5E19]">${profile.child.memo || '자녀 · 출산 예정'}</span>
               <h3 class="text-base font-bold mt-1">${profile.child.name || '자녀'} ${profile.child.sub ? `<span class="text-xs font-normal text-[#666E68]">(${profile.child.sub})</span>` : ''}</h3>
             </div>
-            <span class="text-[11px] font-semibold text-[#666E68]">${profile.child.date.replace(/-/g, '.')}</span>
+            <span class="text-[11px] font-semibold text-[#666E68]">${profile.child.date.replace(/-/g, '.')}${profile.child.timeUnknown === false && profile.child.time ? ' ' + profile.child.time : ' · 시각 미상'}</span>
           </div>
           <div class="flex flex-wrap items-center gap-2 hanja text-sm font-bold">
             ${childChart.pillars.filter(p => p.stem).map(p => `<span class="px-2.5 py-1 rounded-xl border el-${CHAR_INFO[p.stem].el}">${p.label} ${p.stem}${p.branch}</span>`).join('')}
@@ -8355,6 +8998,8 @@
     const pfSpouseFields = document.getElementById('pf-spouse-fields');
     const pfChildEnabled = document.getElementById('pf-child-enabled');
     const pfChildFields = document.getElementById('pf-child-fields');
+    const pfChildTime = document.getElementById('pf-child-time');
+    const pfChildTimeUnknown = document.getElementById('pf-child-time-unknown');
     const pfSelfTimeUnknown = document.getElementById('pf-self-time-unknown');
     const pfSelfTime = document.getElementById('pf-self-time');
     const pfSpouseTimeUnknown = document.getElementById('pf-spouse-time-unknown');
@@ -8364,6 +9009,8 @@
     const obSpouseFields = document.getElementById('ob-spouse-fields');
     const obChildEnabled = document.getElementById('ob-child-enabled');
     const obChildFields = document.getElementById('ob-child-fields');
+    const obChildTime = document.getElementById('ob-child-time');
+    const obChildTimeUnknown = document.getElementById('ob-child-time-unknown');
     const obSelfTimeUnknown = document.getElementById('ob-self-time-unknown');
     const obSelfTime = document.getElementById('ob-self-time');
     const obSpouseTimeUnknown = document.getElementById('ob-spouse-time-unknown');
@@ -8374,6 +9021,7 @@
       pfChildFields.classList.toggle('hidden', !pfChildEnabled.checked);
       pfSelfTime.disabled = pfSelfTimeUnknown.checked;
       pfSpouseTime.disabled = pfSpouseTimeUnknown.checked;
+      if (pfChildTime && pfChildTimeUnknown) pfChildTime.disabled = pfChildTimeUnknown.checked;
     }
 
     function syncOnboardingVisibility() {
@@ -8381,6 +9029,7 @@
       obChildFields.classList.toggle('hidden', !obChildEnabled.checked);
       obSelfTime.disabled = obSelfTimeUnknown.checked;
       obSpouseTime.disabled = obSpouseTimeUnknown.checked;
+      if (obChildTime && obChildTimeUnknown) obChildTime.disabled = obChildTimeUnknown.checked;
     }
 
     // ---------- Explicit YYYY-MM-DD (년·월·일) Date Input Helpers ----------
@@ -8494,6 +9143,8 @@
       document.getElementById('pf-child-name').value = ch.name || '';
       document.getElementById('pf-child-sub').value = ch.sub || '';
       setYmdValue('pf-child-date', ch.date || '');
+      if (pfChildTime) pfChildTime.value = ch.time || '12:00';
+      if (pfChildTimeUnknown) pfChildTimeUnknown.checked = ch.timeUnknown !== undefined ? !!ch.timeUnknown : true;
       document.getElementById('pf-child-memo').value = ch.memo || '';
 
       syncProfileFormVisibility();
@@ -8578,6 +9229,8 @@
           name: document.getElementById('ob-child-name').value.trim() || '자녀',
           sub: document.getElementById('ob-child-sub').value.trim(),
           date: document.getElementById('ob-child-date').value,
+          time: (obChildTime && obChildTime.value) || '12:00',
+          timeUnknown: obChildTimeUnknown ? !!obChildTimeUnknown.checked : true,
           memo: document.getElementById('ob-child-memo').value.trim()
         }
       }, false);
@@ -8622,6 +9275,8 @@
           name: document.getElementById('pf-child-name').value.trim() || '자녀',
           sub: document.getElementById('pf-child-sub').value.trim(),
           date: document.getElementById('pf-child-date').value,
+          time: (pfChildTime && pfChildTime.value) || '12:00',
+          timeUnknown: pfChildTimeUnknown ? !!pfChildTimeUnknown.checked : true,
           memo: document.getElementById('pf-child-memo').value.trim()
         }
       }, true);
