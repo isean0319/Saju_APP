@@ -10043,9 +10043,9 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
                 ${buildStoryEssayHtml(chart, dInfo, climate, strength, topGrp, lowGrp, shinsal, relations, activeYr)}
         <div class="flex items-center justify-between gap-2 px-1">
           <span class="text-[11px] font-bold text-[#666E68]">아래 상세 분석은 필요한 카드만 펼쳐 보세요</span>
-          <div class="flex items-center gap-1.5">
-            <button type="button" id="btn-acc-open-all" class="px-2.5 py-1 rounded-lg bg-white border border-[#E8E2D8] text-[10px] font-bold text-[#2D6A4F]">모두 펼치기</button>
-            <button type="button" id="btn-acc-close-all" class="px-2.5 py-1 rounded-lg bg-white border border-[#E8E2D8] text-[10px] font-bold text-[#666E68]">모두 접기</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="btn-acc-open-all" class="px-3 py-1.5 rounded-lg border text-[11px] font-bold transition cursor-pointer bg-white border-[#E8E2D8] text-[#2D6A4F]">모두 펼치기</button>
+            <button type="button" id="btn-acc-close-all" class="px-3 py-1.5 rounded-lg border text-[11px] font-bold transition cursor-pointer bg-[#2D6A4F] border-[#2D6A4F] text-white">모두 접기</button>
           </div>
         </div>
 
@@ -10108,8 +10108,7 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
         </article>
 
         <!-- ③ 합·충·형·파·해·원진 & 신살 -->
-        <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>③ 합·충·원진 (기둥 간 연결) · 귀인·신살</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3">
-          <h3 class="text-sm font-bold text-[#2D6A4F]">③ 합·충·원진 (기둥 간 연결) · 귀인·신살</h3>
+        <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>③ 합·충·원진 (기둥 간 연결) · 귀인·신살</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3 border-t border-[#E8E2D8] mt-2">
           <div class="space-y-2">
             <div class="text-[11px] font-bold text-[#666E68]">합·충·형·파·해·원진 (한눈에 연결도)</div>
             ${buildRelationMapHtml(orderedPillars, relations)}
@@ -10178,11 +10177,8 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
         </article>
 
         ${daewun ? `
-        <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>대운(大運) · 10년 단위 큰 흐름</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-[#2D6A4F]">대운(大運) · 10년 단위 큰 흐름</h3>
-            <span class="text-[11px] text-[#666E68]">${daewun.direction} · 약 ${daewun.startAge}세 시작 (절기 평균 기준)</span>
-          </div>
+        <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>대운(大運) · 10년 단위 큰 흐름</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3 border-t border-[#E8E2D8] mt-2">
+          <p class="text-[11px] text-[#666E68]">${daewun.direction} · 약 ${daewun.startAge}세 시작 (절기 평균 기준)</p>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             ${daewun.list.map(dw => `
               <div class="rounded-xl border p-2.5 text-center transition ${dw.isCurrent ? 'bg-[#E8F3EE] border-[#2D6A4F] ring-1 ring-[#2D6A4F]/30' : 'bg-[#FAF8F3] border-[#E8E2D8]'}">
@@ -10199,14 +10195,12 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
         </div></details>` : ''}
 
         <!-- ⑤ 이름 × 사주 통합 -->
-        <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>⑤ 한자 이름 × 사주 균형</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3">
-          <h3 class="text-sm font-bold text-[#2D6A4F]">⑤ 한자 이름 × 사주 균형</h3>
+        <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>⑤ 한자 이름 × 사주 균형</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3 border-t border-[#E8E2D8] mt-2">
           ${nameBlock}
         </div></details>
 
         <!-- ⑥ 실전 개운법 -->
-        <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>⑥ 나만을 위한 일상 균형 개운법</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3">
-          <h3 class="text-sm font-bold text-[#2D6A4F]">⑥ 나만을 위한 일상 균형 개운법</h3>
+        <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>⑥ 나만을 위한 일상 균형 개운법</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3 border-t border-[#E8E2D8] mt-2">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs leading-relaxed">
             <div class="rounded-xl bg-[#E8F3EE] border border-[#B7DEC9] p-3.5 space-y-1 text-[#1E563E]">
               <div class="font-bold text-sm">1순위 · ${habitMain.title}</div>
@@ -10244,10 +10238,34 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
           renderReport();
         });
       });
-      const openAllBtn = document.getElementById('btn-acc-open-all');
-      const closeAllBtn = document.getElementById('btn-acc-close-all');
-      if (openAllBtn) openAllBtn.addEventListener('click', () => container.querySelectorAll('details.report-acc').forEach(d => { d.open = true; }));
-      if (closeAllBtn) closeAllBtn.addEventListener('click', () => container.querySelectorAll('details.report-acc').forEach(d => { d.open = false; }));
+      const accItems = Array.from(container.querySelectorAll('details.report-acc'));
+      const openAllBtn = container.querySelector('#btn-acc-open-all');
+      const closeAllBtn = container.querySelector('#btn-acc-close-all');
+      const syncAccButtons = () => {
+        if (!openAllBtn || !closeAllBtn || accItems.length === 0) return;
+        const allOpen = accItems.every(d => d.open);
+        const allClosed = accItems.every(d => !d.open);
+        openAllBtn.className = 'px-3 py-1.5 rounded-lg border text-[11px] font-bold transition cursor-pointer ' +
+          (allOpen ? 'bg-[#2D6A4F] border-[#2D6A4F] text-white' : 'bg-white border-[#E8E2D8] text-[#2D6A4F]');
+        closeAllBtn.className = 'px-3 py-1.5 rounded-lg border text-[11px] font-bold transition cursor-pointer ' +
+          (allClosed ? 'bg-[#2D6A4F] border-[#2D6A4F] text-white' : 'bg-white border-[#E8E2D8] text-[#666E68]');
+      };
+      if (openAllBtn) {
+        openAllBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          accItems.forEach(d => { d.open = true; d.setAttribute('open', ''); });
+          syncAccButtons();
+        });
+      }
+      if (closeAllBtn) {
+        closeAllBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          accItems.forEach(d => { d.open = false; d.removeAttribute('open'); });
+          syncAccButtons();
+        });
+      }
+      accItems.forEach(d => d.addEventListener('toggle', syncAccButtons));
+      syncAccButtons();
       const copyBtn = document.getElementById('btn-copy-report');
       if (copyBtn) {
         copyBtn.addEventListener('click', () => {
