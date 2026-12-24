@@ -454,12 +454,70 @@ strong, b { font-weight: 700; }
           <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/15 text-base font-bold hanja">甲</span>
           <div>
             <h1 class="text-lg sm:text-xl font-bold tracking-tight">매일 10분 사주 수업</h1>
-            <p class="text-xs text-white/85 mt-0.5">양력 · 오프라인 · 입력한 명식에 맞춘 개인 학습 앱</p>
+            <p class="text-xs text-white/85 mt-0.5">양력·음력 · 오프라인 독립형 개인 학습 앱</p>
           </div>
         </div>
       </div>
 
-      <form id="onboarding-form" onsubmit="return false;" class="p-5 sm:p-6 space-y-4">
+      <!-- Step 0: Home Screen Guide (iPhone / Galaxy) -->
+      <div id="ob-a2hs-gate" class="p-5 sm:p-6 space-y-4">
+        <div class="space-y-1">
+          <div class="text-[11px] font-bold text-[#2D6A4F] tracking-wide">시작 전 1분 안내</div>
+          <h2 class="text-base sm:text-lg font-bold text-[#1F2421]">먼저 홈 화면에 추가해 두면 편해요</h2>
+          <p class="text-xs text-[#48504B] leading-relaxed">
+            홈 화면에 아이콘을 추가하면 일반 앱처럼 전체 화면으로 열리고, 입력한 사주와 공부 기록도 기기 안에 더 안정적으로 보관됩니다.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#FAF8F3] border border-[#E8E2D8]">
+          <button type="button" id="a2hs-tab-ios" class="py-2 rounded-lg bg-[#2D6A4F] text-white text-xs font-bold transition cursor-pointer">
+            아이폰 (Safari)
+          </button>
+          <button type="button" id="a2hs-tab-android" class="py-2 rounded-lg text-[#48504B] text-xs font-bold transition cursor-pointer">
+            갤럭시 (Android)
+          </button>
+        </div>
+
+        <div id="a2hs-panel-ios" class="rounded-2xl bg-[#FAF8F3] border border-[#E8E2D8] p-4 space-y-2.5 text-xs leading-relaxed text-[#2C332E]">
+          <div class="font-bold text-[#1F2421]">아이폰 Safari 기준</div>
+          <ol class="space-y-1.5">
+            <li><strong>1.</strong> 화면 맨 아래 가운데 <strong>공유 버튼(□↑)</strong>을 누르세요.</li>
+            <li><strong>2.</strong> 메뉴를 아래로 내려 <strong>‘홈 화면에 추가’</strong>를 선택하세요.</li>
+            <li><strong>3.</strong> 오른쪽 위 <strong>‘추가’</strong>를 누르면 바탕화면에 아이콘이 생겨요.</li>
+            <li><strong>4.</strong> 앞으로는 바탕화면 아이콘으로 열면 앱처럼 바로 쓸 수 있어요.</li>
+          </ol>
+          <p class="text-[11px] text-[#666E68]">※ 카카오톡·인스타 안의 화면이라면 먼저 <strong>Safari로 열기</strong>를 눌러 주세요.</p>
+        </div>
+
+        <div id="a2hs-panel-android" class="hidden rounded-2xl bg-[#FAF8F3] border border-[#E8E2D8] p-4 space-y-2.5 text-xs leading-relaxed text-[#2C332E]">
+          <div class="font-bold text-[#1F2421]">갤럭시 (Chrome · 삼성 인터넷) 기준</div>
+          <ol class="space-y-1.5">
+            <li><strong>1.</strong> 브라우저의 <strong>메뉴 버튼(⋮ 또는 ≡)</strong>을 누르세요.</li>
+            <li><strong>2.</strong> <strong>‘홈 화면에 추가’</strong> 또는 <strong>‘앱 설치’</strong>를 선택하세요.</li>
+            <li><strong>3.</strong> 팝업에서 <strong>‘추가’ / ‘설치’</strong>를 누르면 아이콘이 생겨요.</li>
+            <li><strong>4.</strong> 앞으로는 바탕화면 아이콘으로 열면 오프라인에서도 바로 열려요.</li>
+          </ol>
+          <p class="text-[11px] text-[#666E68]">※ 삼성 인터넷은 오른쪽 아래 ≡ → <strong>현재 페이지 추가</strong> → <strong>홈 화면</strong> 순서예요.</p>
+        </div>
+
+        <label class="flex items-start gap-2.5 rounded-xl bg-[#E8F3EE] border border-[#B7DEC9] p-3 cursor-pointer">
+          <input type="checkbox" id="ob-a2hs-check" class="mt-0.5 w-4 h-4 accent-[#2D6A4F] shrink-0" />
+          <span class="text-xs font-semibold text-[#1E563E] leading-snug">
+            아이폰 / 갤럭시 홈 화면 추가 방법을 확인했어요. (추가 완료 또는 나중에 추가)
+          </span>
+        </label>
+
+        <button type="button" id="ob-a2hs-next-btn" disabled class="w-full py-3.5 rounded-2xl bg-[#2D6A4F] text-white text-sm font-bold opacity-40 transition shadow-sm cursor-pointer">
+          사용자 정보 입력하기 →
+        </button>
+      </div>
+
+      <form id="onboarding-form" onsubmit="return false;" class="hidden p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-end -mt-1">
+          <button type="button" id="ob-back-a2hs-btn" class="text-[11px] font-semibold text-[#2D6A4F] underline underline-offset-2 cursor-pointer">
+            ← 홈 화면 추가 방법 다시 보기
+          </button>
+        </div>
         <p class="text-xs sm:text-sm text-[#48504B] leading-relaxed">
           아래에 본인 정보를 입력하면 <strong>만세력 4기둥, 오늘의 일진 포인트, 각 강의의 ‘내 명식에 대입’과 미니 퀴즈</strong>가 입력한 정보에 맞춰 구성됩니다. 데이터는 기기 안에만 저장됩니다.
         </p>
@@ -468,7 +526,7 @@ strong, b { font-weight: 700; }
         <div class="rounded-2xl bg-[#FAF8F3] border border-[#E8E2D8] p-4 space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-sm font-bold text-[#2D6A4F]">본인 정보 (필수)</span>
-            <span class="text-[11px] text-[#666E68]">양력 기준</span>
+            <span class="text-[11px] text-[#666E68]">양력 · 음력 지원</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label class="block min-w-0 text-xs font-semibold text-[#48504B]">
@@ -10121,6 +10179,72 @@ strong, b { font-weight: 700; }
       if (!el) return;
       el.addEventListener('change', syncOnboardingVisibility);
     });
+
+    // ---------- Onboarding Step 0: Add-to-Home-Screen Guide ----------
+    (function initA2hsGate() {
+      const gate = document.getElementById('ob-a2hs-gate');
+      const form = document.getElementById('onboarding-form');
+      const tabIos = document.getElementById('a2hs-tab-ios');
+      const tabAnd = document.getElementById('a2hs-tab-android');
+      const panelIos = document.getElementById('a2hs-panel-ios');
+      const panelAnd = document.getElementById('a2hs-panel-android');
+      const chk = document.getElementById('ob-a2hs-check');
+      const nextBtn = document.getElementById('ob-a2hs-next-btn');
+      const backBtn = document.getElementById('ob-back-a2hs-btn');
+      if (!gate || !form) return;
+
+      const setOsTab = (os) => {
+        const isIos = os === 'ios';
+        if (panelIos) panelIos.classList.toggle('hidden', !isIos);
+        if (panelAnd) panelAnd.classList.toggle('hidden', isIos);
+        if (tabIos) {
+          tabIos.classList.toggle('bg-[#2D6A4F]', isIos);
+          tabIos.classList.toggle('text-white', isIos);
+          tabIos.classList.toggle('text-[#48504B]', !isIos);
+        }
+        if (tabAnd) {
+          tabAnd.classList.toggle('bg-[#2D6A4F]', !isIos);
+          tabAnd.classList.toggle('text-white', !isIos);
+          tabAnd.classList.toggle('text-[#48504B]', isIos);
+        }
+      };
+
+      // Default tab hint by user agent (Android -> Galaxy, otherwise iPhone)
+      const ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+      setOsTab(/Android/i.test(ua) ? 'android' : 'ios');
+
+      if (tabIos) tabIos.addEventListener('click', () => setOsTab('ios'));
+      if (tabAnd) tabAnd.addEventListener('click', () => setOsTab('android'));
+
+      // Skip gate automatically when already opened as a standalone Home Screen app
+      const isStandalone = (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+        || (typeof navigator !== 'undefined' && navigator.standalone === true);
+      if (isStandalone) {
+        gate.classList.add('hidden');
+        form.classList.remove('hidden');
+      }
+
+      if (chk && nextBtn) {
+        const syncNext = () => {
+          nextBtn.disabled = !chk.checked;
+          nextBtn.classList.toggle('opacity-40', !chk.checked);
+        };
+        chk.addEventListener('change', syncNext);
+        syncNext();
+        nextBtn.addEventListener('click', () => {
+          if (!chk.checked) return;
+          gate.classList.add('hidden');
+          form.classList.remove('hidden');
+        });
+      }
+
+      if (backBtn) {
+        backBtn.addEventListener('click', () => {
+          form.classList.add('hidden');
+          gate.classList.remove('hidden');
+        });
+      }
+    })();
 
     document.getElementById('ob-start-btn').addEventListener('click', () => {
       const obError = document.getElementById('ob-error');
