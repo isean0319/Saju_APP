@@ -12,7 +12,374 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style id="tw-standalone">
+*, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e5e7eb; }
+html { line-height: 1.5; -webkit-text-size-adjust: 100%; tab-size: 4; }
+body { margin: 0; line-height: inherit; }
+h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; margin: 0; }
+p, figure, blockquote, pre { margin: 0; }
+ol, ul, menu { list-style: none; margin: 0; padding: 0; }
+button, input, optgroup, select, textarea { font-family: inherit; font-size: 100%; font-weight: inherit; line-height: inherit; color: inherit; margin: 0; padding: 0; }
+button, select { text-transform: none; }
+button, [type='button'], [type='reset'], [type='submit'] { -webkit-appearance: button; background-color: transparent; background-image: none; }
+button, [role='button'] { cursor: pointer; }
+img, svg, video, canvas { display: block; vertical-align: middle; }
+img, video { max-width: 100%; height: auto; }
+table { text-indent: 0; border-color: inherit; border-collapse: collapse; }
+a { color: inherit; text-decoration: inherit; }
+strong, b { font-weight: 700; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+.-mt-1 { margin-top:-0.25rem; }
+.-translate-x-1\/2 { transform:translateX(-50%); }
+.-translate-y-1\/2 { transform:translateY(-50%); }
+.absolute { position:absolute; }
+.accent-\[\#2D6A4F\] { accent-color:#2D6A4F; }
+.active\:scale-\[0\.99\]:active { transform:scale(0.99); }
+.backdrop-blur { backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px); }
+.backdrop-blur-\[1px\] { backdrop-filter:blur(1px);-webkit-backdrop-filter:blur(1px); }
+.bg-\[\#1D4E89\] { background-color:#1D4E89; }
+.bg-\[\#1F2421\] { background-color:#1F2421; }
+.bg-\[\#2D6A4F\] { background-color:#2D6A4F; }
+.bg-\[\#2E5B88\] { background-color:#2E5B88; }
+.bg-\[\#4E7A65\] { background-color:#4E7A65; }
+.bg-\[\#5E7FA3\] { background-color:#5E7FA3; }
+.bg-\[\#6F7C8C\] { background-color:#6F7C8C; }
+.bg-\[\#7A8288\] { background-color:#7A8288; }
+.bg-\[\#C59B3F\] { background-color:#C59B3F; }
+.bg-\[\#C6922B\] { background-color:#C6922B; }
+.bg-\[\#C84B31\] { background-color:#C84B31; }
+.bg-\[\#C85A32\] { background-color:#C85A32; }
+.bg-\[\#C86D51\] { background-color:#C86D51; }
+.bg-\[\#E8E2D8\] { background-color:#E8E2D8; }
+.bg-\[\#E8F0F8\] { background-color:#E8F0F8; }
+.bg-\[\#E8F3EE\] { background-color:#E8F3EE; }
+.bg-\[\#E8F3EE\]\/70 { background-color:rgba(232, 243, 238, 0.7); }
+.bg-\[\#EAF4EE\] { background-color:#EAF4EE; }
+.bg-\[\#EEF0F3\] { background-color:#EEF0F3; }
+.bg-\[\#EEF2FA\] { background-color:#EEF2FA; }
+.bg-\[\#EFECE6\] { background-color:#EFECE6; }
+.bg-\[\#F0ECE4\] { background-color:#F0ECE4; }
+.bg-\[\#F1ECE3\] { background-color:#F1ECE3; }
+.bg-\[\#F3EDF7\] { background-color:#F3EDF7; }
+.bg-\[\#F4F1EA\] { background-color:#F4F1EA; }
+.bg-\[\#FAF2E1\] { background-color:#FAF2E1; }
+.bg-\[\#FAF8F3\] { background-color:#FAF8F3; }
+.bg-\[\#FAF8F3\]\/95 { background-color:rgba(250, 248, 243, 0.95); }
+.bg-\[\#FBECE9\] { background-color:#FBECE9; }
+.bg-\[\#FEF3C7\] { background-color:#FEF3C7; }
+.bg-\[\#FFFBEB\] { background-color:#FFFBEB; }
+.bg-black\/45 { background-color:rgba(0, 0, 0, 0.45); }
+.bg-white { background-color:#ffffff; }
+.bg-white\/15 { background-color:rgba(255, 255, 255, 0.15); }
+.bg-white\/50 { background-color:rgba(255, 255, 255, 0.5); }
+.bg-white\/60 { background-color:rgba(255, 255, 255, 0.6); }
+.bg-white\/80 { background-color:rgba(255, 255, 255, 0.8); }
+.bg-white\/95 { background-color:rgba(255, 255, 255, 0.95); }
+.block { display:block; }
+.border { border-width:1px; }
+.border-\[\#1F2421\] { border-color:#1F2421; }
+.border-\[\#2D6A4F\] { border-color:#2D6A4F; }
+.border-\[\#2D6A4F\]\/50 { border-color:rgba(45, 106, 79, 0.5); }
+.border-\[\#2D6A4F\]\/60 { border-color:rgba(45, 106, 79, 0.6); }
+.border-\[\#B7D6C7\] { border-color:#B7D6C7; }
+.border-\[\#B7DEC9\] { border-color:#B7DEC9; }
+.border-\[\#B7DEC9\]\/60 { border-color:rgba(183, 222, 201, 0.6); }
+.border-\[\#B7DEC9\]\/80 { border-color:rgba(183, 222, 201, 0.8); }
+.border-\[\#C84B31\] { border-color:#C84B31; }
+.border-\[\#C8D5ED\] { border-color:#C8D5ED; }
+.border-\[\#CBE0D4\] { border-color:#CBE0D4; }
+.border-\[\#CFC8BC\] { border-color:#CFC8BC; }
+.border-\[\#CFC9BE\] { border-color:#CFC9BE; }
+.border-\[\#D6D0C6\] { border-color:#D6D0C6; }
+.border-\[\#D8C9E6\] { border-color:#D8C9E6; }
+.border-\[\#D8E5DD\] { border-color:#D8E5DD; }
+.border-\[\#DDD6C9\] { border-color:#DDD6C9; }
+.border-\[\#DFD8CC\] { border-color:#DFD8CC; }
+.border-\[\#E2DCD1\] { border-color:#E2DCD1; }
+.border-\[\#E7C2B9\] { border-color:#E7C2B9; }
+.border-\[\#E8D2A6\] { border-color:#E8D2A6; }
+.border-\[\#E8D5B0\] { border-color:#E8D5B0; }
+.border-\[\#E8E2D8\] { border-color:#E8E2D8; }
+.border-\[\#EDE7DC\] { border-color:#EDE7DC; }
+.border-\[\#EFEAE0\] { border-color:#EFEAE0; }
+.border-\[\#F0C2B9\] { border-color:#F0C2B9; }
+.border-\[\#F0ECE4\] { border-color:#F0ECE4; }
+.border-\[\#FDE68A\] { border-color:#FDE68A; }
+.border-b { border-bottom-width:1px; }
+.border-dashed { border-style:dashed; }
+.border-t { border-top-width:1px; }
+.bottom-0 { bottom:0px; }
+.bottom-20 { bottom:5rem; }
+.col-span-full { grid-column:1 / -1; }
+.cursor-pointer { cursor:pointer; }
+.duration-200 { transition-duration:200ms; }
+.fixed { position:fixed; }
+.flex { display:flex; }
+.flex-1 { flex:1 1 0%; }
+.flex-col { flex-direction:column; }
+.flex-wrap { flex-wrap:wrap; }
+.focus\:border-\[\#2D6A4F\]:focus { border-color:#2D6A4F; }
+.font-bold { font-weight:700; }
+.font-medium { font-weight:500; }
+.font-normal { font-weight:400; }
+.font-sans { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif; }
+.font-semibold { font-weight:600; }
+.gap-0\.5 { gap:0.125rem; }
+.gap-1 { gap:0.25rem; }
+.gap-1\.5 { gap:0.375rem; }
+.gap-2 { gap:0.5rem; }
+.gap-2\.5 { gap:0.625rem; }
+.gap-3 { gap:0.75rem; }
+.gap-3\.5 { gap:0.875rem; }
+.gap-4 { gap:1rem; }
+.gap-x-2 { column-gap:0.5rem; }
+.gap-x-3 { column-gap:0.75rem; }
+.gap-x-4 { column-gap:1rem; }
+.gap-y-1 { row-gap:0.25rem; }
+.gap-y-2 { row-gap:0.5rem; }
+.grid { display:grid; }
+.grid-cols-1 { grid-template-columns:repeat(1, minmax(0, 1fr)); }
+.grid-cols-2 { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+.grid-cols-3 { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+.grid-cols-4 { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+.grid-cols-5 { grid-template-columns:repeat(5, minmax(0, 1fr)); }
+.grid-cols-\[1\.35fr_1fr_1fr\] { grid-template-columns:1.35fr 1fr 1fr; }
+.h-14 { height:3.5rem; }
+.h-2 { height:0.5rem; }
+.h-2\.5 { height:0.625rem; }
+.h-4 { height:1rem; }
+.h-5 { height:1.25rem; }
+.h-6 { height:1.5rem; }
+.h-7 { height:1.75rem; }
+.h-8 { height:2rem; }
+.h-9 { height:2.25rem; }
+.h-full { height:100%; }
+.hidden { display:none; }
+.hover\:bg-\[\#E8F3EE\]:hover { background-color:#E8F3EE; }
+.hover\:bg-\[\#F0ECE4\]:hover { background-color:#F0ECE4; }
+.hover\:bg-\[\#FAF8F3\]:hover { background-color:#FAF8F3; }
+.hover\:bg-white\/25:hover { background-color:rgba(255, 255, 255, 0.25); }
+.hover\:border-\[\#2D6A4F\]:hover { border-color:#2D6A4F; }
+.hover\:opacity-80:hover { opacity:0.8; }
+.hover\:opacity-90:hover { opacity:0.9; }
+.hover\:opacity-95:hover { opacity:0.95; }
+.hover\:text-\[\#1F2421\]:hover { color:#1F2421; }
+.inline-block { display:inline-block; }
+.inline-flex { display:inline-flex; }
+.inset-0 { inset:0px; }
+.items-baseline { align-items:baseline; }
+.items-center { align-items:center; }
+.items-end { align-items:flex-end; }
+.items-start { align-items:flex-start; }
+.justify-around { justify-content:space-around; }
+.justify-between { justify-content:space-between; }
+.justify-center { justify-content:center; }
+.last\:border-b-0:last-child { border-bottom-width:0px; }
+.last\:pb-0:last-child { padding-bottom:0px; }
+.leading-none { line-height:1; }
+.leading-relaxed { line-height:1.625; }
+.leading-snug { line-height:1.375; }
+.leading-tight { line-height:1.25; }
+.left-0 { left:0px; }
+.left-1\/2 { left:50%; }
+.max-h-\[90vh\] { max-height:90vh; }
+.max-w-4xl { max-width:56rem; }
+.max-w-lg { max-width:32rem; }
+.mb-0\.5 { margin-bottom:0.125rem; }
+.mb-1 { margin-bottom:0.25rem; }
+.mb-1\.5 { margin-bottom:0.375rem; }
+.mb-2 { margin-bottom:0.5rem; }
+.min-h-screen { min-height:100vh; }
+.min-w-0 { min-width:0px; }
+.ml-0\.5 { margin-left:0.125rem; }
+.ml-auto { margin-left:auto; }
+.mt-0\.5 { margin-top:0.125rem; }
+.mt-1 { margin-top:0.25rem; }
+.mt-1\.5 { margin-top:0.375rem; }
+.mt-2 { margin-top:0.5rem; }
+.mt-4 { margin-top:1rem; }
+.mt-8 { margin-top:2rem; }
+.mx-auto { margin-left:auto;margin-right:auto; }
+.no-scrollbar { -ms-overflow-style:none;scrollbar-width:none; }
+.opacity-0 { opacity:0; }
+.opacity-40 { opacity:0.4; }
+.opacity-60 { opacity:0.6; }
+.opacity-75 { opacity:0.75; }
+.opacity-80 { opacity:0.8; }
+.opacity-85 { opacity:0.85; }
+.opacity-90 { opacity:0.9; }
+.outline-none { outline:2px solid transparent;outline-offset:2px; }
+.overflow-hidden { overflow:hidden; }
+.overflow-x-auto { overflow-x:auto; }
+.overflow-y-auto { overflow-y:auto; }
+.p-0 { padding:0px; }
+.p-1 { padding:0.25rem; }
+.p-2 { padding:0.5rem; }
+.p-2\.5 { padding:0.625rem; }
+.p-3 { padding:0.75rem; }
+.p-3\.5 { padding:0.875rem; }
+.p-4 { padding:1rem; }
+.p-5 { padding:1.25rem; }
+.p-8 { padding:2rem; }
+.pb-0\.5 { padding-bottom:0.125rem; }
+.pb-1 { padding-bottom:0.25rem; }
+.pb-2 { padding-bottom:0.5rem; }
+.pb-2\.5 { padding-bottom:0.625rem; }
+.pl-2\.5 { padding-left:0.625rem; }
+.pl-3\.5 { padding-left:0.875rem; }
+.pointer-events-none { pointer-events:none; }
+.pr-6 { padding-right:1.5rem; }
+.pr-9 { padding-right:2.25rem; }
+.pt-0\.5 { padding-top:0.125rem; }
+.pt-1 { padding-top:0.25rem; }
+.pt-2 { padding-top:0.5rem; }
+.pt-3 { padding-top:0.75rem; }
+.pt-4 { padding-top:1rem; }
+.px-1 { padding-left:0.25rem;padding-right:0.25rem; }
+.px-1\.5 { padding-left:0.375rem;padding-right:0.375rem; }
+.px-2 { padding-left:0.5rem;padding-right:0.5rem; }
+.px-2\.5 { padding-left:0.625rem;padding-right:0.625rem; }
+.px-3 { padding-left:0.75rem;padding-right:0.75rem; }
+.px-3\.5 { padding-left:0.875rem;padding-right:0.875rem; }
+.px-4 { padding-left:1rem;padding-right:1rem; }
+.px-5 { padding-left:1.25rem;padding-right:1.25rem; }
+.px-6 { padding-left:1.5rem;padding-right:1.5rem; }
+.py-0\.5 { padding-top:0.125rem;padding-bottom:0.125rem; }
+.py-1 { padding-top:0.25rem;padding-bottom:0.25rem; }
+.py-1\.5 { padding-top:0.375rem;padding-bottom:0.375rem; }
+.py-2 { padding-top:0.5rem;padding-bottom:0.5rem; }
+.py-2\.5 { padding-top:0.625rem;padding-bottom:0.625rem; }
+.py-3 { padding-top:0.75rem;padding-bottom:0.75rem; }
+.py-3\.5 { padding-top:0.875rem;padding-bottom:0.875rem; }
+.py-4 { padding-top:1rem;padding-bottom:1rem; }
+.py-5 { padding-top:1.25rem;padding-bottom:1.25rem; }
+.relative { position:relative; }
+.right-0 { right:0px; }
+.right-2 { right:0.5rem; }
+.right-2\.5 { right:0.625rem; }
+.ring-1 { box-shadow:0 0 0 1px var(--tw-ring-color,rgb(59 130 246 / 0.5)); }
+.ring-\[\#2D6A4F\]\/30 { --tw-ring-color:rgba(45, 106, 79, 0.3); }
+.ring-\[\#2D6A4F\]\/40 { --tw-ring-color:rgba(45, 106, 79, 0.4); }
+.rounded { border-radius:0.25rem; }
+.rounded-2xl { border-radius:1rem; }
+.rounded-3xl { border-radius:1.5rem; }
+.rounded-full { border-radius:9999px; }
+.rounded-lg { border-radius:0.5rem; }
+.rounded-md { border-radius:0.375rem; }
+.rounded-t-3xl { border-top-left-radius:1.5rem;border-top-right-radius:1.5rem; }
+.rounded-xl { border-radius:0.75rem; }
+.shadow-lg { box-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1),0 4px 6px -4px rgb(0 0 0 / 0.1); }
+.shadow-sm { box-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05); }
+.shadow-xl { box-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1),0 8px 10px -6px rgb(0 0 0 / 0.1); }
+.shrink-0 { flex-shrink:0; }
+.space-y-0\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.125rem; }
+.space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
+.space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+.space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+.space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+.space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+.space-y-3\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.875rem; }
+.space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+.sticky { position:sticky; }
+.tabular-nums { font-variant-numeric:tabular-nums; }
+.text-2xl { font-size:1.5rem;line-height:2rem; }
+.text-3xl { font-size:1.875rem;line-height:2.25rem; }
+.text-\[\#184478\] { color:#184478; }
+.text-\[\#1E563E\] { color:#1E563E; }
+.text-\[\#1F2421\] { color:#1F2421; }
+.text-\[\#1F563E\] { color:#1F563E; }
+.text-\[\#2C332E\] { color:#2C332E; }
+.text-\[\#2D6A4F\] { color:#2D6A4F; }
+.text-\[\#2D6A4F\]\/90 { color:rgba(45, 106, 79, 0.9); }
+.text-\[\#2E3631\] { color:#2E3631; }
+.text-\[\#2F4E8A\] { color:#2F4E8A; }
+.text-\[\#3A423C\] { color:#3A423C; }
+.text-\[\#3E4650\] { color:#3E4650; }
+.text-\[\#3F4541\] { color:#3F4541; }
+.text-\[\#3F4742\] { color:#3F4742; }
+.text-\[\#48504B\] { color:#48504B; }
+.text-\[\#555D58\] { color:#555D58; }
+.text-\[\#5A3F73\] { color:#5A3F73; }
+.text-\[\#5B554C\] { color:#5B554C; }
+.text-\[\#5B635E\] { color:#5B635E; }
+.text-\[\#666E68\] { color:#666E68; }
+.text-\[\#78350F\] { color:#78350F; }
+.text-\[\#8A5E19\] { color:#8A5E19; }
+.text-\[\#8E9690\] { color:#8E9690; }
+.text-\[\#92400E\] { color:#92400E; }
+.text-\[\#99A19B\] { color:#99A19B; }
+.text-\[\#9AA29C\] { color:#9AA29C; }
+.text-\[\#A63621\] { color:#A63621; }
+.text-\[\#C84B31\] { color:#C84B31; }
+.text-\[\#E3F1EA\] { color:#E3F1EA; }
+.text-\[10px\] { font-size:10px; }
+.text-\[11px\] { font-size:11px; }
+.text-\[9px\] { font-size:9px; }
+.text-base { font-size:1rem;line-height:1.5rem; }
+.text-center { text-align:center; }
+.text-left { text-align:left; }
+.text-lg { font-size:1.125rem;line-height:1.75rem; }
+.text-right { text-align:right; }
+.text-slate-600 { color:#475569; }
+.text-sm { font-size:0.875rem;line-height:1.25rem; }
+.text-white { color:#ffffff; }
+.text-white\/80 { color:rgba(255, 255, 255, 0.8); }
+.text-white\/85 { color:rgba(255, 255, 255, 0.85); }
+.text-white\/90 { color:rgba(255, 255, 255, 0.9); }
+.text-xl { font-size:1.25rem;line-height:1.75rem; }
+.text-xs { font-size:0.75rem;line-height:1rem; }
+.top-0 { top:0px; }
+.top-1\/2 { top:50%; }
+.tracking-tight { letter-spacing:-0.025em; }
+.tracking-wide { letter-spacing:0.025em; }
+.transition { transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-timing-function:cubic-bezier(0.4,0,0.2,1);transition-duration:150ms; }
+.transition-all { transition-property:all;transition-timing-function:cubic-bezier(0.4,0,0.2,1);transition-duration:150ms; }
+.transition-opacity { transition-property:opacity;transition-timing-function:cubic-bezier(0.4,0,0.2,1);transition-duration:150ms; }
+.truncate { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.underline { text-decoration-line:underline; }
+.underline-offset-2 { text-underline-offset:2px; }
+.w-10 { width:2.5rem; }
+.w-12 { width:3rem; }
+.w-14 { width:3.5rem; }
+.w-16 { width:4rem; }
+.w-4 { width:1rem; }
+.w-5 { width:1.25rem; }
+.w-6 { width:1.5rem; }
+.w-7 { width:1.75rem; }
+.w-8 { width:2rem; }
+.w-9 { width:2.25rem; }
+.w-full { width:100%; }
+.whitespace-nowrap { white-space:nowrap; }
+.whitespace-pre-line { white-space:pre-line; }
+.z-10 { z-index:10; }
+.z-30 { z-index:30; }
+.z-40 { z-index:40; }
+.z-50 { z-index:50; }
+@media (min-width: 640px) {
+.sm\:grid-cols-2 { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+.sm\:grid-cols-4 { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+.sm\:inline { display:inline; }
+.sm\:items-center { align-items:center; }
+.sm\:max-w-lg { max-width:32rem; }
+.sm\:p-4 { padding:1rem; }
+.sm\:p-5 { padding:1.25rem; }
+.sm\:p-6 { padding:1.5rem; }
+.sm\:rounded-3xl { border-radius:1.5rem; }
+.sm\:text-2xl { font-size:1.5rem;line-height:2rem; }
+.sm\:text-base { font-size:1rem;line-height:1.5rem; }
+.sm\:text-lg { font-size:1.125rem;line-height:1.75rem; }
+.sm\:text-sm { font-size:0.875rem;line-height:1.25rem; }
+.sm\:text-xl { font-size:1.25rem;line-height:1.75rem; }
+.sm\:text-xs { font-size:0.75rem;line-height:1rem; }
+}
+
+@media (min-width: 768px) {
+.md\:bottom-6 { bottom:1.5rem; }
+.md\:flex { display:flex; }
+.md\:hidden { display:none; }
+}
+</style>
   <style>
     :root {
       --bg: #FAF8F3;
@@ -140,6 +507,14 @@
                 </select>
                 <input type="hidden" id="ob-self-date" value="1995-01-01" />
               </div>
+              <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                <select id="ob-self-date-cal" aria-label="달력 기준" class="px-2 py-1 rounded-lg bg-white border border-[#E8E2D8] outline-none focus:border-[#2D6A4F] text-[11px] font-semibold text-[#48504B]">
+                  <option value="solar">양력</option>
+                  <option value="lunar">음력(평달)</option>
+                  <option value="lunar-leap">음력(윤달)</option>
+                </select>
+                <span id="ob-self-date-cal-hint" class="text-[11px] text-[#2D6A4F] font-medium"></span>
+              </div>
             </label>
             <label class="block min-w-0 text-xs font-semibold text-[#48504B]">
               출생 시각
@@ -201,6 +576,14 @@
                   <option value="">일</option><option value="01">1일</option><option value="02">2일</option><option value="03">3일</option><option value="04">4일</option><option value="05">5일</option><option value="06">6일</option><option value="07">7일</option><option value="08">8일</option><option value="09">9일</option><option value="10">10일</option><option value="11">11일</option><option value="12">12일</option><option value="13">13일</option><option value="14">14일</option><option value="15">15일</option><option value="16">16일</option><option value="17">17일</option><option value="18">18일</option><option value="19">19일</option><option value="20">20일</option><option value="21">21일</option><option value="22">22일</option><option value="23">23일</option><option value="24">24일</option><option value="25">25일</option><option value="26">26일</option><option value="27">27일</option><option value="28">28일</option><option value="29">29일</option><option value="30">30일</option><option value="31">31일</option>
                 </select>
                 <input type="hidden" id="ob-spouse-date" value="" />
+              </div>
+              <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                <select id="ob-spouse-date-cal" aria-label="달력 기준" class="px-2 py-1 rounded-lg bg-white border border-[#E8E2D8] outline-none focus:border-[#2D6A4F] text-[11px] font-semibold text-[#48504B]">
+                  <option value="solar">양력</option>
+                  <option value="lunar">음력(평달)</option>
+                  <option value="lunar-leap">음력(윤달)</option>
+                </select>
+                <span id="ob-spouse-date-cal-hint" class="text-[11px] text-[#2D6A4F] font-medium"></span>
               </div>
               </label>
               <label class="block min-w-0 text-xs font-semibold text-[#48504B]">
@@ -275,6 +658,11 @@
 
         <div id="ob-error" class="hidden text-xs font-semibold text-[#A63621] bg-[#FBECE9] border border-[#F0C2B9] rounded-xl px-3.5 py-2.5"></div>
 
+        <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 text-[11px] leading-relaxed text-[#666E68] space-y-1">
+          <div><strong class="text-[#1F2421]">개인정보 안내:</strong> 입력하신 이름·생년월일·출생시간은 외부 서버로 전송되거나 저장되지 않으며, 지금 사용 중인 기기의 브라우저(localStorage)에만 저장됩니다.</div>
+          <div><strong class="text-[#1F2421]">면책 고지:</strong> 본 앱은 전통 명리학을 바탕으로 한 학습·참고 콘텐츠이며, 의학·법률·재무·투자 자문이나 미래의 확정적 예측을 제공하지 않습니다.</div>
+        </div>
+
         <button type="button" id="ob-start-btn" class="w-full py-3.5 rounded-2xl bg-[#2D6A4F] text-white text-sm font-bold hover:opacity-95 active:scale-[0.99] transition shadow-sm cursor-pointer">
           내 명식으로 학습 시작하기
         </button>
@@ -334,6 +722,12 @@
 
     <!-- TAB: REPORT (내 사주 정밀 리포트) -->
     <section id="tab-report" class="hidden space-y-4 fade-in"></section>
+
+    <footer class="mt-8 mb-2 pt-4 border-t border-[#E8E2D8] text-[11px] leading-relaxed text-[#666E68] space-y-1.5">
+      <div><strong class="text-[#48504B]">면책 고지</strong> · 본 서비스의 모든 풀이·적성·라이프스타일 가이드는 전통 명리학 학습 및 일상 참고용입니다. 의학·법률·재무·투자 등 전문 자문이나 미래에 대한 확정적 예측을 제공하지 않으며, 선택과 판단의 책임은 이용자 본인에게 있습니다.</div>
+      <div><strong class="text-[#48504B]">개인정보 안내</strong> · 입력한 이름·한자·생년월일·출생시간은 어떤 외부 서버에도 전송·수집·보관되지 않으며 오직 기기 내 브라우저(localStorage)에만 저장됩니다. 외부 CDN·API·폰트 서버 호출이 전혀 없는 완전 독립형으로 동작합니다.</div>
+      <div><strong class="text-[#48504B]">저작권 · 오픈소스 안내</strong> · 본 앱의 오리지널 해설·학습 콘텐츠와 소스 코드의 무단 상업적 복제를 금합니다. 외부 라이브러리 의존성 없는 자체 인라인 스타일로 구성되어 있습니다.</div>
+    </footer>
   </main>
 
   <!-- Mobile Bottom Nav -->
@@ -416,6 +810,14 @@
                 </select>
                 <input type="hidden" id="pf-self-date" value="" />
               </div>
+              <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                <select id="pf-self-date-cal" aria-label="달력 기준" class="px-2 py-1 rounded-lg bg-[#FAF8F3] border border-[#E8E2D8] outline-none focus:border-[#2D6A4F] text-[11px] font-semibold text-[#48504B]">
+                  <option value="solar">양력</option>
+                  <option value="lunar">음력(평달)</option>
+                  <option value="lunar-leap">음력(윤달)</option>
+                </select>
+                <span id="pf-self-date-cal-hint" class="text-[11px] text-[#2D6A4F] font-medium"></span>
+              </div>
             </label>
             <label class="block min-w-0 text-xs font-semibold text-[#48504B]">
               출생 시각
@@ -476,6 +878,14 @@
                   <option value="">일</option><option value="01">1일</option><option value="02">2일</option><option value="03">3일</option><option value="04">4일</option><option value="05">5일</option><option value="06">6일</option><option value="07">7일</option><option value="08">8일</option><option value="09">9일</option><option value="10">10일</option><option value="11">11일</option><option value="12">12일</option><option value="13">13일</option><option value="14">14일</option><option value="15">15일</option><option value="16">16일</option><option value="17">17일</option><option value="18">18일</option><option value="19">19일</option><option value="20">20일</option><option value="21">21일</option><option value="22">22일</option><option value="23">23일</option><option value="24">24일</option><option value="25">25일</option><option value="26">26일</option><option value="27">27일</option><option value="28">28일</option><option value="29">29일</option><option value="30">30일</option><option value="31">31일</option>
                 </select>
                 <input type="hidden" id="pf-spouse-date" value="" />
+              </div>
+              <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                <select id="pf-spouse-date-cal" aria-label="달력 기준" class="px-2 py-1 rounded-lg bg-[#FAF8F3] border border-[#E8E2D8] outline-none focus:border-[#2D6A4F] text-[11px] font-semibold text-[#48504B]">
+                  <option value="solar">양력</option>
+                  <option value="lunar">음력(평달)</option>
+                  <option value="lunar-leap">음력(윤달)</option>
+                </select>
+                <span id="pf-spouse-date-cal-hint" class="text-[11px] text-[#2D6A4F] font-medium"></span>
               </div>
               </label>
               <label class="block min-w-0 text-xs font-semibold text-[#48504B]">
@@ -8489,25 +8899,174 @@
       return hits;
     }
     function analyzeShinsal(chart) {
-      const branches = chart.pillars.filter(p => p.branch).map(p => ({ label: p.label, b: p.branch }));
-      const gwiinTargets = CHEON_EUL_MAP[chart.dayStem] || [];
-      const foundGwiin = branches.filter(x => gwiinTargets.includes(x.b));
+      const pillars = chart.pillars.filter(p => p.stem && p.branch);
+      const branches = pillars.map(p => ({ label: p.label, b: p.branch }));
+      const ds = chart.dayStem;
       const items = [];
-      items.push({
-        name: '천을귀인(天乙貴人)',
-        badge: foundGwiin.length ? `원국 ${foundGwiin.map(x => `${x.label} ${x.b}`).join('·')}` : `기준 글자 ${gwiinTargets.join('·')}`,
-        has: foundGwiin.length > 0,
-        desc: foundGwiin.length
-          ? '어려울 때 도움의 손길이나 좋은 인연이 닿기 쉬운 든든한 별이 원국 안에 자리 잡고 있어요.'
-          : `원국에는 없지만 해·달·날의 운에서 ${gwiinTargets.join('·')} 글자가 올 때 도움의 흐름을 느끼기 쉽습니다.`
+      const pushIf = (name, hits, desc, alwaysShow = false, fallbackBadge = '', fallbackDesc = '') => {
+        if (hits.length) {
+          items.push({ name, badge: hits.join('·'), has: true, desc });
+        } else if (alwaysShow) {
+          items.push({ name, badge: fallbackBadge, has: false, desc: fallbackDesc });
+        }
+      };
+
+      // 1. 천을귀인
+      const gwiinTargets = CHEON_EUL_MAP[ds] || [];
+      const foundGwiin = branches.filter(x => gwiinTargets.includes(x.b)).map(x => `${x.label} ${x.b}`);
+      pushIf(
+        '천을귀인(天乙貴人)',
+        foundGwiin,
+        '어려울 때 도움의 손길이나 좋은 인연이 닿기 쉬운 대표적인 귀인의 별이에요.',
+        true,
+        `기준 글자 ${gwiinTargets.join('·')}`,
+        `원국에는 없지만 해·달·날의 운에서 ${gwiinTargets.join('·')} 글자가 올 때 도움의 흐름을 느끼기 쉽습니다.`
+      );
+
+      // 2. 문창귀인
+      const MUNCHANG = { '甲':'巳','乙':'午','丙':'申','丁':'酉','戊':'申','己':'酉','庚':'亥','辛':'子','壬':'寅','癸':'卯' };
+      const mcHits = branches.filter(x => x.b === MUNCHANG[ds]).map(x => `${x.label} ${x.b}`);
+      pushIf('문창귀인(文昌貴人)', mcHits, '글·공부·정리 능력과 연결되는 총명하고 차분한 기운이에요.');
+
+      // 3. 태극귀인
+      const TAEGEUK = { '甲':['子','午'],'乙':['子','午'],'丙':['卯','酉'],'丁':['卯','酉'],'戊':['辰','戌','丑','未'],'己':['辰','戌','丑','未'],'庚':['寅','亥'],'辛':['寅','亥'],'壬':['巳','申'],'癸':['巳','申'] };
+      const tgHits = branches.filter(x => (TAEGEUK[ds] || []).includes(x.b)).map(x => `${x.label} ${x.b}`);
+      pushIf('태극귀인(太極貴人)', tgHits, '시작과 끝을 잘 맺고, 깊은 사유나 배움을 즐기는 지혜로운 기운이에요.');
+
+      // 4. 복성귀인
+      const BOKSEONG = { '甲':['寅','子'],'乙':['卯','丑'],'丙':['寅','子'],'丁':['亥'],'戊':['申'],'己':['未'],'庚':['午'],'辛':['巳'],'壬':['辰'],'癸':['卯','丑'] };
+      const bsHits = branches.filter(x => (BOKSEONG[ds] || []).includes(x.b)).map(x => `${x.label} ${x.b}`);
+      pushIf('복성귀인(福星貴人)', bsHits, '큰 굴곡을 부드럽게 넘기며 일상의 여유와 복을 누리기 좋은 별이에요.');
+
+      // 5. 학당귀인
+      const HAKDANG = { '甲':'亥','乙':'午','丙':'寅','丁':'酉','戊':'寅','己':'酉','庚':'巳','辛':'子','壬':'申','癸':'卯' };
+      const hdHits = branches.filter(x => x.b === HAKDANG[ds]).map(x => `${x.label} ${x.b}`);
+      pushIf('학당귀인(學堂貴人)', hdHits, '배움을 흡수하는 힘이 좋고 새로운 분야를 익힐 때 재미를 느끼기 쉬워요.');
+
+      // 6. 건록
+      const GEONROK = { '甲':'寅','乙':'卯','丙':'巳','丁':'午','戊':'巳','己':'午','庚':'申','辛':'酉','壬':'亥','癸':'子' };
+      const grHits = branches.filter(x => x.b === GEONROK[ds]).map(x => `${x.label} ${x.b}`);
+      pushIf('건록(建祿)', grHits, '스스로의 힘과 성실함으로 일상을 단단하게 지탱하는 안정적인 기운이에요.');
+
+      // 7. 양인살
+      const YANGIN = { '甲':'卯','丙':'午','戊':'午','庚':'酉','壬':'子' };
+      const yiHits = YANGIN[ds] ? branches.filter(x => x.b === YANGIN[ds]).map(x => `${x.label} ${x.b}`) : [];
+      pushIf('양인살(羊刃殺)', yiHits, '또렷한 승부욕과 추진력이 강점이에요. 여유를 섞어 쓰면 큰 힘이 됩니다.');
+
+      // 8. 홍염살
+      const HONGYEOM = { '甲':'午','乙':'申','丙':'寅','丁':'未','戊':'辰','己':'辰','庚':'戌','辛':'酉','壬':'子','癸':'申' };
+      const hyHits = branches.filter(x => x.b === HONGYEOM[ds]).map(x => `${x.label} ${x.b}`);
+      pushIf('홍염살(紅艶殺)', hyHits, '은은하고 다정한 매력으로 주변 사람에게 좋은 인상을 주는 따뜻한 기운이에요.');
+
+      // 9. 괴강살
+      const GOEGANG = ['庚辰','庚戌','壬辰','戊戌'];
+      const ggHits = pillars.filter(p => GOEGANG.includes(p.stem + p.branch)).map(p => `${p.label} ${p.stem}${p.branch}`);
+      pushIf('괴강살(魁罡殺)', ggHits, '중심이 쉽게 흔들리지 않는 단단한 주관과 결단력을 보여 주는 조합이에요.');
+
+      // 10. 백호대살
+      const BAEKHO = ['甲辰','乙未','丙戌','丁丑','戊辰','壬戌','癸丑'];
+      const bhHits = pillars.filter(p => BAEKHO.includes(p.stem + p.branch)).map(p => `${p.label} ${p.stem}${p.branch}`);
+      pushIf('백호대살(白虎大殺)', bhHits, '중요한 순간에 폭발적인 집중력과 실행력을 발휘하는 에너지를 품었어요.');
+
+      // 11. 현침살
+      const HYEONCHIM = ['甲','辛','卯','午','申'];
+      const hcHits = [];
+      pillars.forEach(p => {
+        if (HYEONCHIM.includes(p.stem)) hcHits.push(`${p.label} ${p.stem}`);
+        if (HYEONCHIM.includes(p.branch)) hcHits.push(`${p.label} ${p.branch}`);
       });
-      const dohwa = branches.filter(x => ['子','午','卯','酉'].includes(x.b));
-      const yeokma = branches.filter(x => ['寅','申','巳','亥'].includes(x.b));
-      const hwagae = branches.filter(x => ['辰','戌','丑','未'].includes(x.b));
-      if (dohwa.length) items.push({ name: '도화(桃花) 기운', badge: dohwa.map(x => `${x.label} ${x.b}`).join('·'), has: true, desc: '분위기·표현·사람을 끄는 매력이 자연스럽게 살아나는 글자예요.' });
-      if (yeokma.length) items.push({ name: '역마(驛馬) 기운', badge: yeokma.map(x => `${x.label} ${x.b}`).join('·'), has: true, desc: '움직임, 여행, 새로운 환경을 접할 때 활기가 도는 리듬이에요.' });
-      if (hwagae.length) items.push({ name: '화개(華蓋) 기운', badge: hwagae.map(x => `${x.label} ${x.b}`).join('·'), has: true, desc: '사색, 취미, 깊이 파고드는 집중력과 차분한 내면의 힘이에요.' });
+      if (hcHits.length >= 2) {
+        items.push({ name: '현침살(懸針殺)', badge: `${hcHits.length}개 (${hcHits.slice(0,3).join('·')}${hcHits.length > 3 ? ' 등' : ''})`, has: true, desc: '작은 디테일과 오차도 놓치지 않는 섬세하고 예리한 관찰력이 돋보여요.' });
+      }
+
+      // 12~14. 도화 · 역마 · 화개
+      const dohwa = branches.filter(x => ['子','午','卯','酉'].includes(x.b)).map(x => `${x.label} ${x.b}`);
+      const yeokma = branches.filter(x => ['寅','申','巳','亥'].includes(x.b)).map(x => `${x.label} ${x.b}`);
+      const hwagae = branches.filter(x => ['辰','戌','丑','未'].includes(x.b)).map(x => `${x.label} ${x.b}`);
+      pushIf('도화(桃花) 기운', dohwa, '분위기·표현·사람을 자연스럽게 끌어당기는 밝은 매력의 글자예요.');
+      pushIf('역마(驛馬) 기운', yeokma, '움직임, 여행, 새로운 환경을 접할수록 활기가 살아나는 리듬이에요.');
+      pushIf('화개(華蓋) 기운', hwagae, '혼자 조용히 사색하거나 취미·예술에 깊이 몰입하는 차분한 내면의 힘이에요.');
+
       return items;
+    }
+
+    function buildYongsinDetailHtml(chart, strength, climate) {
+      const elName = { wood: '목(木)', fire: '화(火)', earth: '토(土)', metal: '금(金)', water: '수(水)' };
+      const dayEl = STEM_EL[chart.dayStem];
+      const genMap = { wood: 'water', fire: 'wood', earth: 'fire', metal: 'earth', water: 'metal' };
+      const ctrlMap = { wood: 'metal', fire: 'water', earth: 'wood', metal: 'fire', water: 'earth' };
+      const drainMap = { wood: 'fire', fire: 'earth', earth: 'metal', metal: 'water', water: 'wood' };
+      const wealthMap = { wood: 'earth', fire: 'metal', earth: 'water', metal: 'wood', water: 'fire' };
+      const supportEl = genMap[dayEl];
+
+      // 1. 억부 용신 설명
+      let eokbuReason = '';
+      let cautionEl = ctrlMap[dayEl];
+      if (strength.label.includes('신강')) {
+        eokbuReason = `원국에서 내 힘(${elName[dayEl]}·${elName[supportEl]})이 넉넉한 편이라, 기운을 부드럽게 흘려보내거나 다듬는 <strong>${elName[strength.primaryEl]}</strong>이 억부 용신 역할을 해 줘요.`;
+        cautionEl = supportEl;
+      } else if (strength.label.includes('신약')) {
+        eokbuReason = `바깥 기운이 상대적으로 강한 편이라, 먼저 나를 돕고 쉬게 해 주는 <strong>${elName[strength.primaryEl]}</strong>이 억부 용신으로 중심을 잡아 줘요.`;
+        cautionEl = ctrlMap[dayEl];
+      } else {
+        eokbuReason = `안팎의 힘이 고르게 균형을 이뤄서, 원국에서 가장 적은 <strong>${elName[strength.primaryEl]}</strong>을 가볍게 보태 주면 순환이 훨씬 매끄러워져요.`;
+        cautionEl = chart.highEl || drainMap[dayEl];
+      }
+
+      // 2. 조후 용신 (월지 계절 온도·습도 기준)
+      const mb = chart.monthBranch;
+      let johuEl = 'fire', johuDesc = '';
+      if (['亥','子','丑'].includes(mb)) {
+        johuEl = 'fire';
+        johuDesc = '겨울에 태어난 명식이라 따뜻한 온기를 더하는 화(火) 기운이 조후 용신으로 마음과 활력을 데워 줘요.';
+      } else if (['巳','午','未'].includes(mb)) {
+        johuEl = 'water';
+        johuDesc = '여름에 태어난 명식이라 열기를 식히고 촉촉함을 더하는 수(水) 기운이 조후 용신으로 여유를 지켜 줘요.';
+      } else if (['寅','卯','辰'].includes(mb)) {
+        johuEl = (chart.elements.fire || 0) === 0 ? 'fire' : 'metal';
+        johuDesc = johuEl === 'fire'
+          ? '초봄의 아직 서늘한 기운을 펴 주기 위해 따뜻한 햇살 같은 화(火) 기운이 보조 조후로 잘 맞아요.'
+          : '봄의 생기가 넘치는 계절이라 질서를 잡아 주는 금(金) 기운이 조후 균형을 깔끔하게 다듬어 줘요.';
+      } else {
+        johuEl = (chart.elements.water || 0) === 0 ? 'water' : 'fire';
+        johuDesc = johuEl === 'water'
+          ? '가을의 건조함을 부드럽게 적셔 주는 수(水) 기운이 조후 균형을 편안하게 맞춰 줘요.'
+          : '선선해지는 가을 기운에 따뜻한 화(火) 기운을 살짝 곁들이면 생기가 오래 유지돼요.';
+      }
+
+      // 3. 통관 오행 (서로 충돌하는 큰 두 기운 사이를 잇는 다리)
+      const e = chart.elements;
+      const tongPairs = [
+        { a: 'metal', b: 'wood', bridge: 'water', msg: '금(金)과 목(木)이 함께 도드라져 긴장감이 생기기 쉬울 때, 수(水) 기운이 중간 다리(통관) 역할을 하며 부드럽게 이어 줘요.' },
+        { a: 'water', b: 'fire', bridge: 'wood', msg: '수(水)와 화(火)의 온도 차가 클 때, 목(木) 기운이 물의 차분함을 불의 활력으로 자연스럽게 연결해 줘요.' },
+        { a: 'wood', b: 'earth', bridge: 'fire', msg: '목(木)과 토(土)가 팽팽할 때, 화(火) 기운이 생각과 현실 사이를 따뜻하게 매개해 줘요.' },
+        { a: 'earth', b: 'water', bridge: 'metal', msg: '토(土)와 수(水)가 부딪힐 때, 금(金) 기운이 기준과 흐름을 깔끔하게 정리해 줘요.' },
+        { a: 'fire', b: 'metal', bridge: 'earth', msg: '화(火)와 금(金)이 맞설 때, 토(土) 기운이 열기를 받아 안정적으로 식혀 주는 완충재가 돼요.' }
+      ];
+      const topPair = tongPairs
+        .filter(p => (e[p.a] || 0) >= 2 && (e[p.b] || 0) >= 2)
+        .sort((x, y) => ((e[y.a] || 0) + (e[y.b] || 0)) - ((e[x.a] || 0) + (e[x.b] || 0)))[0];
+
+      return `
+        <div class="rounded-xl bg-[#E8F3EE]/70 border border-[#B7DEC9] p-3.5 space-y-2 text-xs leading-relaxed text-[#1E563E]">
+          <div class="font-bold text-[#2D6A4F]">심층 용신(用神) · 조후(調候) · 균형 포인트</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="rounded-lg bg-white/80 border border-[#B7DEC9]/60 p-2.5">
+              <div class="font-bold text-[#1F2421] mb-0.5">억부 용신 · 희신</div>
+              <div class="text-[#48504B]">${eokbuReason} 2순위 희신은 <strong>${elName[strength.secondaryEl]}</strong>이에요.</div>
+            </div>
+            <div class="rounded-lg bg-white/80 border border-[#B7DEC9]/60 p-2.5">
+              <div class="font-bold text-[#1F2421] mb-0.5">조후 용신 (${elName[johuEl]})</div>
+              <div class="text-[#48504B]">${johuDesc}</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#2D6A4F]">
+            <span><strong>우선 보완(용신):</strong> ${elName[strength.primaryEl]}</span>
+            <span><strong>보조(희신):</strong> ${elName[strength.secondaryEl]}</span>
+            <span><strong>과열 주의(기신 참고):</strong> ${elName[cautionEl]}</span>
+          </div>
+          ${topPair ? `<div class="rounded-lg bg-[#FAF8F3] border border-[#E8E2D8] p-2.5 text-[11px] text-[#48504B]"><strong>통관(通關) 포인트 · ${elName[topPair.bridge]}:</strong> ${topPair.msg}</div>` : ''}
+        </div>`;
     }
 
     function getElementHabitPack(el) {
@@ -8788,6 +9347,75 @@
         </article>`;
     }
 
+    function buildStoryEssayHtml(chart, dInfo, climate, strength, topGrp, lowGrp, shinsal, relations, activeYr) {
+      const STEM_STORY = {
+        '甲': '하늘을 향해 곧게 뿌리를 내린 큰 나무처럼, 한 번 세운 원칙과 방향을 묵묵히 지켜 가는 품이 있습니다. 겉은 단단해 보여도 속에는 새로운 시작을 꿈꾸는 순수한 생명력이 흐르며, 비바람이 불수록 뿌리를 더 깊이 내리는 저력을 지녔어요.',
+        '乙': '어떤 바위 틈에서도 부드럽게 줄기를 뻗어 꽃을 피우는 풀과 덩굴처럼, 환경에 유연하게 적응하면서도 쉽게 꺾이지 않는 질긴 생명력을 품었습니다. 다정한 말씨 속에 분명한 고집과 자기만의 미적 감각이 단단히 자리하고 있어요.',
+        '丙': '온 세상을 차별 없이 밝히는 한낮의 태양처럼, 숨김없고 시원한 솔직함과 따뜻한 활기를 타고났습니다. 어두운 자리도 자연스럽게 밝혀 주는 힘이 있지만, 가끔은 빛을 잠시 접고 조용한 그늘에서 쉬는 시간이 꼭 필요해요.',
+        '丁': '깊은 밤 책상 위를 은은하게 비추는 촛불·등불처럼, 필요한 곳만 정확하게 밝혀 주는 섬세하고 집중력 있는 온기를 지녔습니다. 겉으로는 차분해 보여도 마음속엔 오래 타오르는 열정과 남다른 통찰이 조용히 빛나고 있어요.',
+        '戊': '묵직하게 자리 잡은 큰 산처럼, 주변 사람들이 자연스럽게 기대어 쉴 수 있는 든든한 포용력과 중심을 타고났습니다. 급하게 흔들리지 않는 안정감이 큰 장점이지만, 마음을 열기까지는 충분히 지켜보는 시간이 필요할 수 있어요.',
+        '己': '씨앗을 받아 부드럽게 싹 틔우는 비옥한 밭과 정원처럼, 작은 것도 세심하게 돌보고 실속 있게 키워 내는 따뜻함을 지녔습니다. 겉으로 드러나지 않는 배려와 현실 감각으로 주변의 빈틈을 조용히 채워 주는 사람이에요.',
+        '庚': '아직 벼려지지 않은 단단한 원석이자 힘찬 도끼처럼, 군더더기 없는 결단력과 정의감, 한 번 정한 일은 끝까지 밀어붙이는 뚝심을 품었습니다. 투박해 보일 때도 있지만 그 안에 누구보다 의리 있고 맑은 중심이 있어요.',
+        '辛': '세월의 손길로 정교하게 다듬어진 보석처럼, 예리한 안목과 단정한 품격, 작은 디테일도 놓치지 않는 섬세함을 타고났습니다. 남다른 기준을 가진 만큼 스스로를 다그치기 쉬워, 따뜻한 응원과 여유가 가장 큰 힘이 됩니다.',
+        '壬': '넓은 대지를 감싸며 유유히 흐르는 큰 강과 바다처럼, 막힘없는 포용력과 큰 그림을 읽어 내는 지혜를 지녔습니다. 한곳에 묶이기보다 자유로운 흐름 속에서 생각이 깊어지며, 위기에도 유연하게 길을 찾는 능력이 돋보여요.',
+        '癸': '메마른 땅에 조용히 스며드는 단비와 새벽 이슬처럼, 맑은 감수성과 타인의 마음을 읽어 내는 섬세한 공감력을 품었습니다. 요란하지 않게 주변을 적시고 변화시키는 조용한 힘이 시간이 갈수록 크게 빛나요.'
+      };
+      const GRP_STORY = {
+        비겁: '자기만의 리듬과 주체성을 지키는 힘이 중심에 놓여 있어요. 남과 비교하기보다 어제의 나보다 한 걸음 나아가는 순간에 가장 큰 자부심을 느낍니다.',
+        식상: '안에서 맴도는 생각을 말·글·만들기·표현으로 꺼낼 때 생기가 살아나요. 즐거움과 호기심이 삶의 훌륭한 나침반이 되어 줍니다.',
+        재성: '현실 감각과 실행력이 뚜렷해서, 추상적인 이상보다 손에 잡히는 결과와 일상의 안정을 가꾸는 데 뛰어난 재능을 발휘해요.',
+        관성: '약속과 신뢰, 질서를 소중히 여기는 반듯한 품격이 중심이에요. 맡은 바를 깔끔하게 해낼수록 주변의 두터운 믿음이 자연스럽게 쌓여요.',
+        인성: '깊이 배우고 사유하며 나를 돌보는 내면의 힘이 든든해요. 조용히 충전하는 시간을 가질수록 누구보다 맑은 지혜와 통찰이 우러나옵니다.'
+      };
+      const LOW_GRP_STORY = {
+        비겁: '다만 타인의 시선을 맞추다 내 바람을 뒤로 미루기 쉬우니, 하루에 한 번은 “내가 진짜 원하는 것”을 먼저 챙겨 주세요.',
+        식상: '완벽하게 다듬기 전엔 꺼내기 망설여질 수 있지만, 작은 아이디어라도 가볍게 나눠 볼 때 의외의 행운이 따라와요.',
+        재성: '좋은 생각과 감정이 넘치는 만큼, 마무리를 “언제·어떻게”로 가볍게 적어 두면 성과가 훨씬 단단하게 남아요.',
+        관성: '자유로운 숨결을 사랑하는 만큼, 지키기 쉬운 아주 작은 루틴 하나만 곁들이면 안정감이 배가 됩니다.',
+        인성: '늘 부지런히 움직이는 편이라, 아무것도 하지 않고 멍하니 쉬는 회복 시간을 일부러 예약해 두는 게 보약이에요.'
+      };
+      const EL_KO = { wood: '목(木 · 나무)', fire: '화(火 · 불)', earth: '토(土 · 흙)', metal: '금(金 · 쇠)', water: '수(水 · 물)' };
+      const highElKey = EL_ORDER.reduce((a, b) => ((chart.elements[b] || 0) > (chart.elements[a] || 0) ? b : a), 'wood');
+      const topName = (topGrp && topGrp[0]) ? topGrp[0] : '비겁';
+      const lowName = (lowGrp && lowGrp[0]) ? lowGrp[0] : '인성';
+      const hasList = (shinsal || []).filter(s => s.has).slice(0, 3).map(s => s.name.split('(')[0]);
+      const relSummary = (relations && relations.length)
+        ? `원국 안에서 ${relations.slice(0, 2).map(r => `<strong>${r.kind}(${r.pair})</strong>`).join('와 ')} 흐름이 어우러져, 일상 속에서 변화와 조율의 감각이 자연스럽게 살아납니다.`
+        : '원국 안에 크게 부딪히는 합·충이 적어, 전반적으로 잔잔하고 고른 호흡으로 일상을 가꾸기 좋은 구조예요.';
+      const shinsalLine = hasList.length
+        ? `특히 <strong>${hasList.join(' · ')}</strong>의 결이 함께 빛나, 인연과 감각이 부드럽게 이어지는 순간이 찾아오기 쉽습니다.`
+        : '특별한 신살에 매이지 않고 오행 본연의 담백한 균형으로 길을 열어 가는 깔끔한 명식이에요.';
+      const seasonRaw = (climate && climate.season) ? climate.season : '봄';
+
+      return `
+        <article class="rounded-2xl bg-[#FFFDF9] border border-[#E8E2D8] p-4 sm:p-6 space-y-4 shadow-sm">
+          <div class="flex flex-wrap items-start justify-between gap-2 border-b border-[#E8E2D8] pb-3">
+            <div>
+              <div class="text-[11px] font-bold text-[#2D6A4F] tracking-wide">내 명식 이야기 · 에세이로 읽는 사주</div>
+              <h3 class="text-base sm:text-lg font-bold text-[#1F2421] mt-1 leading-snug">${seasonRaw}에 놓인 ${dInfo.img} — ${topName}의 결로 살아가는 사람</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-[#E8F3EE] text-[#2D6A4F] text-[10px] font-bold">${strength.label}</span>
+          </div>
+
+          <div class="space-y-3 text-xs sm:text-sm leading-relaxed text-[#2C332E]">
+            <div>
+              <div class="text-[11px] font-bold text-[#2D6A4F] mb-1">1장 · 타고난 풍경과 기질</div>
+              <p>${escapeAttr(chart.name)}님의 명식은 <strong>${seasonRaw}(${chart.monthBranch}월)</strong>이라는 계절의 풍경 속에 놓인 <strong>${dInfo.img}(${chart.dayStem})</strong>으로 시작합니다. ${STEM_STORY[chart.dayStem] || ''} 원국을 둘러보면 <strong>${EL_KO[highElKey]}</strong> 기운이 든든하게 자리 잡고 있는 반면, <strong>${EL_KO[chart.lowEl]}</strong> 기운은 상대적으로 여백처럼 비어 있어요. ${strength.desc}</p>
+            </div>
+
+            <div>
+              <div class="text-[11px] font-bold text-[#2D6A4F] mb-1">2장 · 사람과 일상 속에서 빛나는 방식</div>
+              <p>${GRP_STORY[topName]} ${LOW_GRP_STORY[lowName]} ${shinsalLine} ${relSummary}</p>
+            </div>
+
+            <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3.5">
+              <div class="text-[11px] font-bold text-[#2D6A4F] mb-1">3장 · 앞으로의 균형과 ${activeYr.year}년(${activeYr.yg.stem}${activeYr.yg.branch}년)의 한 마디</div>
+              <p class="text-xs sm:text-sm text-[#2C332E]">나를 가장 편안하게 지켜 주는 중심 열쇠는 1순위 <strong>${EL_KO[strength.primaryEl]}</strong>, 2순위 <strong>${EL_KO[strength.secondaryEl]}</strong>이에요. 계절의 온도를 다듬는 한 줄 힌트를 더하자면 <strong>${climate.tip}</strong> ${activeYr.year}년에는 “${activeYr.summary}”라는 흐름이 곁에 오니, 무리해서 완벽을 좇기보다 내 마음이 먼저 편안해지는 선택 하나씩 차근차근 쌓아 가 보세요.</p>
+            </div>
+          </div>
+        </article>`;
+    }
+
     function buildCompatibilitySection(selfChart, spouseChart, commonBranches) {
       if (!spouseChart) return '';
       const selfPack = getElementHabitPack(selfChart.lowEl);
@@ -8961,6 +9589,8 @@
         </div>
 
         <!-- ① 총평 -->
+        ${buildStoryEssayHtml(chart, dInfo, climate, strength, topGrp, lowGrp, shinsal, relations, activeYr)}
+
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-[#2D6A4F]">① 타고난 기질과 큰 그림</h3>
@@ -8991,6 +9621,7 @@
           <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 text-xs leading-relaxed text-[#48504B]">
             <strong>음양 비율:</strong> 양 ${chart.yinyang.yang} · 음 ${chart.yinyang.음} &nbsp;|&nbsp; <strong>우선 보완 추천:</strong> ${strength.primaryLabel}(1순위) · ${strength.secondaryLabel}(2순위) &nbsp;|&nbsp; <strong>계절 조후 팁:</strong> ${climate.tip}
           </div>
+          ${buildYongsinDetailHtml(chart, strength, climate)}
         </article>
 
         <!-- ② 십성 에너지 -->
@@ -9263,31 +9894,45 @@
       const mEl = document.getElementById(fieldId + '-m');
       const dEl = document.getElementById(fieldId + '-d');
       const hEl = document.getElementById(fieldId);
-      if (!yEl || !mEl || !dEl || !hEl) return '';
-
-      const rawY = yEl.value.replace(/[^0-9]/g, '').slice(0, 4);
-      if (yEl.value !== rawY) yEl.value = rawY;
-      const yNum = rawY.length === 4 ? parseInt(rawY, 10) : 0;
-      const mNum = mEl.value ? parseInt(mEl.value, 10) : 0;
-      const maxD = getDaysInMonthYmd(yNum, mNum);
-
-      if (dEl.options.length !== maxD + 1) {
-        const curD = dEl.value;
-        dEl.innerHTML = '<option value="">일</option>' + Array.from({ length: maxD }, (_, i) => {
-          const v = String(i + 1).padStart(2, '0');
-          return `<option value="${v}">${i + 1}일</option>`;
-        }).join('');
-        if (curD && parseInt(curD, 10) <= maxD) dEl.value = curD;
-        else if (curD && parseInt(curD, 10) > maxD) dEl.value = String(maxD).padStart(2, '0');
-      }
-
-      const dNum = dEl.value ? parseInt(dEl.value, 10) : 0;
-      if (yNum >= 1900 && yNum <= 2099 && mNum >= 1 && mNum <= 12 && dNum >= 1 && dNum <= maxD) {
-        hEl.value = `${String(yNum).padStart(4, '0')}-${String(mNum).padStart(2, '0')}-${String(dNum).padStart(2, '0')}`;
+      const calEl = document.getElementById(fieldId + '-cal');
+      const hintEl = document.getElementById(fieldId + '-cal-hint');
+      if (!yEl || !mEl || !dEl || !hEl) return;
+      const yRaw = yEl.value.replace(/[^0-9]/g, '').slice(0, 4);
+      if (yEl.value !== yRaw) yEl.value = yRaw;
+      const yNum = parseInt(yRaw, 10);
+      const mNum = parseInt(mEl.value, 10);
+      const dNum = parseInt(dEl.value, 10);
+      const mode = calEl ? calEl.value : 'solar';
+      if (hintEl) hintEl.textContent = '';
+      if (yRaw.length === 4 && yNum >= 1900 && yNum <= 2050 && mNum >= 1 && mNum <= 12 && dNum >= 1 && dNum <= 31) {
+        if (mode === 'solar') {
+          const maxD = new Date(yNum, mNum, 0).getDate();
+          const finalD = Math.min(dNum, maxD);
+          if (finalD !== dNum) dEl.value = String(finalD).padStart(2, '0');
+          hEl.value = `${yRaw}-${String(mNum).padStart(2, '0')}-${String(finalD).padStart(2, '0')}`;
+        } else {
+          const isLeap = mode === 'lunar-leap';
+          const solar = lunarToSolar(yNum, mNum, dNum, isLeap);
+          if (solar) {
+            hEl.value = solar;
+            if (hintEl) {
+              hintEl.className = 'text-[11px] text-[#2D6A4F] font-medium';
+              hintEl.textContent = `→ 양력 ${solar}`;
+            }
+          } else {
+            hEl.value = '';
+            if (hintEl) {
+              hintEl.className = 'text-[11px] text-[#C84B31] font-medium';
+              const lm = lunarLeapMonth(yNum);
+              hintEl.textContent = isLeap
+                ? (lm ? `${yNum}년 윤달은 윤${lm}월입니다.` : `${yNum}년엔 윤달이 없습니다.`)
+                : '해당 음력 날짜가 없습니다.';
+            }
+          }
+        }
       } else {
         hEl.value = '';
       }
-      return hEl.value;
     }
 
     function setYmdValue(fieldId, ymd) {
@@ -9312,6 +9957,66 @@
       }
     }
 
+    // ---------- Offline Korean/East Asian Lunar Calendar (1900-2050) ----------
+    const LUNAR_INFO = [
+      0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+      0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+      0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+      0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+      0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+      0x06ca0,0x0b550,0x15355,0x04da0,0x0a5d0,0x14573,0x052d0,0x0a9a8,0x0e950,0x06aa0,
+      0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+      0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b5a0,0x195a6,
+      0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+      0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+      0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+      0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+      0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+      0x05aa0,0x076a3,0x096d0,0x04bd7,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+      0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+      0x14b63
+    ];
+    function lunarLeapMonth(y) { return (y >= 1900 && y <= 2050) ? (LUNAR_INFO[y - 1900] & 0xf) : 0; }
+    function lunarLeapDays(y) { return lunarLeapMonth(y) ? ((LUNAR_INFO[y - 1900] & 0x10000) ? 30 : 29) : 0; }
+    function lunarMonthDays(y, m) { return (LUNAR_INFO[y - 1900] & (0x10000 >> m)) ? 30 : 29; }
+    function lunarYearDays(y) {
+      let sum = 348;
+      for (let i = 0x8000; i > 0x8; i >>= 1) sum += (LUNAR_INFO[y - 1900] & i) ? 1 : 0;
+      return sum + lunarLeapDays(y);
+    }
+    function lunarToSolar(ly, lm, ld, isLeap) {
+      if (ly < 1900 || ly > 2050 || lm < 1 || lm > 12 || ld < 1) return null;
+      const leapM = lunarLeapMonth(ly);
+      if (isLeap && leapM !== lm) return null;
+      const maxD = isLeap ? lunarLeapDays(ly) : lunarMonthDays(ly, lm);
+      if (ld > maxD) return null;
+      let offset = 0;
+      for (let y = 1900; y < ly; y++) offset += lunarYearDays(y);
+      for (let m = 1; m < lm; m++) {
+        offset += lunarMonthDays(ly, m);
+        if (leapM === m) offset += lunarLeapDays(ly);
+      }
+      if (isLeap) offset += lunarMonthDays(ly, lm);
+      offset += ld - 1;
+      const dt = new Date(Date.UTC(1900, 0, 31) + offset * 86400000);
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+    }
+    function getCalMeta(fieldId) {
+      const calEl = document.getElementById(fieldId + '-cal');
+      const yEl = document.getElementById(fieldId + '-y');
+      const mEl = document.getElementById(fieldId + '-m');
+      const dEl = document.getElementById(fieldId + '-d');
+      const mode = calEl ? calEl.value : 'solar';
+      const y = (yEl && yEl.value.trim()) || '';
+      const m = (mEl && mEl.value) || '';
+      const d = (dEl && dEl.value) || '';
+      return {
+        calendar: mode === 'solar' ? 'solar' : 'lunar',
+        isLeap: mode === 'lunar-leap',
+        lunarDate: (mode !== 'solar' && y && m && d) ? `${y}-${m}-${d}` : ''
+      };
+    }
+
     function initYmdInputs() {
       YMD_FIELD_IDS.forEach(fieldId => {
         const yEl = document.getElementById(fieldId + '-y');
@@ -9332,6 +10037,8 @@
         yEl.addEventListener('input', () => syncYmdHidden(fieldId));
         mEl.addEventListener('change', () => syncYmdHidden(fieldId));
         dEl.addEventListener('change', () => syncYmdHidden(fieldId));
+        const calEl = document.getElementById(fieldId + '-cal');
+        if (calEl) calEl.addEventListener('change', () => syncYmdHidden(fieldId));
       });
     }
 
@@ -9340,7 +10047,12 @@
       document.getElementById('pf-self-name').value = pf.self.name || '';
       document.getElementById('pf-self-hanja').value = pf.self.hanjaName || '';
       document.getElementById('pf-self-gender').value = pf.self.gender || 'M';
-      setYmdValue('pf-self-date', pf.self.date || '1995-01-01');
+      {
+        const calEl = document.getElementById('pf-self-date-cal');
+        if (calEl) calEl.value = pf.self.calendar === 'lunar' ? (pf.self.isLeap ? 'lunar-leap' : 'lunar') : 'solar';
+        setYmdValue('pf-self-date', (pf.self.calendar === 'lunar' && pf.self.lunarDate) ? pf.self.lunarDate : (pf.self.date || '1995-01-01'));
+        syncYmdHidden('pf-self-date');
+      }
       pfSelfTime.value = pf.self.time || '12:00';
       pfSelfTimeUnknown.checked = !!pf.self.timeUnknown;
       document.getElementById('pf-self-seoul').checked = pf.self.seoulOffset !== false;
@@ -9350,7 +10062,12 @@
       document.getElementById('pf-spouse-name').value = sp.name || '';
       document.getElementById('pf-spouse-hanja').value = sp.hanjaName || '';
       document.getElementById('pf-spouse-gender').value = sp.gender || 'F';
-      setYmdValue('pf-spouse-date', sp.date || '');
+      {
+        const calEl = document.getElementById('pf-spouse-date-cal');
+        if (calEl) calEl.value = sp.calendar === 'lunar' ? (sp.isLeap ? 'lunar-leap' : 'lunar') : 'solar';
+        setYmdValue('pf-spouse-date', (sp.calendar === 'lunar' && sp.lunarDate) ? sp.lunarDate : (sp.date || ''));
+        syncYmdHidden('pf-spouse-date');
+      }
       pfSpouseTime.value = sp.time || '12:00';
       pfSpouseTimeUnknown.checked = !!sp.timeUnknown;
       document.getElementById('pf-spouse-seoul').checked = sp.seoulOffset !== false;
@@ -9429,6 +10146,7 @@
           hanjaName: document.getElementById('ob-self-hanja').value.trim(),
           gender: document.getElementById('ob-self-gender').value,
           date: selfDate,
+          ...getCalMeta('ob-self-date'),
           time: obSelfTime.value || '12:00',
           timeUnknown: obSelfTimeUnknown.checked,
           seoulOffset: document.getElementById('ob-self-seoul').checked
@@ -9439,6 +10157,7 @@
           hanjaName: document.getElementById('ob-spouse-hanja').value.trim(),
           gender: document.getElementById('ob-spouse-gender').value,
           date: document.getElementById('ob-spouse-date').value,
+          ...getCalMeta('ob-spouse-date'),
           time: obSpouseTime.value || '12:00',
           timeUnknown: obSpouseTimeUnknown.checked,
           seoulOffset: document.getElementById('ob-spouse-seoul').checked
@@ -9475,6 +10194,7 @@
           hanjaName: document.getElementById('pf-self-hanja').value.trim(),
           gender: document.getElementById('pf-self-gender').value,
           date: selfDate,
+          ...getCalMeta('pf-self-date'),
           time: pfSelfTime.value || '12:00',
           timeUnknown: pfSelfTimeUnknown.checked,
           seoulOffset: document.getElementById('pf-self-seoul').checked
@@ -9485,6 +10205,7 @@
           hanjaName: document.getElementById('pf-spouse-hanja').value.trim(),
           gender: document.getElementById('pf-spouse-gender').value,
           date: document.getElementById('pf-spouse-date').value,
+          ...getCalMeta('pf-spouse-date'),
           time: pfSpouseTime.value || '12:00',
           timeUnknown: pfSpouseTimeUnknown.checked,
           seoulOffset: document.getElementById('pf-spouse-seoul').checked
