@@ -9418,35 +9418,38 @@ strong, b { font-weight: 700; }
         '壬': '넓은 대지를 감싸며 유유히 흐르는 큰 강과 바다처럼, 막힘없는 포용력과 큰 그림을 읽어 내는 지혜를 지녔습니다. 한곳에 묶이기보다 자유로운 흐름 속에서 생각이 깊어지며, 위기에도 유연하게 길을 찾는 능력이 돋보여요.',
         '癸': '메마른 땅에 조용히 스며드는 단비와 새벽 이슬처럼, 맑은 감수성과 타인의 마음을 읽어 내는 섬세한 공감력을 품었습니다. 요란하지 않게 주변을 적시고 변화시키는 조용한 힘이 시간이 갈수록 크게 빛나요.'
       };
-      const GRP_STORY = {
-        비겁: '자기만의 리듬과 주체성을 지키는 힘이 중심에 놓여 있어요. 남과 비교하기보다 어제의 나보다 한 걸음 나아가는 순간에 가장 큰 자부심을 느낍니다.',
-        식상: '안에서 맴도는 생각을 말·글·만들기·표현으로 꺼낼 때 생기가 살아나요. 즐거움과 호기심이 삶의 훌륭한 나침반이 되어 줍니다.',
-        재성: '현실 감각과 실행력이 뚜렷해서, 추상적인 이상보다 손에 잡히는 결과와 일상의 안정을 가꾸는 데 뛰어난 재능을 발휘해요.',
-        관성: '약속과 신뢰, 질서를 소중히 여기는 반듯한 품격이 중심이에요. 맡은 바를 깔끔하게 해낼수록 주변의 두터운 믿음이 자연스럽게 쌓여요.',
-        인성: '깊이 배우고 사유하며 나를 돌보는 내면의 힘이 든든해요. 조용히 충전하는 시간을 가질수록 누구보다 맑은 지혜와 통찰이 우러나옵니다.'
+      const GRP_BRIDGE = {
+        비겁: '이런 기질이 일상에서는 자기만의 리듬과 주체성을 지키는 힘으로 자연스럽게 이어집니다. 남과 비교하기보다 어제의 나보다 한 걸음 나아가는 순간에 가장 큰 자부심을 느끼죠.',
+        식상: '이런 기질이 일상에서는 생각을 말·글·만들기·표현으로 꺼낼 때 가장 생기 있게 살아납니다. 즐거움과 호기심이 삶의 훌륭한 나침반이 되어 주죠.',
+        재성: '이런 기질이 일상에서는 뚜렷한 현실 감각과 실행력으로 이어집니다. 추상적인 이상보다 손에 잡히는 결과와 일상의 안정을 가꾸는 데 뛰어난 재능을 발휘하죠.',
+        관성: '이런 기질이 일상에서는 약속과 신뢰, 질서를 소중히 여기는 반듯한 품격으로 드러납니다. 맡은 바를 깔끔하게 해낼수록 주변의 두터운 믿음이 자연스럽게 쌓이죠.',
+        인성: '이런 기질이 일상에서는 깊이 배우고 사유하며 나를 돌보는 내면의 힘으로 이어집니다. 조용히 충전하는 시간을 가질수록 누구보다 맑은 지혜와 통찰이 우러나오죠.'
       };
       const LOW_GRP_STORY = {
-        비겁: '다만 타인의 시선을 맞추다 내 바람을 뒤로 미루기 쉬우니, 하루에 한 번은 “내가 진짜 원하는 것”을 먼저 챙겨 주세요.',
-        식상: '완벽하게 다듬기 전엔 꺼내기 망설여질 수 있지만, 작은 아이디어라도 가볍게 나눠 볼 때 의외의 행운이 따라와요.',
-        재성: '좋은 생각과 감정이 넘치는 만큼, 마무리를 “언제·어떻게”로 가볍게 적어 두면 성과가 훨씬 단단하게 남아요.',
+        비겁: '다만 타인의 시선을 맞추다 내 바람을 뒤로 미루기 쉬우니, 하루에 한 번은 “내가 진짜 원하는 것”을 먼저 챙겨 주면 훨씬 편안해집니다.',
+        식상: '완벽하게 다듬기 전엔 꺼내기 망설여질 수 있지만, 작은 생각이라도 가볍게 나눠 볼 때 의외의 행운이 따라오곤 해요.',
+        재성: '좋은 생각과 감정이 넘치는 만큼, 마무리를 “언제·어떻게”로 가볍게 적어 두면 결과물이 훨씬 단단하게 남아요.',
         관성: '자유로운 숨결을 사랑하는 만큼, 지키기 쉬운 아주 작은 루틴 하나만 곁들이면 안정감이 배가 됩니다.',
         인성: '늘 부지런히 움직이는 편이라, 아무것도 하지 않고 멍하니 쉬는 회복 시간을 일부러 예약해 두는 게 보약이에요.'
       };
       const EL_KO = { wood: '목(木 · 나무)', fire: '화(火 · 불)', earth: '토(土 · 흙)', metal: '금(金 · 쇠)', water: '수(水 · 물)' };
+      const EL_COPULA = { wood: '예요', fire: '이에요', earth: '이에요', metal: '예요', water: '이에요' };
       const highElKey = EL_ORDER.reduce((a, b) => ((chart.elements[b] || 0) > (chart.elements[a] || 0) ? b : a), 'wood');
       const topName = (topGrp && topGrp[0]) ? topGrp[0] : '비겁';
       const lowName = (lowGrp && lowGrp[0]) ? lowGrp[0] : '인성';
       const hasList = (shinsal || []).filter(s => s.has).slice(0, 3).map(s => s.name.split('(')[0]);
       const relSummary = (relations && relations.length)
-        ? `원국 안에서 ${relations.slice(0, 2).map(r => `<strong>${r.kind}(${r.pair})</strong>`).join('와 ')} 흐름이 어우러져, 일상 속에서 변화와 조율의 감각이 자연스럽게 살아납니다.`
-        : '원국 안에 크게 부딪히는 합·충이 적어, 전반적으로 잔잔하고 고른 호흡으로 일상을 가꾸기 좋은 구조예요.';
+        ? ` 여기에 원국 안의 <strong>${relations.slice(0, 2).map(r => `${r.kind}(${r.pair})`).join(' · ')}</strong> 흐름까지 맞물려, 일상 속에서 변화와 조율의 감각이 자연스럽게 살아납니다.`
+        : ' 원국 안에 크게 부딪히는 합·충도 적어, 전반적으로 잔잔하고 고른 호흡으로 하루를 가꾸기 좋은 구조예요.';
       const shinsalLine = hasList.length
-        ? `특히 <strong>${hasList.join(' · ')}</strong>의 결이 함께 빛나, 인연과 감각이 부드럽게 이어지는 순간이 찾아오기 쉽습니다.`
-        : '특별한 신살에 매이지 않고 오행 본연의 담백한 균형으로 길을 열어 가는 깔끔한 명식이에요.';
+        ? `그 곁에는 <strong>${hasList.join(' · ')}</strong>의 결이 함께 자리해, 사람과 기회가 부드럽게 이어지는 순간이 자주 찾아옵니다.`
+        : '특정한 신살에 매이지 않고 오행 본연의 담백한 균형으로 길을 열어 가는 깔끔한 명식이에요.';
       const seasonRaw = (climate && climate.season) ? climate.season : '봄';
+      const tipClean = (climate && climate.tip) ? climate.tip.replace(/\.$/, '') : '';
+      const secEl = strength.secondaryEl || strength.primaryEl;
 
       return `
-        <article class="rounded-2xl bg-[#FFFDF9] border border-[#E8E2D8] p-4 sm:p-6 space-y-4 shadow-sm">
+        <article class="rounded-2xl bg-[#FFFDF9] border border-[#E8E2D8] p-4 sm:p-6 space-y-3.5 shadow-sm">
           <div class="flex flex-wrap items-start justify-between gap-2 border-b border-[#E8E2D8] pb-3">
             <div>
               <div class="text-[11px] font-bold text-[#2D6A4F] tracking-wide">내 명식 이야기 · 에세이로 읽는 사주</div>
@@ -9456,24 +9459,16 @@ strong, b { font-weight: 700; }
           </div>
 
           <div class="space-y-3 text-xs sm:text-sm leading-relaxed text-[#2C332E]">
-            <div>
-              <div class="text-[11px] font-bold text-[#2D6A4F] mb-1">1장 · 타고난 풍경과 기질</div>
-              <p>${escapeAttr(chart.name)}님의 명식은 <strong>${seasonRaw}(${chart.monthBranch}월)</strong>이라는 계절의 풍경 속에 놓인 <strong>${dInfo.img}(${chart.dayStem})</strong>으로 시작합니다. ${STEM_STORY[chart.dayStem] || ''} 원국을 둘러보면 <strong>${EL_KO[highElKey]}</strong> 기운이 든든하게 자리 잡고 있는 반면, <strong>${EL_KO[chart.lowEl]}</strong> 기운은 상대적으로 여백처럼 비어 있어요. ${strength.desc}</p>
-            </div>
+            <p>${escapeAttr(chart.name)}님의 이야기는 <strong>${seasonRaw}(${chart.monthBranch}월)</strong>이라는 계절의 풍경 속에 놓인 <strong>${dInfo.img}(${chart.dayStem})</strong>에서 시작합니다. ${STEM_STORY[chart.dayStem] || ''}</p>
 
-            <div>
-              <div class="text-[11px] font-bold text-[#2D6A4F] mb-1">2장 · 사람과 일상 속에서 빛나는 방식</div>
-              <p>${GRP_STORY[topName]} ${LOW_GRP_STORY[lowName]} ${shinsalLine} ${relSummary}</p>
-            </div>
+            <p>그 풍경을 조금 더 가까이 들여다보면 <strong>${EL_KO[highElKey]}</strong> 기운이 든든하게 중심을 잡고 있는 반면, <strong>${EL_KO[chart.lowEl]}</strong> 기운은 상대적으로 여백처럼 비어 있어요. ${strength.desc} ${GRP_BRIDGE[topName]} ${LOW_GRP_STORY[lowName]}</p>
 
-            <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3.5">
-              <div class="text-[11px] font-bold text-[#2D6A4F] mb-1">3장 · 앞으로의 균형과 ${activeYr.year}년(${activeYr.yg.stem}${activeYr.yg.branch}년)의 한 마디</div>
-              <p class="text-xs sm:text-sm text-[#2C332E]">나를 가장 편안하게 지켜 주는 중심 열쇠는 1순위 <strong>${EL_KO[strength.primaryEl]}</strong>, 2순위 <strong>${EL_KO[strength.secondaryEl]}</strong>이에요. 계절의 온도를 다듬는 한 줄 힌트를 더하자면 <strong>${climate.tip}</strong> ${activeYr.year}년에는 “${activeYr.summary}”라는 흐름이 곁에 오니, 무리해서 완벽을 좇기보다 내 마음이 먼저 편안해지는 선택 하나씩 차근차근 쌓아 가 보세요.</p>
-            </div>
+            <p>${shinsalLine}${relSummary}</p>
+
+            <p class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3.5 text-xs sm:text-sm leading-relaxed text-[#2C332E]">그래서 ${escapeAttr(chart.name)}님을 가장 편안하게 지켜 주는 중심 열쇠는 1순위 <strong>${EL_KO[strength.primaryEl]}</strong>, 2순위 <strong>${EL_KO[secEl]}</strong>${EL_COPULA[secEl]}. 계절의 온도를 다듬는 한 줄 힌트로는, ${climate.tip} 특히 ${activeYr.year}년(${activeYr.yg.stem}${activeYr.yg.branch}년)에는 “${activeYr.summary}”라는 흐름이 곁에 오니, 무리해서 완벽을 좇기보다 내 마음이 먼저 편안해지는 선택부터 하나씩 차근차근 쌓아 가 보세요.</p>
           </div>
         </article>`;
     }
-
     function buildCompatibilitySection(selfChart, spouseChart, commonBranches) {
       if (!spouseChart) return '';
       const selfPack = getElementHabitPack(selfChart.lowEl);
@@ -9552,12 +9547,227 @@ strong, b { font-weight: 700; }
           <p class="text-xs text-[#666E68] leading-relaxed">함께 지낼 때는 ${escapeAttr(selfChart.name)}님의 보완(${selfPack.title})과 ${escapeAttr(spouseChart.name)}님의 보완(${spPack.title})을 가끔씩 번갈아 챙겨 주면 훨씬 편안해집니다.</p>
         </article>`;
     }
+    function analyzePairCross(chartA, chartB) {
+      const aBy = Object.fromEntries(chartA.pillars.map(p => [p.label, p]));
+      const bBy = Object.fromEntries(chartB.pillars.map(p => [p.label, p]));
+      const aBranches = [...new Set(chartA.pillars.filter(p => p.branch).map(p => p.branch))];
+      const bBranches = [...new Set(chartB.pillars.filter(p => p.branch).map(p => p.branch))];
+      const sharedBranches = aBranches.filter(b => bBranches.includes(b));
+
+      const pairDefs = [
+        { key: '일주', title: '일주 ↔ 일주 (일상·핵심 궁)' },
+        { key: '월주', title: '월주 ↔ 월주 (계절·생활리듬)' },
+        { key: '시주', title: '시주 ↔ 시주 (자녀·말년궁)' },
+        { key: '연주', title: '연주 ↔ 연주 (뿌리·초년궁)' }
+      ];
+      const keyPairs = pairDefs.map(pd => {
+        const a = aBy[pd.key], b = bBy[pd.key];
+        if (!a || !b || !a.stem || !b.stem) return null;
+        const notes = [];
+        const sh = pairKey(a.stem, b.stem, STEM_HAP);
+        if (sh) notes.push(`천간합 ${sh[0]}(${sh[1]})`);
+        if (inPairList(a.stem, b.stem, STEM_CHUNG)) notes.push(`천간충 ${a.stem}${b.stem}`);
+        if (a.branch === b.branch) notes.push(`같은 지지 ${a.branch}`);
+        const by = pairKey(a.branch, b.branch, BRANCH_YUKHAP);
+        if (by) notes.push(`육합 ${by[0]}(${by[1]})`);
+        const bb = pairKey(a.branch, b.branch, BRANCH_BANHAP);
+        if (bb) notes.push(`반합 ${bb[0]}(${bb[1]})`);
+        if (inPairList(a.branch, b.branch, BRANCH_CHUNG)) notes.push(`충 ${a.branch}${b.branch} (리듬 조율)`);
+        if (inPairList(a.branch, b.branch, BRANCH_WONJIN)) notes.push(`원진 ${a.branch}${b.branch} (감정 배려)`);
+        const isGood = notes.some(n => n.includes('합') || n.includes('같은 지지'));
+        return {
+          title: pd.title,
+          ganjiA: `${a.stem}${a.branch}`,
+          ganjiB: `${b.stem}${b.branch}`,
+          badge: notes.length ? notes.join(' · ') : '무난하고 편안한 호흡',
+          isGood
+        };
+      }).filter(Boolean);
+
+      const gwiinAFromB = (CHEON_EUL_MAP[chartA.dayStem] || []).filter(g => bBranches.includes(g));
+      const gwiinBFromA = (CHEON_EUL_MAP[chartB.dayStem] || []).filter(g => aBranches.includes(g));
+      const bGivesA = chartB.elements[chartA.lowEl] || 0;
+      const aGivesB = chartA.elements[chartB.lowEl] || 0;
+      const aSeesB = getTenGod(chartA.dayStem, chartB.dayStem);
+      const bSeesA = getTenGod(chartB.dayStem, chartA.dayStem);
+
+      return { sharedBranches, keyPairs, gwiinAFromB, gwiinBFromA, bGivesA, aGivesB, aSeesB, bSeesA };
+    }
+
+    function buildElementBalanceBars(charts) {
+      const totals = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+      let grand = 0;
+      charts.forEach(c => {
+        EL_ORDER.forEach(el => {
+          const v = c.elements[el] || 0;
+          totals[el] += v;
+          grand += v;
+        });
+      });
+      const zeroEls = EL_ORDER.filter(el => totals[el] === 0);
+      const maxEl = EL_ORDER.reduce((a, b) => totals[b] > totals[a] ? b : a, 'wood');
+      const minEl = EL_ORDER.reduce((a, b) => totals[b] < totals[a] ? b : a, 'wood');
+      const barsHtml = EL_ORDER.map(el => {
+        const cnt = totals[el];
+        const pct = grand ? Math.round((cnt / grand) * 100) : 0;
+        const colorCls = el === 'wood' ? 'bg-[#2D6A4F]' : el === 'fire' ? 'bg-[#C85A32]' : el === 'earth' ? 'bg-[#C6922B]' : el === 'metal' ? 'bg-[#7A8288]' : 'bg-[#2E5B88]';
+        return `<div class="flex items-center gap-2 text-xs">
+          <span class="w-12 font-semibold text-[#48504B]">${EL_NAME[el]}</span>
+          <div class="flex-1 h-2.5 rounded-full bg-[#F1ECE3] overflow-hidden"><div class="h-full ${colorCls} rounded-full" style="width:${pct}%"></div></div>
+          <span class="w-10 text-right tabular-nums text-[#666E68]">${cnt}개</span>
+        </div>`;
+      }).join('');
+      return { totals, grand, zeroEls, maxEl, minEl, barsHtml };
+    }
+
+    function buildDuoReportHtml(selfChart, spouseChart, commonBranches) {
+      const dA = CHAR_INFO[selfChart.dayStem];
+      const dB = CHAR_INFO[spouseChart.dayStem];
+      const cross = analyzePairCross(selfChart, spouseChart);
+      const bal = buildElementBalanceBars([selfChart, spouseChart]);
+      const pA = getElementHabitPack(selfChart.lowEl);
+      const pB = getElementHabitPack(spouseChart.lowEl);
+      const gwiinLine = [];
+      if (cross.gwiinAFromB.length) gwiinLine.push(`${escapeAttr(spouseChart.name)}님 원국에 ${escapeAttr(selfChart.name)}님의 천을귀인(<span class="hanja font-bold">${cross.gwiinAFromB.join('·')}</span>)이 들어 있어요.`);
+      if (cross.gwiinBFromA.length) gwiinLine.push(`${escapeAttr(selfChart.name)}님 원국에 ${escapeAttr(spouseChart.name)}님의 천을귀인(<span class="hanja font-bold">${cross.gwiinBFromA.join('·')}</span>)이 들어 있어요.`);
+
+      return `
+        <article class="rounded-2xl bg-[#FFFDF9] border border-[#E8E2D8] p-4 sm:p-6 space-y-3.5 shadow-sm">
+          <div class="border-b border-[#E8E2D8] pb-3">
+            <div class="text-[11px] font-bold text-[#2D6A4F] tracking-wide">둘의 인연 이야기 · 교차 에세이</div>
+            <h3 class="text-base sm:text-lg font-bold text-[#1F2421] mt-1 leading-snug">${dA.img} × ${dB.img}</h3>
+          </div>
+          <p class="text-xs sm:text-sm leading-relaxed text-[#2C332E]">
+            <strong>${escapeAttr(selfChart.name)}님(${selfChart.dayStem})</strong>과 <strong>${escapeAttr(spouseChart.name)}님(${spouseChart.dayStem})</strong>이 만나면 서로 다른 계절과 온도가 한 집에 어우러집니다. ${cross.sharedBranches.length ? `두 사람 모두 아랫줄(지지)에 <strong class="hanja">${cross.sharedBranches.join(' · ')}</strong> 글자를 공통으로 품고 있어 비슷한 생활 온도를 나누기 좋아요.` : '겹치는 지지가 없어 오히려 서로의 시야를 넓혀 주는 상호 보완형 조합이에요.'} ${bal.zeroEls.length === 0 ? '두 사람의 기운을 합치면 <strong>오행 5가지가 모두 완비</strong>되어 집안의 흐름이 고르게 순환합니다.' : `두 사람을 합쳐도 <strong>${bal.zeroEls.map(e => EL_NAME[e]).join('·')}</strong> 기운이 조용한 편이라 함께 가볍게 챙기면 한층 편안해져요.`}
+          </p>
+          ${gwiinLine.length ? `<div class="rounded-xl bg-[#E8F3EE] border border-[#B7DEC9] p-3 text-xs text-[#1E563E] leading-relaxed">${gwiinLine.join('<br/>')}</div>` : ''}
+        </article>
+
+        <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-[#2D6A4F]">① 두 사람 오행 합산 밸런스</h3>
+            <span class="text-[11px] text-[#666E68]">총 ${bal.grand}글자 · ${bal.zeroEls.length === 0 ? '오행 완비' : `${bal.zeroEls.length}개 여백`}</span>
+          </div>
+          <div class="space-y-2">${bal.barsHtml}</div>
+          <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 text-xs leading-relaxed text-[#48504B]">
+            <strong>상호 보완 체크:</strong> ${escapeAttr(selfChart.name)}님에게 적은 <strong>${EL_NAME[selfChart.lowEl]}</strong> 기운이 ${escapeAttr(spouseChart.name)}님 원국에 <strong>${cross.bGivesA}개</strong>, ${escapeAttr(spouseChart.name)}님에게 적은 <strong>${EL_NAME[spouseChart.lowEl]}</strong> 기운이 ${escapeAttr(selfChart.name)}님 원국에 <strong>${cross.aGivesB}개</strong> 들어 있어요.
+          </div>
+        </article>
+
+        <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-bold text-[#2D6A4F]">② 핵심 기둥 1:1 교차 연결</h3>
+          <div class="space-y-2">
+            ${cross.keyPairs.map(kp => `
+              <div class="rounded-xl border p-3 text-xs leading-relaxed ${kp.isGood ? 'bg-[#E8F3EE] border-[#B7DEC9] text-[#1E563E]' : 'bg-[#FAF8F3] border-[#E8E2D8] text-[#48504B]'}">
+                <div class="flex flex-wrap items-center justify-between gap-1 font-bold">
+                  <span>${kp.title}</span>
+                  <span class="hanja font-bold">${kp.ganjiA} ↔ ${kp.ganjiB}</span>
+                </div>
+                <div class="mt-0.5 text-[11px]">${kp.badge}</div>
+              </div>`).join('')}
+          </div>
+        </article>
+
+        <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-bold text-[#2D6A4F]">③ 서로를 바라보는 십성 · 일상 리듬</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs leading-relaxed">
+            <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 space-y-1 text-[#48504B]">
+              <div class="font-bold text-[#1F2421]">${escapeAttr(selfChart.name)}님 → ${escapeAttr(spouseChart.name)}님</div>
+              <div>일간 기준 <strong>${cross.aSeesB}</strong> 관계 · ${escapeAttr(selfChart.name)}님 보완 팁: <strong>${pA.title}</strong></div>
+            </div>
+            <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 space-y-1 text-[#48504B]">
+              <div class="font-bold text-[#1F2421]">${escapeAttr(spouseChart.name)}님 → ${escapeAttr(selfChart.name)}님</div>
+              <div>일간 기준 <strong>${cross.bSeesA}</strong> 관계 · ${escapeAttr(spouseChart.name)}님 보완 팁: <strong>${pB.title}</strong></div>
+            </div>
+          </div>
+          <p class="text-[11px] text-[#666E68]">※ 궁합은 맞고 틀림을 가르는 점수가 아니라, 서로 다른 리듬을 미리 알고 배려하기 위한 따뜻한 참고 지도예요.</p>
+        </article>`;
+    }
+
+    function buildTriFamilyReportHtml(selfChart, spouseChart, childChart, commonBranches) {
+      const bal = buildElementBalanceBars([selfChart, spouseChart, childChart]);
+      const pairAB = analyzePairCross(selfChart, spouseChart);
+      const pairAC = analyzePairCross(selfChart, childChart);
+      const pairBC = analyzePairCross(spouseChart, childChart);
+
+      const getBSet = c => new Set(c.pillars.filter(p => p.branch).map(p => p.branch));
+      const bA = getBSet(selfChart), bB = getBSet(spouseChart), bC = getBSet(childChart);
+      const triShared = [...bA].filter(b => bB.has(b) && bC.has(b));
+      const childTimeNote = childChart.charCount === 8 ? '출생시간 반영 · 4기둥 8글자' : '출생시간 미반영 · 3기둥 6글자';
+
+      const pairCard = (label, a, b, data) => {
+        const dayPair = data.keyPairs[0];
+        return `
+          <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3.5 space-y-1.5 text-xs leading-relaxed">
+            <div class="flex flex-wrap items-center justify-between gap-1 font-bold text-[#1F2421]">
+              <span>${label}</span>
+              <span class="hanja text-[#2D6A4F]">${a.dayStem}${a.dayBranch || ''} ↔ ${b.dayStem}${b.dayBranch || ''}</span>
+            </div>
+            <div class="text-[#48504B]"><strong>공통 지지:</strong> ${data.sharedBranches.length ? `<span class="hanja font-bold text-[#2D6A4F]">${data.sharedBranches.join(' · ')}</span>` : '서로 다른 글자로 빈틈 보완'} &nbsp;|&nbsp; <strong>일주 호흡:</strong> ${dayPair ? dayPair.badge : '무난한 흐름'}</div>
+            <div class="text-[11px] text-[#666E68]">오행 보완: ${escapeAttr(a.name)} 부족(${EL_NAME[a.lowEl]}) ← ${escapeAttr(b.name)} <strong>${data.bGivesA}개</strong> · ${escapeAttr(b.name)} 부족(${EL_NAME[b.lowEl]}) ← ${escapeAttr(a.name)} <strong>${data.aGivesB}개</strong></div>
+          </div>`;
+      };
+
+      const gwiinNotes = [];
+      if (pairAC.gwiinAFromB.length) gwiinNotes.push(`${escapeAttr(childChart.name)} 원국에 ${escapeAttr(selfChart.name)}님의 천을귀인(${pairAC.gwiinAFromB.join('·')})이 있어요.`);
+      if (pairBC.gwiinAFromB.length) gwiinNotes.push(`${escapeAttr(childChart.name)} 원국에 ${escapeAttr(spouseChart.name)}님의 천을귀인(${pairBC.gwiinAFromB.join('·')})이 있어요.`);
+      if (pairAC.gwiinBFromA.length) gwiinNotes.push(`${escapeAttr(selfChart.name)}님 원국에 ${escapeAttr(childChart.name)}의 천을귀인(${pairAC.gwiinBFromA.join('·')})이 있어요.`);
+      if (pairBC.gwiinBFromA.length) gwiinNotes.push(`${escapeAttr(spouseChart.name)}님 원국에 ${escapeAttr(childChart.name)}의 천을귀인(${pairBC.gwiinBFromA.join('·')})이 있어요.`);
+
+      const famPack = getElementHabitPack(bal.minEl);
+
+      return `
+        <article class="rounded-2xl bg-[#FFFDF9] border border-[#E8E2D8] p-4 sm:p-6 space-y-3.5 shadow-sm">
+          <div class="flex flex-wrap items-start justify-between gap-2 border-b border-[#E8E2D8] pb-3">
+            <div>
+              <div class="text-[11px] font-bold text-[#2D6A4F] tracking-wide">세 가족 인연 이야기 · 3자 교차 에세이</div>
+              <h3 class="text-base sm:text-lg font-bold text-[#1F2421] mt-1 leading-snug">${escapeAttr(selfChart.name)} · ${escapeAttr(spouseChart.name)} · ${escapeAttr(childChart.name)} 세 식구의 하모니</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-[#E8F3EE] text-[#2D6A4F] text-[10px] font-bold">${childTimeNote}</span>
+          </div>
+          <p class="text-xs sm:text-sm leading-relaxed text-[#2C332E]">
+            세 사람의 명식을 나란히 펼쳐 보면 <strong>${CHAR_INFO[selfChart.dayStem].img}(${selfChart.dayStem})</strong>, <strong>${CHAR_INFO[spouseChart.dayStem].img}(${spouseChart.dayStem})</strong>, 그리고 <strong>${CHAR_INFO[childChart.dayStem].img}(${childChart.dayStem})</strong>이 한 울타리 안에 모여 있습니다. ${bal.zeroEls.length === 0 ? '세 식구의 기운을 합치면 <strong>목·화·토·금·수 오행이 모두 채워져</strong> 가족 전체가 자연스럽게 균형을 이룹니다.' : `합쳐 보았을 때 <strong>${bal.zeroEls.map(e => EL_NAME[e]).join('·')}</strong> 기운이 비교적 조용하니, 함께 즐기는 취미와 집안 분위기로 살짝 채워 주면 좋아요.`} ${triShared.length ? `특히 <strong class="hanja">${triShared.join(' · ')}</strong> 글자가 세 사람 모두에게 공통으로 들어 있는 특별한 연결 고리예요.` : '세 사람 모두 각자의 개성이 또렷해 서로 빈자리를 채워 주는 입체적인 가족 구도입니다.'}
+          </p>
+          ${gwiinNotes.length ? `<div class="rounded-xl bg-[#E8F3EE] border border-[#B7DEC9] p-3 text-xs text-[#1E563E] leading-relaxed space-y-0.5">${gwiinNotes.map(n => `<div>· ${n}</div>`).join('')}</div>` : ''}
+        </article>
+
+        <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-[#2D6A4F]">① 세 가족 오행 합산 밸런스</h3>
+            <span class="text-[11px] text-[#666E68]">총 ${bal.grand}글자 · ${bal.zeroEls.length === 0 ? '오행 완비' : `${bal.zeroEls.length}개 여백`}</span>
+          </div>
+          <div class="space-y-2">${bal.barsHtml}</div>
+          <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 text-xs text-[#48504B]">
+            가장 넉넉한 가족 기운은 <strong>${EL_NAME[bal.maxEl]}(${bal.totals[bal.maxEl]}개)</strong>이고, 함께 살짝 보태면 편안해지는 기운은 <strong>${EL_NAME[bal.minEl]}(${bal.totals[bal.minEl]}개)</strong>이에요.
+          </div>
+        </article>
+
+        <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-2.5">
+          <h3 class="text-sm font-bold text-[#2D6A4F]">② 3각 상호 교차 연결</h3>
+          ${pairCard(`${escapeAttr(selfChart.name)} ↔ ${escapeAttr(spouseChart.name)}`, selfChart, spouseChart, pairAB)}
+          ${pairCard(`${escapeAttr(selfChart.name)} ↔ ${escapeAttr(childChart.name)}`, selfChart, childChart, pairAC)}
+          ${pairCard(`${escapeAttr(spouseChart.name)} ↔ ${escapeAttr(childChart.name)}`, spouseChart, childChart, pairBC)}
+        </article>
+
+        <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-2.5">
+          <h3 class="text-sm font-bold text-[#2D6A4F]">③ 세 가족이 함께 챙기는 균형 리듬</h3>
+          <div class="rounded-xl bg-[#E8F3EE] border border-[#B7DEC9] p-3.5 text-xs leading-relaxed text-[#1E563E] space-y-1">
+            <div class="font-bold">우리 가족 공통 추천 · ${famPack.title}</div>
+            <div><strong>공간:</strong> ${famPack.space}</div>
+            <div><strong>주말 습관:</strong> ${famPack.routine}</div>
+            <div><strong>분위기:</strong> ${famPack.care}</div>
+          </div>
+          <p class="text-[11px] text-[#666E68]">※ 아이의 예정일이나 출생시간이 아직 확정되지 않았다면, 정보가 바뀔 때마다 상단 ‘정보 수정’에서 고치면 세 가족 궁합도 즉시 다시 계산돼요.</p>
+        </article>`;
+    }
+
     function renderReport() {
       const container = document.getElementById('tab-report');
       if (!container) return;
       const fam = getActiveFamilyData();
-      const { profile, selfChart, spouseChart, commonBranches } = fam;
-      if (!spouseChart) reportSelectedPerson = 'self';
+      const { profile, selfChart, spouseChart, childChart, commonBranches } = fam;
+      if (!spouseChart && (reportSelectedPerson === 'spouse' || reportSelectedPerson === 'duo' || reportSelectedPerson === 'tri')) reportSelectedPerson = 'self';
+      if (!childChart && reportSelectedPerson === 'tri') reportSelectedPerson = spouseChart ? 'duo' : 'self';
       const activeProfile = (reportSelectedPerson === 'spouse' && profile.spouse && profile.spouse.enabled) ? profile.spouse : profile.self;
       const chart = (reportSelectedPerson === 'spouse' && spouseChart) ? spouseChart : selfChart;
       const dInfo = CHAR_INFO[chart.dayStem];
@@ -9632,22 +9842,25 @@ strong, b { font-weight: 700; }
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div class="text-[11px] font-semibold text-white/80 tracking-wide">내 명식 정밀 리포트 · 오프라인 계산</div>
-              <h2 class="text-xl sm:text-2xl font-bold mt-1">${escapeAttr(chart.name)}님의 사주 총람</h2>
-              <p class="text-xs sm:text-sm text-white/90 mt-1.5 leading-relaxed">${climate.season}(${chart.monthBranch}월)에 태어난 <strong>${dInfo.img}(${chart.dayStem})</strong></p>
+              <h2 class="text-xl sm:text-2xl font-bold mt-1">${reportSelectedPerson === 'tri' ? '세 가족 궁합 총람' : reportSelectedPerson === 'duo' ? '둘의 궁합 총람' : `${escapeAttr(chart.name)}님의 사주 총람`}</h2>
+              <p class="text-xs sm:text-sm text-white/90 mt-1.5 leading-relaxed">${reportSelectedPerson === 'tri' ? `${escapeAttr(selfChart.name)} · ${escapeAttr(spouseChart.name)} · ${escapeAttr(childChart.name)} 세 식구의 상호 조화 리포트` : reportSelectedPerson === 'duo' ? `${escapeAttr(selfChart.name)} · ${escapeAttr(spouseChart.name)} 두 사람의 상호 보완 리포트` : `${climate.season}(${chart.monthBranch}월)에 태어난 <strong>${dInfo.img}(${chart.dayStem})</strong>`}</p>
             </div>
             <div class="flex items-center gap-2">
               <button type="button" id="btn-copy-report" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition">풀이 복사</button>
             </div>
           </div>
           ${spouseChart ? `
-            <div class="flex gap-2 mt-4">
-              <button type="button" data-rperson="self" class="rperson-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${reportSelectedPerson !== 'spouse' ? 'bg-white text-[#2D6A4F]' : 'bg-white/15 text-white'}">${escapeAttr(selfChart.name)}님</button>
+            <div class="flex flex-wrap gap-2 mt-4">
+              <button type="button" data-rperson="self" class="rperson-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${reportSelectedPerson === 'self' ? 'bg-white text-[#2D6A4F]' : 'bg-white/15 text-white'}">${escapeAttr(selfChart.name)}님</button>
               <button type="button" data-rperson="spouse" class="rperson-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${reportSelectedPerson === 'spouse' ? 'bg-white text-[#2D6A4F]' : 'bg-white/15 text-white'}">${escapeAttr(spouseChart.name)}님</button>
+              <button type="button" data-rperson="duo" class="rperson-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${reportSelectedPerson === 'duo' ? 'bg-white text-[#2D6A4F]' : 'bg-white/15 text-white'}">둘의 궁합</button>
+              ${childChart ? `<button type="button" data-rperson="tri" class="rperson-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${reportSelectedPerson === 'tri' ? 'bg-white text-[#2D6A4F]' : 'bg-white/15 text-white'}">세 가족 궁합</button>` : ''}
             </div>` : ''}
         </div>
 
         <!-- ① 총평 -->
-        ${buildStoryEssayHtml(chart, dInfo, climate, strength, topGrp, lowGrp, shinsal, relations, activeYr)}
+${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfChart, spouseChart, childChart, commonBranches) : reportSelectedPerson === 'duo' && spouseChart ? buildDuoReportHtml(selfChart, spouseChart, commonBranches) : `
+                ${buildStoryEssayHtml(chart, dInfo, climate, strength, topGrp, lowGrp, shinsal, relations, activeYr)}
 
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between">
@@ -9828,6 +10041,7 @@ strong, b { font-weight: 700; }
         ${buildRealLifeGuideSection(chart, topGrp, lowGrp, climate)}
 
         ${buildCompatibilitySection(selfChart, spouseChart, commonBranches)}
+        `}
       `;
 
       container.querySelectorAll('.rperson-btn').forEach(btn => {
@@ -9845,16 +10059,40 @@ strong, b { font-weight: 700; }
       const copyBtn = document.getElementById('btn-copy-report');
       if (copyBtn) {
         copyBtn.addEventListener('click', () => {
-          const text = [
-            `[${chart.name}님 사주 정밀 리포트]`,
-            `원국: ${orderedPillars.map(p => `${p.label} ${p.stem}${p.branch}`).join(' · ')}`,
-            `일간: ${chart.dayStem}(${dInfo.elName}, ${dInfo.yy}) — ${dInfo.img}`,
-            `계절: ${climate.season}(${chart.monthBranch}월) / ${strength.label}`,
-            `보완 추천: 1순위 ${strength.primaryLabel}, 2순위 ${strength.secondaryLabel}`,
-            `오행: ${EL_ORDER.map(el => `${EL_NAME[el]}${chart.elements[el]}`).join(' · ')}`,
-            `${activeYr.year}년(${activeYr.yg.stem}${activeYr.yg.branch}년): ${activeYr.tenS}(${activeYr.grpS}) — ${activeYr.summary}`,
-            `1순위 개운 습관(${habitMain.title}): ${habitMain.routine}`
-          ].join('\n');
+          let text = '';
+          if (reportSelectedPerson === 'duo' && spouseChart) {
+            const totals = EL_ORDER.reduce((acc, el) => { acc[el] = (selfChart.elements[el] || 0) + (spouseChart.elements[el] || 0); return acc; }, {});
+            const pair = analyzePairCross(selfChart, spouseChart);
+            text = [
+              `[${selfChart.name}님 · ${spouseChart.name}님 둘의 궁합 총람]`,
+              `공통 지지: ${commonBranches.length ? commonBranches.join(' · ') : '없음 (서로 다른 시야 보완)'}`,
+              `합산 오행: ${EL_ORDER.map(el => `${EL_NAME[el]}${totals[el]}`).join(' · ')}`,
+              `핵심 교차: ${pair.keyPairs.slice(0, 3).map(kp => `${kp.title} ${kp.ganjiA}↔${kp.ganjiB} (${kp.badge})`).join(' / ')}`,
+              `보완 팁: ${selfChart.name}님 ${EL_NAME[selfChart.lowEl]} · ${spouseChart.name}님 ${EL_NAME[spouseChart.lowEl]} 채워 주기`
+            ].join('\n');
+          } else if (reportSelectedPerson === 'tri' && spouseChart && childChart) {
+            const totals = EL_ORDER.reduce((acc, el) => { acc[el] = (selfChart.elements[el] || 0) + (spouseChart.elements[el] || 0) + (childChart.elements[el] || 0); return acc; }, {});
+            const lowEl = EL_ORDER.reduce((a, b) => (totals[b] < totals[a] ? b : a), 'wood');
+            const highEl = EL_ORDER.reduce((a, b) => (totals[b] > totals[a] ? b : a), 'wood');
+            text = [
+              `[${selfChart.name} · ${spouseChart.name} · ${childChart.name} 세 가족 궁합 총람]`,
+              `합산 오행: ${EL_ORDER.map(el => `${EL_NAME[el]}${totals[el]}`).join(' · ')}`,
+              `가장 든든한 기운: ${EL_NAME[highEl]} / 함께 채울 기운: ${EL_NAME[lowEl]}`,
+              `가족 구성원: ${selfChart.name}(${selfChart.dayStem}일간) · ${spouseChart.name}(${spouseChart.dayStem}일간) · ${childChart.name}(${childChart.dayStem}일간${childChart.timeUnknown ? ', 출생시간 미입력' : ''})`
+            ].join('\n');
+          } else {
+            const validPillars = orderedPillars.filter(p => p.stem && p.branch);
+            text = [
+              `[${chart.name}님 사주 정밀 리포트]`,
+              `원국: ${validPillars.map(p => `${p.label} ${p.stem}${p.branch}`).join(' · ')}${chart.timeUnknown ? ' (출생시간 미입력)' : ''}`,
+              `일간: ${chart.dayStem}(${dInfo.elName}, ${dInfo.yy}) — ${dInfo.img}`,
+              `계절: ${climate.season}(${chart.monthBranch}월) / ${strength.label}`,
+              `보완 추천: 1순위 ${strength.primaryLabel}, 2순위 ${strength.secondaryLabel}`,
+              `오행: ${EL_ORDER.map(el => `${EL_NAME[el]}${chart.elements[el]}`).join(' · ')}`,
+              `${activeYr.year}년(${activeYr.yg.stem}${activeYr.yg.branch}년): ${activeYr.tenS}(${activeYr.grpS}) — ${activeYr.summary}`,
+              `1순위 개운 습관(${habitMain.title}): ${habitMain.routine}`
+            ].join('\n');
+          }
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text).then(() => showToast('리포트 요약을 복사했어요.')).catch(() => showToast('복사에 실패했어요.'));
           } else {
