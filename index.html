@@ -9021,7 +9021,10 @@
       pfChildFields.classList.toggle('hidden', !pfChildEnabled.checked);
       pfSelfTime.disabled = pfSelfTimeUnknown.checked;
       pfSpouseTime.disabled = pfSpouseTimeUnknown.checked;
-      if (pfChildTime && pfChildTimeUnknown) pfChildTime.disabled = pfChildTimeUnknown.checked;
+      if (pfChildTime && pfChildTimeUnknown) {
+        pfChildTime.disabled = pfChildTimeUnknown.checked;
+        pfChildTime.classList.toggle('opacity-40', pfChildTimeUnknown.checked);
+      }
     }
 
     function syncOnboardingVisibility() {
@@ -9029,7 +9032,10 @@
       obChildFields.classList.toggle('hidden', !obChildEnabled.checked);
       obSelfTime.disabled = obSelfTimeUnknown.checked;
       obSpouseTime.disabled = obSpouseTimeUnknown.checked;
-      if (obChildTime && obChildTimeUnknown) obChildTime.disabled = obChildTimeUnknown.checked;
+      if (obChildTime && obChildTimeUnknown) {
+        obChildTime.disabled = obChildTimeUnknown.checked;
+        obChildTime.classList.toggle('opacity-40', obChildTimeUnknown.checked);
+      }
     }
 
     // ---------- Explicit YYYY-MM-DD (년·월·일) Date Input Helpers ----------
@@ -9179,10 +9185,12 @@
     document.getElementById('cancel-profile-btn').addEventListener('click', closeProfileModal);
     profileModal.addEventListener('click', (e) => { if (e.target === profileModal) closeProfileModal(); });
 
-    [pfSpouseEnabled, pfChildEnabled, pfSelfTimeUnknown, pfSpouseTimeUnknown].forEach(el => {
+    [pfSpouseEnabled, pfChildEnabled, pfSelfTimeUnknown, pfSpouseTimeUnknown, pfChildTimeUnknown].forEach(el => {
+      if (!el) return;
       el.addEventListener('change', syncProfileFormVisibility);
     });
-    [obSpouseEnabled, obChildEnabled, obSelfTimeUnknown, obSpouseTimeUnknown].forEach(el => {
+    [obSpouseEnabled, obChildEnabled, obSelfTimeUnknown, obSpouseTimeUnknown, obChildTimeUnknown].forEach(el => {
+      if (!el) return;
       el.addEventListener('change', syncOnboardingVisibility);
     });
 
