@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>매일 10분 사주 수업</title>
+  <meta name="description" content="내 명식으로 매일 10분씩 가볍게 배우는 오프라인 사주·명리 학습 앱" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="매일 10분 사주 수업" />
+  <meta property="og:description" content="내 명식·둘의 궁합·세 가족 궁합으로 쉽고 차분하게 배우는 오프라인 명리 학습 앱 (150개 용어 사전 포함)" />
   <meta name="theme-color" content="#2D6A4F" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -1034,7 +1038,23 @@ strong, b { font-weight: 700; }
             <button type="button" id="import-data-btn" class="px-3 py-2 rounded-xl border border-[#E8E2D8] bg-white text-xs font-bold text-[#48504B] hover:border-[#2D6A4F] cursor-pointer">기록 불러오기</button>
           </div>
           <input type="file" id="import-data-file" accept=".json,application/json" class="hidden" />
-          <p class="text-[10px] text-[#666E68] leading-relaxed">완료한 강의, 퀴즈 기록, 입력한 명식·한자 정보를 JSON 파일로 저장하고 다시 불러올 수 있어요.</p>
+          <p class="text-[10px] text-[#666E68] leading-relaxed">완료한 강의, 퀴즈 기록, 입력한 명식·한자 정보를 JSON 파일로 저장하고 다시 불러올 수 있어요. ※ 백업 파일에는 개인 생년월일·출생시각이 포함되므로 기기 내 안전한 곳에 보관해 주세요.</p>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-[#E8E2D8] p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-[#1F2421]">앱 버전 · 도움말</span>
+            <span id="app-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#2D6A4F]">버전 v11</span>
+          </div>
+          <button type="button" id="btn-force-refresh" class="w-full px-3 py-2 rounded-xl border border-[#E8E2D8] bg-[#FAF8F3] text-xs font-bold text-[#1F2421] hover:border-[#2D6A4F] cursor-pointer">캐시 비우고 최신 버전 새로고침</button>
+          <details class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] px-3 py-2 text-[11px] text-[#48504B]">
+            <summary class="font-bold text-[#1F2421] cursor-pointer">자주 묻는 질문 (FAQ) · 계산 기준 안내</summary>
+            <div class="mt-2 space-y-1.5 leading-relaxed">
+              <p><strong>Q. 기기를 바꾸면 기록이 사라지나요?</strong><br>모든 기록은 기기 브라우저에만 저장됩니다. 위 <strong>기록 내보내기</strong>로 JSON 백업 파일을 저장해 두셨다가 새 기기에서 불러오세요.</p>
+              <p><strong>Q. 새 업데이트가 바로 안 보여요.</strong><br>위 <strong>캐시 비우고 최신 버전 새로고침</strong> 버튼을 누르면 저장된 이전 화면 캐시를 비우고 최신 버전(v11)을 다시 받아옵니다.</p>
+              <p><strong>Q. 다른 만세력 앱과 시주·신살이 조금 달라요.</strong><br>본 앱은 한국 표준시 기준 서울 진태양시(-30분 선택 가능), 절입 시각 근사 기준, 엄선 14종 신살을 사용하며 학파별 차이가 있는 부분은 참고용으로 안내합니다.</p>
+            </div>
+          </details>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -7406,7 +7426,8 @@ strong, b { font-weight: 700; }
       selectedChar: { person: 'self', stemOrBranch: '甲', role: '일간(나)', label: '일간(나)' },
       curriculumFilter: '전체',
       glossaryCat: '전체',
-      glossaryQuery: ''
+      glossaryQuery: '',
+      studyDays: []
     };
 
     try {
@@ -7416,6 +7437,7 @@ strong, b { font-weight: 700; }
         if (parsed && typeof parsed === 'object') {
           state.completed = parsed.completed || {};
           state.quizAnswers = parsed.quizAnswers || {};
+          state.studyDays = Array.isArray(parsed.studyDays) ? parsed.studyDays : [];
           if (parsed.profile && parsed.profile.self && parsed.profile.self.name && parsed.profile.self.date) {
             state.profile = parsed.profile;
           }
@@ -7432,9 +7454,36 @@ strong, b { font-weight: 700; }
           completed: state.completed,
           quizAnswers: state.quizAnswers,
           profile: state.profile,
-          onboarded: state.onboarded
+          onboarded: state.onboarded,
+          studyDays: state.studyDays || []
         }));
       } catch (e) {}
+    }
+
+    function recordStudyDay() {
+      const d = new Date();
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (!Array.isArray(state.studyDays)) state.studyDays = [];
+      if (!state.studyDays.includes(key)) {
+        state.studyDays.push(key);
+        if (state.studyDays.length > 365) state.studyDays = state.studyDays.slice(-365);
+      }
+    }
+
+    function getStudyStreak() {
+      const set = new Set(Array.isArray(state.studyDays) ? state.studyDays : []);
+      if (!set.size) return 0;
+      let streak = 0;
+      const cur = new Date();
+      const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      if (!set.has(fmt(cur))) {
+        cur.setDate(cur.getDate() - 1);
+      }
+      while (set.has(fmt(cur))) {
+        streak += 1;
+        cur.setDate(cur.getDate() - 1);
+      }
+      return streak;
     }
 
     function showToast(msg) {
@@ -7551,6 +7600,17 @@ strong, b { font-weight: 700; }
           </div>
           <h2 class="text-lg sm:text-xl font-bold leading-snug">${lesson.title}</h2>
           <p class="text-xs text-[#666E68] mt-1">약 10분 분량 · 완벽히 외우지 않고 60%만 이해해도 충분해요</p>
+          ${(() => {
+            const st = getStudyStreak();
+            const wrongCount = personalized.quizzes.filter((q, qi) => {
+              const p = (state.quizAnswers[lesson.id] || {})[qi];
+              return p !== undefined && p !== q.answer;
+            }).length;
+            const chips = [];
+            if (st > 0) chips.push(`<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E8F3EE] text-[#2D6A4F]">연속 ${st}일 학습 중</span>`);
+            if (wrongCount > 0) chips.push(`<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FBECE9] text-[#A63621]">복습할 퀴즈 ${wrongCount}문제</span>`);
+            return chips.length ? `<div class="flex flex-wrap gap-1.5 mt-2">${chips.join('')}</div>` : '';
+          })()}
 
           <!-- Prev / Next Lesson -->
           <div class="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-[#E8E2D8]">
@@ -7631,6 +7691,7 @@ strong, b { font-weight: 700; }
       document.getElementById('toggle-complete-btn').addEventListener('click', () => {
         state.selectedLessonId = lesson.id;
         state.completed[lesson.id] = !state.completed[lesson.id];
+        if (state.completed[lesson.id]) recordStudyDay();
         saveState();
         renderHeader();
         renderToday();
@@ -7656,6 +7717,7 @@ strong, b { font-weight: 700; }
           state.selectedLessonId = lid;
           if (!state.quizAnswers[lid]) state.quizAnswers[lid] = {};
           state.quizAnswers[lid][Number(qi)] = Number(oi);
+          recordStudyDay();
           // Auto-mark complete if both quizzes answered
           if (Object.keys(state.quizAnswers[lid]).length >= personalized.quizzes.length) {
             state.completed[lid] = true;
@@ -10115,6 +10177,37 @@ strong, b { font-weight: 700; }
             </div>` : ''}
         </div>
 
+        <article id="report-quick-summary" class="bg-white rounded-2xl border border-[#CBE0D4] p-4 shadow-sm space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-[#2D6A4F]">바쁜 날 3줄 요약</span>
+            <span class="text-[10px] font-semibold text-[#666E68]">핵심만 빠르게</span>
+          </div>
+          ${(() => {
+            if (reportSelectedPerson === 'tri' && spouseChart && childChart) {
+              const totals = EL_ORDER.reduce((acc, el) => { acc[el] = (selfChart.elements[el] || 0) + (spouseChart.elements[el] || 0) + (childChart.elements[el] || 0); return acc; }, {});
+              const lowEl = EL_ORDER.reduce((a, b) => (totals[b] < totals[a] ? b : a), 'wood');
+              const highEl = EL_ORDER.reduce((a, b) => (totals[b] > totals[a] ? b : a), 'wood');
+              return `<ul class="text-xs text-[#2E3631] space-y-1 leading-relaxed">
+                <li>• 세 식구 합산 기운은 <strong>${EL_NAME[highEl]}</strong>이 가장 든든하고, <strong>${EL_NAME[lowEl]}</strong>을 함께 채우면 균형이 편안해요.</li>
+                <li>• 구성원: ${escapeAttr(selfChart.name)}(${selfChart.dayStem}) · ${escapeAttr(spouseChart.name)}(${spouseChart.dayStem}) · ${escapeAttr(childChart.name)}(${childChart.dayStem})</li>
+                <li>• 아래 리포트는 각자 다른 결을 존중하는 참고용 안내입니다.</li>
+              </ul>`;
+            }
+            if (reportSelectedPerson === 'duo' && spouseChart) {
+              return `<ul class="text-xs text-[#2E3631] space-y-1 leading-relaxed">
+                <li>• 공통 지지: <strong>${commonBranches.length ? commonBranches.join(' · ') : '없음 (서로 다른 시야 보완)'}</strong></li>
+                <li>• ${escapeAttr(selfChart.name)}님은 <strong>${EL_NAME[selfChart.lowEl]}</strong>, ${escapeAttr(spouseChart.name)}님은 <strong>${EL_NAME[spouseChart.lowEl]}</strong> 기운을 챙기면 편안해요.</li>
+                <li>• 서로 부족한 기운을 자연스럽게 채워 주는 상호 보완 포인트에 집중해 보세요.</li>
+              </ul>`;
+            }
+            return `<ul class="text-xs text-[#2E3631] space-y-1 leading-relaxed">
+              <li>• 타고난 중심: <strong>${climate.season}(${chart.monthBranch}월)의 ${dInfo.img}</strong> · <strong>${strength.label}</strong></li>
+              <li>• 채우면 좋은 기운: 1순위 <strong>${strength.primaryLabel}</strong> / 2순위 <strong>${strength.secondaryLabel}</strong></li>
+              <li>• ${activeYr.year}년(${activeYr.yg.stem}${activeYr.yg.branch}): <strong>${activeYr.tenS}(${activeYr.grpS})</strong> — ${escapeAttr(activeYr.summary)}</li>
+            </ul>`;
+          })()}
+        </article>
+
         <!-- ① 총평 -->
 ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfChart, spouseChart, childChart, commonBranches) : reportSelectedPerson === 'duo' && spouseChart ? buildDuoReportHtml(selfChart, spouseChart, commonBranches) : `
                 ${buildStoryEssayHtml(chart, dInfo, climate, strength, topGrp, lowGrp, shinsal, relations, activeYr)}
@@ -10380,6 +10473,7 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
               `1순위 개운 습관(${habitMain.title}): ${habitMain.routine}`
             ].join('\n');
           }
+          text += '\n\n※ 전통 명리학 기반 자기이해·학습 참고 자료이며, 의료·법률·재무적 판단이나 확정적 예측을 대신하지 않습니다.';
           const fallbackCopy = (str) => {
             try {
               const ta = document.createElement('textarea');
@@ -10891,6 +10985,25 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
       }, true);
     });
 
+    const forceRefreshBtn = document.getElementById('btn-force-refresh');
+    if (forceRefreshBtn) {
+      forceRefreshBtn.addEventListener('click', async () => {
+        try {
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(r => r.update()));
+          }
+          showToast('캐시를 비웠어요. 최신 버전을 불러옵니다.');
+          setTimeout(() => location.reload(), 400);
+        } catch (e) {
+          location.reload();
+        }
+      });
+    }
     document.getElementById('reopen-onboarding-btn').addEventListener('click', () => {
       state.onboarded = false;
       saveState();
