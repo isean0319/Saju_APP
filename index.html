@@ -1044,14 +1044,14 @@ strong, b { font-weight: 700; }
         <div class="rounded-2xl bg-white border border-[#E8E2D8] p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-[#1F2421]">앱 버전 · 도움말</span>
-            <span id="app-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#2D6A4F]">버전 v11</span>
+            <span id="app-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#2D6A4F]">버전 v12</span>
           </div>
           <button type="button" id="btn-force-refresh" class="w-full px-3 py-2 rounded-xl border border-[#E8E2D8] bg-[#FAF8F3] text-xs font-bold text-[#1F2421] hover:border-[#2D6A4F] cursor-pointer">캐시 비우고 최신 버전 새로고침</button>
           <details class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] px-3 py-2 text-[11px] text-[#48504B]">
             <summary class="font-bold text-[#1F2421] cursor-pointer">자주 묻는 질문 (FAQ) · 계산 기준 안내</summary>
             <div class="mt-2 space-y-1.5 leading-relaxed">
               <p><strong>Q. 기기를 바꾸면 기록이 사라지나요?</strong><br>모든 기록은 기기 브라우저에만 저장됩니다. 위 <strong>기록 내보내기</strong>로 JSON 백업 파일을 저장해 두셨다가 새 기기에서 불러오세요.</p>
-              <p><strong>Q. 새 업데이트가 바로 안 보여요.</strong><br>위 <strong>캐시 비우고 최신 버전 새로고침</strong> 버튼을 누르면 저장된 이전 화면 캐시를 비우고 최신 버전(v11)을 다시 받아옵니다.</p>
+              <p><strong>Q. 새 업데이트가 바로 안 보여요.</strong><br>위 <strong>캐시 비우고 최신 버전 새로고침</strong> 버튼을 누르면 저장된 이전 화면 캐시를 비우고 최신 버전(v12)을 다시 받아옵니다.</p>
               <p><strong>Q. 다른 만세력 앱과 시주·신살이 조금 달라요.</strong><br>본 앱은 한국 표준시 기준 서울 진태양시(-30분 선택 가능), 절입 시각 근사 기준, 엄선 14종 신살을 사용하며 학파별 차이가 있는 부분은 참고용으로 안내합니다.</p>
             </div>
           </details>
@@ -10168,6 +10168,32 @@ strong, b { font-weight: 700; }
               <button type="button" id="btn-copy-report" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition">풀이 복사</button>
             </div>
           </div>
+          <div id="report-quick-summary" class="mt-3 pt-3 border-t border-white/15">
+            ${(() => {
+              if (reportSelectedPerson === 'tri' && spouseChart && childChart) {
+                const totals = EL_ORDER.reduce((acc, el) => { acc[el] = (selfChart.elements[el] || 0) + (spouseChart.elements[el] || 0) + (childChart.elements[el] || 0); return acc; }, {});
+                const lowEl = EL_ORDER.reduce((a, b) => (totals[b] < totals[a] ? b : a), 'wood');
+                const highEl = EL_ORDER.reduce((a, b) => (totals[b] > totals[a] ? b : a), 'wood');
+                return `<ul class="text-xs text-white/95 space-y-1 leading-relaxed">
+                  <li>• 세 식구 합산 기운은 <strong>${EL_NAME[highEl]}</strong>이 가장 든든하고, <strong>${EL_NAME[lowEl]}</strong>을 함께 채우면 균형이 편안해요.</li>
+                  <li>• 구성원: ${escapeAttr(selfChart.name)}(${selfChart.dayStem}) · ${escapeAttr(spouseChart.name)}(${spouseChart.dayStem}) · ${escapeAttr(childChart.name)}(${childChart.dayStem})</li>
+                  <li>• 아래 리포트는 각자 다른 결을 존중하는 참고용 안내입니다.</li>
+                </ul>`;
+              }
+              if (reportSelectedPerson === 'duo' && spouseChart) {
+                return `<ul class="text-xs text-white/95 space-y-1 leading-relaxed">
+                  <li>• 공통 지지: <strong>${commonBranches.length ? commonBranches.join(' · ') : '없음 (서로 다른 시야 보완)'}</strong></li>
+                  <li>• ${escapeAttr(selfChart.name)}님은 <strong>${EL_NAME[selfChart.lowEl]}</strong>, ${escapeAttr(spouseChart.name)}님은 <strong>${EL_NAME[spouseChart.lowEl]}</strong> 기운을 챙기면 편안해요.</li>
+                  <li>• 서로 부족한 기운을 자연스럽게 채워 주는 상호 보완 포인트에 집중해 보세요.</li>
+                </ul>`;
+              }
+              return `<ul class="text-xs text-white/95 space-y-1 leading-relaxed">
+                <li>• 타고난 중심: <strong>${climate.season}(${chart.monthBranch}월)의 ${dInfo.img}</strong> · <strong>${strength.label}</strong></li>
+                <li>• 채우면 좋은 기운: 1순위 <strong>${strength.primaryLabel}</strong> / 2순위 <strong>${strength.secondaryLabel}</strong></li>
+                <li>• ${activeYr.year}년(${activeYr.yg.stem}${activeYr.yg.branch}): <strong>${activeYr.tenS}(${activeYr.grpS})</strong> — ${escapeAttr(activeYr.summary)}</li>
+              </ul>`;
+            })()}
+          </div>
           ${spouseChart ? `
             <div class="flex flex-wrap gap-2 mt-4">
               <button type="button" data-rperson="self" class="rperson-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${reportSelectedPerson === 'self' ? 'bg-white text-[#2D6A4F]' : 'bg-white/15 text-white'}">${escapeAttr(selfChart.name)}님</button>
@@ -10176,37 +10202,6 @@ strong, b { font-weight: 700; }
               ${childChart ? `<button type="button" data-rperson="tri" class="rperson-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${reportSelectedPerson === 'tri' ? 'bg-white text-[#2D6A4F]' : 'bg-white/15 text-white'}">세 가족 궁합</button>` : ''}
             </div>` : ''}
         </div>
-
-        <article id="report-quick-summary" class="bg-white rounded-2xl border border-[#CBE0D4] p-4 shadow-sm space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-[#2D6A4F]">바쁜 날 3줄 요약</span>
-            <span class="text-[10px] font-semibold text-[#666E68]">핵심만 빠르게</span>
-          </div>
-          ${(() => {
-            if (reportSelectedPerson === 'tri' && spouseChart && childChart) {
-              const totals = EL_ORDER.reduce((acc, el) => { acc[el] = (selfChart.elements[el] || 0) + (spouseChart.elements[el] || 0) + (childChart.elements[el] || 0); return acc; }, {});
-              const lowEl = EL_ORDER.reduce((a, b) => (totals[b] < totals[a] ? b : a), 'wood');
-              const highEl = EL_ORDER.reduce((a, b) => (totals[b] > totals[a] ? b : a), 'wood');
-              return `<ul class="text-xs text-[#2E3631] space-y-1 leading-relaxed">
-                <li>• 세 식구 합산 기운은 <strong>${EL_NAME[highEl]}</strong>이 가장 든든하고, <strong>${EL_NAME[lowEl]}</strong>을 함께 채우면 균형이 편안해요.</li>
-                <li>• 구성원: ${escapeAttr(selfChart.name)}(${selfChart.dayStem}) · ${escapeAttr(spouseChart.name)}(${spouseChart.dayStem}) · ${escapeAttr(childChart.name)}(${childChart.dayStem})</li>
-                <li>• 아래 리포트는 각자 다른 결을 존중하는 참고용 안내입니다.</li>
-              </ul>`;
-            }
-            if (reportSelectedPerson === 'duo' && spouseChart) {
-              return `<ul class="text-xs text-[#2E3631] space-y-1 leading-relaxed">
-                <li>• 공통 지지: <strong>${commonBranches.length ? commonBranches.join(' · ') : '없음 (서로 다른 시야 보완)'}</strong></li>
-                <li>• ${escapeAttr(selfChart.name)}님은 <strong>${EL_NAME[selfChart.lowEl]}</strong>, ${escapeAttr(spouseChart.name)}님은 <strong>${EL_NAME[spouseChart.lowEl]}</strong> 기운을 챙기면 편안해요.</li>
-                <li>• 서로 부족한 기운을 자연스럽게 채워 주는 상호 보완 포인트에 집중해 보세요.</li>
-              </ul>`;
-            }
-            return `<ul class="text-xs text-[#2E3631] space-y-1 leading-relaxed">
-              <li>• 타고난 중심: <strong>${climate.season}(${chart.monthBranch}월)의 ${dInfo.img}</strong> · <strong>${strength.label}</strong></li>
-              <li>• 채우면 좋은 기운: 1순위 <strong>${strength.primaryLabel}</strong> / 2순위 <strong>${strength.secondaryLabel}</strong></li>
-              <li>• ${activeYr.year}년(${activeYr.yg.stem}${activeYr.yg.branch}): <strong>${activeYr.tenS}(${activeYr.grpS})</strong> — ${escapeAttr(activeYr.summary)}</li>
-            </ul>`;
-          })()}
-        </article>
 
         <!-- ① 총평 -->
 ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfChart, spouseChart, childChart, commonBranches) : reportSelectedPerson === 'duo' && spouseChart ? buildDuoReportHtml(selfChart, spouseChart, commonBranches) : `
