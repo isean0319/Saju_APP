@@ -1057,7 +1057,7 @@ strong, b { font-weight: 700; }
         <div class="rounded-2xl bg-white border border-[#E8E2D8] p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-[#1F2421]">학습 시작일 · 앱 버전</span>
-            <span id="app-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#2D6A4F]">버전 v17</span>
+            <span id="app-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#2D6A4F]">버전 v18</span>
           </div>
           <div class="flex items-center gap-2 pt-0.5">
             <label for="start-date-input" class="text-[11px] font-semibold text-[#48504B] shrink-0">학습 시작일</label>
@@ -1070,7 +1070,7 @@ strong, b { font-weight: 700; }
             <summary class="font-bold text-[#1F2421] cursor-pointer">자주 묻는 질문 (FAQ) · 계산 기준 안내</summary>
             <div class="mt-2 space-y-1.5 leading-relaxed">
               <p><strong>Q. 기기를 바꾸면 기록이 사라지나요?</strong><br>모든 기록은 기기 브라우저에만 저장됩니다. 위 <strong>기록 내보내기</strong>로 JSON 백업 파일을 저장해 두셨다가 새 기기에서 불러오세요.</p>
-              <p><strong>Q. 새 업데이트가 바로 안 보여요.</strong><br>위 <strong>캐시 비우고 최신 버전 새로고침</strong> 버튼을 누르면 저장된 이전 화면 캐시를 비우고 최신 버전(v17)을 다시 받아옵니다.</p>
+              <p><strong>Q. 새 업데이트가 바로 안 보여요.</strong><br>위 <strong>캐시 비우고 최신 버전 새로고침</strong> 버튼을 누르면 저장된 이전 화면 캐시를 비우고 최신 버전(v18)을 다시 받아옵니다.</p>
               <p><strong>Q. 다른 만세력 앱과 시주·신살이 조금 달라요.</strong><br>본 앱은 서울 기준 진태양시 근사치(약 -30분 선택 가능)를 사용합니다. 실제 진태양시는 출생지 경도와 날짜별 균시차에 따라 달라질 수 있으며, 절입 시각 근사 기준 및 엄선 14종 신살 역시 학파별 차이가 있는 부분은 참고용으로 안내합니다.</p>
             </div>
           </details>
@@ -7907,10 +7907,30 @@ strong, b { font-weight: 700; }
             <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3.5 text-sm leading-relaxed text-[#3A423C]">
               <div class="text-[11px] font-bold text-[#8A5E19] mb-1">초보자용 비유 (정의와 구분)</div>
               <div>${lesson.analogy}</div>
-              <div class="mt-2 pt-2 border-t border-[#E8E2D8] grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] leading-relaxed">
-                <div class="rounded-lg bg-[#E8F3EE] text-[#1E563E] px-2.5 py-1.5"><strong>맞는 점:</strong> 감각·방향·리듬을 직관적으로 떠올리는 데 도움이 돼요.</div>
-                <div class="rounded-lg bg-[#FBECE9] text-[#A63621] px-2.5 py-1.5"><strong>비유가 깨지는 점:</strong> 실제 통변은 글자 하나나 성향 딱지가 아니라 월령·생극·합충 조합으로 판단해요.</div>
-              </div>
+              ${(() => {
+                const _anMap = {
+                  1: ['자연의 낮·밤과 계절 리듬을 직관적으로 떠올리기 좋아요.', '음양·오행 개수만으로 외향·내향이나 길흉을 단정할 수는 없어요.'],
+                  2: ['하늘 글자(천간)의 이미지와 색감을 빠르게 익히는 데 좋아요.', '일간 한 글자가 성격이나 삶 전체를 고정하지는 않아요.'],
+                  3: ['계절과 시간대의 분위기를 공간감 있게 기억하기 좋아요.', '지지 한 글자만으로 현실 사건을 단정할 수는 없어요.'],
+                  4: ['관계와 역할의 방향성을 일상 감각으로 잡기 좋아요.', '십성 이름 하나가 직업이나 성향을 딱 잘라 말해주지는 않아요.'],
+                  5: ['겉글자 뒤에 숨은 기운(지장간)과 계절 무게를 이해하기 좋아요.', '겉글자 개수만 세고 통근·투출을 빼면 강약 판단이 어긋나요.'],
+                  6: ['계절의 온도·습도와 균형 감각을 떠올리는 데 좋아요.', '부족한 오행이 곧 용신과 같은 개념은 아니에요.'],
+                  7: ['글자 사이의 결합·충돌 방향을 쉽게 파악하기 좋아요.', '충·원진이라고 해서 무조건 나쁜 일만 생기지는 않아요.'],
+                  8: ['기운의 오르내림과 순환 단계를 감으로 잡기 좋아요.', '병(病)·사(死) 같은 이름은 실제 질병이나 죽음을 뜻하지 않아요.'],
+                  9: ['대운·세운이 만드는 시간 흐름을 입체적으로 보기 좋아요.', '운의 한 글자만으로 특정 사건을 확정할 수는 없어요.'],
+                  10: ['원국에 덧붙는 보조 색채와 디테일을 이해하기 좋아요.', '원국 구조 없이 신살 이름 하나만으로 사람을 판단하면 안 돼요.']
+                };
+                const [_fit, _brk] = _anMap[lesson.level] || _anMap[1];
+                return `
+                  <details class="mt-2 pt-2 border-t border-[#E8E2D8] text-[11px] leading-relaxed">
+                    <summary class="cursor-pointer font-semibold text-[#7A6F5E] select-none">비유 주의점 보기 (맞는 점 · 깨지는 점)</summary>
+                    <div class="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                      <div class="rounded-lg bg-[#E8F3EE] text-[#1E563E] px-2.5 py-1.5"><strong>맞는 점:</strong> ${_fit}</div>
+                      <div class="rounded-lg bg-[#FBECE9] text-[#A63621] px-2.5 py-1.5"><strong>깨지는 점:</strong> ${_brk}</div>
+                    </div>
+                  </details>
+                `;
+              })()}
             </div>
           ` : ''}
           ${lesson.tip ? `
