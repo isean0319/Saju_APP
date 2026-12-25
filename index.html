@@ -599,7 +599,7 @@ strong, b { font-weight: 700; }
             </label>
             <label class="inline-flex items-center gap-1.5 cursor-pointer">
               <input type="checkbox" id="ob-self-seoul" checked class="w-4 h-4 accent-[#2D6A4F]" />
-              <span>서울 기준 진태양시 보정 (약 -30분)</span>
+              <span>서울 기준 진태양시 보정 (경도·균시차 자동)</span>
             </label>
           </div>
         </div>
@@ -669,7 +669,7 @@ strong, b { font-weight: 700; }
               </label>
               <label class="inline-flex items-center gap-1.5 cursor-pointer">
                 <input type="checkbox" id="ob-spouse-seoul" checked class="w-4 h-4 accent-[#2D6A4F]" />
-                <span>서울 기준 진태양시 보정 (약 -30분)</span>
+                <span>서울 기준 진태양시 보정 (경도·균시차 자동)</span>
               </label>
             </div>
           </div>
@@ -902,7 +902,7 @@ strong, b { font-weight: 700; }
             </label>
             <label class="inline-flex items-center gap-1.5 cursor-pointer">
               <input type="checkbox" id="pf-self-seoul" checked class="w-4 h-4 accent-[#2D6A4F]" />
-              <span>서울 기준 진태양시 보정 (약 -30분)</span>
+              <span>서울 기준 진태양시 보정 (경도·균시차 자동)</span>
             </label>
           </div>
         </div>
@@ -971,7 +971,7 @@ strong, b { font-weight: 700; }
               </label>
               <label class="inline-flex items-center gap-1.5 cursor-pointer">
                 <input type="checkbox" id="pf-spouse-seoul" checked class="w-4 h-4 accent-[#2D6A4F]" />
-                <span>서울 기준 진태양시 보정 (약 -30분)</span>
+                <span>서울 기준 진태양시 보정 (경도·균시차 자동)</span>
               </label>
             </div>
           </div>
@@ -1044,7 +1044,7 @@ strong, b { font-weight: 700; }
         <div class="rounded-2xl bg-white border border-[#E8E2D8] p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-[#1F2421]">학습 시작일 · 앱 버전</span>
-            <span id="app-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#2D6A4F]">버전 v15</span>
+            <span id="app-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#2D6A4F]">버전 v16</span>
           </div>
           <div class="flex items-center gap-2 pt-0.5">
             <label for="start-date-input" class="text-[11px] font-semibold text-[#48504B] shrink-0">학습 시작일</label>
@@ -1057,7 +1057,7 @@ strong, b { font-weight: 700; }
             <summary class="font-bold text-[#1F2421] cursor-pointer">자주 묻는 질문 (FAQ) · 계산 기준 안내</summary>
             <div class="mt-2 space-y-1.5 leading-relaxed">
               <p><strong>Q. 기기를 바꾸면 기록이 사라지나요?</strong><br>모든 기록은 기기 브라우저에만 저장됩니다. 위 <strong>기록 내보내기</strong>로 JSON 백업 파일을 저장해 두셨다가 새 기기에서 불러오세요.</p>
-              <p><strong>Q. 새 업데이트가 바로 안 보여요.</strong><br>위 <strong>캐시 비우고 최신 버전 새로고침</strong> 버튼을 누르면 저장된 이전 화면 캐시를 비우고 최신 버전(v15)을 다시 받아옵니다.</p>
+              <p><strong>Q. 새 업데이트가 바로 안 보여요.</strong><br>위 <strong>캐시 비우고 최신 버전 새로고침</strong> 버튼을 누르면 저장된 이전 화면 캐시를 비우고 최신 버전(v16)을 다시 받아옵니다.</p>
               <p><strong>Q. 다른 만세력 앱과 시주·신살이 조금 달라요.</strong><br>본 앱은 서울 기준 진태양시 근사치(약 -30분 선택 가능)를 사용합니다. 실제 진태양시는 출생지 경도와 날짜별 균시차에 따라 달라질 수 있으며, 절입 시각 근사 기준 및 엄선 14종 신살 역시 학파별 차이가 있는 부분은 참고용으로 안내합니다.</p>
             </div>
           </details>
@@ -1162,6 +1162,64 @@ strong, b { font-weight: 700; }
       return ((L0 + C - 0.00569 - 0.00478 * Math.sin(omega)) % 360 + 360) % 360;
     }
 
+    function calculateEquationOfTime(jd) {
+      // Meeus approximate Equation of Time in minutes (positive: sundial ahead of mean clock)
+      const T = (jd - 2451545.0) / 36525.0;
+      const eps = (23.439291 - 0.0130042 * T) * Math.PI / 180;
+      const L0 = ((280.46646 + 36000.76983 * T) % 360 + 360) % 360 * Math.PI / 180;
+      const e = 0.016708634 - 0.000042037 * T;
+      const M = ((357.52911 + 35999.05029 * T) % 360 + 360) % 360 * Math.PI / 180;
+      const y = Math.tan(eps / 2) ** 2;
+      const E = y * Math.sin(2 * L0) - 2 * e * Math.sin(M)
+        + 4 * e * y * Math.sin(M) * Math.cos(2 * L0)
+        - 0.5 * y * y * Math.sin(4 * L0)
+        - 1.25 * e * e * Math.sin(2 * M);
+      return E * 180 / Math.PI * 4;
+    }
+
+    const JEOLGI_NAMES = {
+      15: '청명', 45: '입하', 75: '망종', 105: '소서', 135: '입추', 165: '백로',
+      195: '한로', 225: '입동', 255: '대설', 285: '소한', 315: '입춘', 345: '경칩'
+    };
+
+    function formatJdKST(jd) {
+      const ms = (jd - 2440587.5) * 86400000 + 9 * 3600000;
+      const dt = new Date(ms);
+      const y = dt.getUTCFullYear();
+      const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(dt.getUTCDate()).padStart(2, '0');
+      const hh = String(dt.getUTCHours()).padStart(2, '0');
+      const mm = String(dt.getUTCMinutes()).padStart(2, '0');
+      return `${y}.${m}.${d} ${hh}:${mm}`;
+    }
+
+    function findJeolgiJD(birthJD, forward) {
+      const lam0 = sunLongitude(birthJD);
+      // Entering solar terms (절) are at sun longitude 15, 45, 75, ..., 345 deg
+      const shifted = (((lam0 - 15) % 360) + 360) % 360;
+      const idx = Math.floor(shifted / 30);
+      const targetLon = ((forward ? (idx + 1) : idx) * 30 + 15) % 360;
+      const deltaDeg = forward
+        ? (((targetLon - lam0) % 360) + 360) % 360 || 30
+        : (((lam0 - targetLon) % 360) + 360) % 360 || 30;
+      const estDays = deltaDeg / 0.985647;
+      let lo = forward ? birthJD : birthJD - estDays - 2.5;
+      let hi = forward ? birthJD + estDays + 2.5 : birthJD;
+      const signedDiff = (lam) => {
+        let diff = lam - targetLon;
+        while (diff > 180) diff -= 360;
+        while (diff < -180) diff += 360;
+        return diff;
+      };
+      for (let i = 0; i < 40; i++) {
+        const mid = (lo + hi) / 2;
+        if (signedDiff(sunLongitude(mid)) < 0) lo = mid;
+        else hi = mid;
+      }
+      const jd = (lo + hi) / 2;
+      return { jd, targetLon, name: JEOLGI_NAMES[targetLon] || '절입', kstText: formatJdKST(jd) };
+    }
+
     function calculateSajuFromSolar(person, commonBranches) {
       if (!person || !person.date) return null;
       const [y, m, d] = person.date.split('-').map(Number);
@@ -1180,7 +1238,10 @@ strong, b { font-weight: 700; }
       const mStem = STEMS[mStemIdx], mBranch = BRANCHES[mBranchIdx];
 
       const applyOffset = person.seoulOffset !== false;
-      let adjMin = hh * 60 + mm - (applyOffset ? 30 : 0);
+      const lonDeg = Number.isFinite(Number(person.birthLon)) ? Number(person.birthLon) : 126.978;
+      const eotMin = calculateEquationOfTime(jd);
+      const tstDeltaMin = applyOffset ? Math.round((lonDeg - 135) * 4 + eotMin) : 0;
+      let adjMin = hh * 60 + mm + tstDeltaMin;
       let dayShift = 0;
       if (adjMin < 0) { adjMin += 1440; dayShift = -1; }
       else if (adjMin >= 1440) { adjMin -= 1440; dayShift = 1; }
@@ -1233,7 +1294,7 @@ strong, b { font-weight: 700; }
       const summary = `${mInfo.img.split(' ')[0]} 계절에 태어난 ${dInfo.img}(${dStem})입니다. 현재 ${EL_NAME[topEl]}(${elements[topEl]}개) 기운이 도드라지고 ${EL_NAME[lowEl]}(${elements[lowEl]}개) 기운이 적은 편이라, 일상에서 ${EL_NAME[lowEl]}의 결로 균형을 맞춰 주면 편안합니다.`;
 
       const birthTimeLabel = person.timeUnknown ? '시각 미상' : timeStr;
-      const offsetLabel = applyOffset ? ' · 진태양시 보정' : '';
+      const offsetLabel = applyOffset ? ` · 서울 기준 진태양시 ${tstDeltaMin >= 0 ? '+' : ''}${tstDeltaMin}분(경도·균시차)` : '';
       return {
         name: person.name || '나',
         hanjaName: (person.hanjaName || '').trim(),
@@ -1249,6 +1310,10 @@ strong, b { font-weight: 700; }
         yinyang: { yang, 음: yin },
         charCount: person.timeUnknown ? 6 : 8,
         summary,
+        birthDate: person.date,
+        birthTime: timeStr,
+        timeUnknown: !!person.timeUnknown,
+        tstDeltaMin,
         daeyun: person.timeUnknown ? '3기둥(6글자) 기준' : '4기둥(8글자) 기준'
       };
     }
@@ -1637,7 +1702,7 @@ strong, b { font-weight: 700; }
         addOX(
           `${selfChart.name}님의 대운(10년 큰 흐름)은 ‘순행’ 방향으로 흐른다.`,
           dwData.direction === '순행',
-          `${selfChart.name}님의 대운은 ‘${dwData.direction}’이며, 약 ${dwData.startAge}세부터 시작합니다.`
+          `${selfChart.name}님의 대운은 ‘${dwData.direction}’이며, 정밀 절입 기준 약 ${dwData.startAgeExact}(반올림 ${dwData.startAge}세)부터 시작합니다.`
         );
         const curDw = dwData.list.find(d => d.isCurrent);
         if (curDw) {
@@ -7194,12 +7259,12 @@ strong, b { font-weight: 700; }
     "date": "2028-01-13",
     "tag": "139강 · 10단계 13번째",
     "title": "학습 마일스톤 점검과 나만의 공부 루틴",
-    "concept": "정규 52주(128강) 과정을 모두 읽었다면 이제 어떤 명식이든 ‘일간·월지 → 오행·조후 → 십성·합충 → 운의 흐름’ 순으로 편안하게 읽을 수 있습니다. 이어지는 53~56주차(129~140강) 심화 보완 모듈에서는 사례 실습, 대운수, 12신살, 궁통보감을 다룹니다. 하루 10분, 내 속도대로 가볍게 복습하며 전체 56주 · 140강 완주까지 즐겁게 이어 가요.",
+    "concept": "10단계 · 140강 커리큘럼의 막바지에 왔습니다! 이제 어떤 명식이든 ‘일간·월지 → 오행·조후 → 십성·합충 → 운의 흐름’ 순으로 차근차근 읽어 보세요. 완벽한 암기보다 미니 사전·오늘의 일진·오답 복습으로 내 속도대로 감을 이어 가는 것이 가장 좋습니다.",
     "couple": "완벽하게 외우려 애쓰기보다 궁금한 날 하나씩 꺼내 보는 나만의 명리 노트로 활용해 보세요.",
     "quizzes": [
       {
         "type": "OX",
-        "q": "정규 52주(128강) 과정을 마친 뒤에는 심화 보완 4주(129~140강)와 함께 가볍게 복습하며 익히는 것이 도움이 된다.",
+        "q": "전체 커리큘럼을 마친 뒤에도 오늘의 일진과 미니 사전으로 가볍게 복습하며 감을 이어 가는 것이 도움이 된다.",
         "options": [
           "O",
           "X"
@@ -7480,6 +7545,7 @@ strong, b { font-weight: 700; }
         const offset = Math.round(i * 391 / span);
         const dt = new Date(base.getTime() + offset * 86400000);
         LESSONS[i].date = dt.toISOString().slice(0, 10);
+        LESSONS[i].week = Math.floor(offset / 7) + 1;
       }
     }
     if (state.onboarded && !state.startDate) {
@@ -7633,9 +7699,17 @@ strong, b { font-weight: 700; }
               const p = (state.quizAnswers[lesson.id] || {})[qi];
               return p !== undefined && p !== q.answer;
             }).length;
+            const totalAnswered = Object.entries(state.quizAnswers || {}).reduce((acc, [lid, ans]) => acc + Object.keys(ans || {}).length, 0);
+            const totalCorrect = Object.entries(state.quizAnswers || {}).reduce((acc, [lid, ans]) => {
+              const ls = LESSONS.find(x => x.id === lid);
+              if (!ls || !Array.isArray(ls.quizzes)) return acc;
+              return acc + Object.entries(ans || {}).filter(([qi, ch]) => ls.quizzes[Number(qi)] && ls.quizzes[Number(qi)].answer === ch).length;
+            }, 0);
+            const accPct = totalAnswered ? Math.round((totalCorrect / totalAnswered) * 100) : null;
             const chips = [];
             if (st > 0) chips.push(`<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E8F3EE] text-[#2D6A4F]">연속 ${st}일 학습 중</span>`);
-            if (wrongCount > 0) chips.push(`<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FBECE9] text-[#A63621]">복습할 퀴즈 ${wrongCount}문제</span>`);
+            if (accPct !== null) chips.push(`<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E8F0F8] text-[#184478]">퀴즈 정답률 ${accPct}% (${totalCorrect}/${totalAnswered})</span>`);
+            if (wrongCount > 0) chips.push(`<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FBECE9] text-[#A63621]">오답 복습 ${wrongCount}문제</span>`);
             return chips.length ? `<div class="flex flex-wrap gap-1.5 mt-2">${chips.join('')}</div>` : '';
           })()}
 
@@ -7666,20 +7740,20 @@ strong, b { font-weight: 700; }
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 shadow-sm space-y-2.5">
           <div class="flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-[#1F2421] text-white text-xs font-bold flex items-center justify-center">1</span>
-            <h3 class="text-sm sm:text-base font-bold">핵심 개념</h3>
+            <h3 class="text-sm sm:text-base font-bold">명리학적 정의 · 핵심 개념</h3>
             <span class="ml-auto text-[11px] text-[#666E68]">약 4분</span>
           </div>
           <p class="text-sm leading-relaxed text-[#2C332E] whitespace-pre-line">${lesson.concept}</p>
           ${lesson.analogy ? `
             <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3.5 text-sm leading-relaxed text-[#3A423C]">
-              <div class="text-[11px] font-bold text-[#8A5E19] mb-1">쉬운 일상 비유</div>
+              <div class="text-[11px] font-bold text-[#8A5E19] mb-1">초보자용 비유 (정의와 구분)</div>
               <div>${lesson.analogy}</div>
               <div class="text-[11px] text-[#7A6F5E] mt-1.5">※ 비유는 이해를 돕는 설명일 뿐, 명리학의 공식 원리 그 자체는 아니에요.</div>
             </div>
           ` : ''}
           ${lesson.tip ? `
             <div class="rounded-xl bg-[#E8F3EE] border border-[#B7DEC9] p-3.5 text-sm leading-relaxed text-[#1E563E]">
-              <div class="text-[11px] font-bold text-[#2D6A4F] mb-1">딱 이것만 기억하기</div>
+              <div class="text-[11px] font-bold text-[#2D6A4F] mb-1">실제 적용과 한계 · 딱 이것만 기억하기</div>
               <div class="font-medium">${lesson.tip}</div>
             </div>
           ` : ''}
@@ -8430,7 +8504,7 @@ strong, b { font-weight: 700; }
                   </button>
                   <div class="text-[10px] text-[#666E68] font-medium">${pl.tenBranch}</div>
                   <div class="rounded-lg bg-[#FAF8F3] border border-[#EFEAE0] px-1 py-1 space-y-0.5">
-                    <div class="text-[9px] text-[#666E68] hanja leading-tight">${jj}</div>
+                    <div class="text-[9px] text-[#666E68] leading-tight"><span class="hanja">${jj}</span>${jj !== '-' ? `<div class="text-[8px] text-[#8E9690]">${Array.from(jj).map(c => getTenGod(p.dayStem, c).slice(0,1)).join('·')}</div>` : ''}</div>
                     <div class="text-[9px] font-bold text-[#2D6A4F] leading-tight">${stage}</div>
                   </div>
                   ${pl.badge ? `<div class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#FAF2E1] text-[#8A5E19] truncate">${pl.badge}</div>` : '<div class="h-4"></div>'}
@@ -8873,14 +8947,14 @@ strong, b { font-weight: 700; }
       });
       const maxScore = chart.charCount === 8 ? 10 : 8;
       const ratio = score / maxScore;
-      let label = '중화(균형형)', desc = '내 힘과 바깥 기운이 비교적 고르게 맞물려 상황에 따라 유연하게 균형을 잡는 편입니다.';
+      let label = '중화(간이 추정치)', desc = '월령·일지·주변 겉글자 기준 간이 추정치입니다. 정밀 신강·신약은 지장간 통근·투출과 합충 변화를 함께 살펴야 합니다.';
       let recPrimary = chart.lowEl;
       if (ratio >= 0.6) {
-        label = '신강(내 힘 든든형)';
+        label = '신강(간이 추정치)';
         desc = '스스로의 중심과 추진력이 단단한 편이라, 에너지를 바깥으로 부드럽게 표현·순환(식상·재성·관성)시킬 때 편안합니다.';
         recPrimary = chart.lowEl;
       } else if (ratio <= 0.38) {
-        label = '신약(섬세·협응형)';
+        label = '신약(간이 추정치)';
         desc = '주변의 요구와 환경을 예민하게 흡수하는 편이라, 먼저 나를 돕고 쉬게 하는 기운(인성·비겁)을 넉넉히 채워 줄수록 힘이 살아납니다.';
         recPrimary = (chart.elements[supportEl] <= chart.elements[dayEl]) ? supportEl : dayEl;
       }
@@ -9023,29 +9097,29 @@ strong, b { font-weight: 700; }
       const forward = (isYearYang && isMale) || (!isYearYang && !isMale);
       const dir = forward ? 1 : -1;
 
-      const dateStr = (profile && profile.date) || chart.date || '';
+      const dateStr = (profile && profile.date) || chart.birthDate || chart.date || '';
+      const timeStr = (profile && profile.timeUnknown) ? '12:00' : ((profile && profile.time) || chart.birthTime || '12:00');
       let birthYear = currentYear - 30;
       let startAge = 5;
+      let startYears = 5;
+      let startMonths = 0;
+      let diffDays = 15;
+      let jeolgiLabel = '절입 시각 계산 불가';
       if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
         const [by, bm, bd] = dateStr.split('-').map(Number);
+        const [bh, bmin] = /^\d{2}:\d{2}$/.test(timeStr) ? timeStr.split(':').map(Number) : [12, 0];
         birthYear = by;
-        const bDate = Date.UTC(by, bm - 1, bd);
-        // Average solar-term (jeolgi) dates across prev, current, next year
-        const jeolgiMD = [[1,6],[2,4],[3,6],[4,5],[5,6],[6,6],[7,7],[8,8],[9,8],[10,8],[11,7],[12,7]];
-        const terms = [];
-        for (const yy of [by - 1, by, by + 1]) {
-          for (const [mm, dd] of jeolgiMD) terms.push(Date.UTC(yy, mm - 1, dd));
-        }
-        let minDays = 15;
-        if (forward) {
-          const next = terms.find(t => t > bDate);
-          if (next) minDays = Math.round((next - bDate) / 86400000);
-        } else {
-          const prevs = terms.filter(t => t <= bDate);
-          if (prevs.length) minDays = Math.round((bDate - prevs[prevs.length - 1]) / 86400000);
-        }
-        startAge = Math.max(1, Math.min(10, Math.round(minDays / 3)));
+        const birthJD = jdFromUTC(by, bm, bd, bh + bmin / 60 - 9.0);
+        const jg = findJeolgiJD(birthJD, forward);
+        diffDays = Math.abs(jg.jd - birthJD);
+        const totalMonths = diffDays * 4; // 3일 = 1년 = 12개월 -> 1일 = 4개월
+        startYears = Math.floor(totalMonths / 12);
+        startMonths = Math.round(totalMonths - startYears * 12);
+        if (startMonths === 12) { startYears += 1; startMonths = 0; }
+        startAge = Math.max(1, Math.min(10, Math.round(diffDays / 3)));
+        jeolgiLabel = `${jg.name} 절입 ${jg.kstText}`;
       }
+      const startAgeExact = `${startYears}년 ${startMonths}개월`;
 
       const msi = STEMS.indexOf(mPillar.stem);
       const mbi = BRANCHES.indexOf(mPillar.branch);
@@ -9070,6 +9144,11 @@ strong, b { font-weight: 700; }
       return {
         direction: forward ? '순행' : '역행',
         startAge,
+        startYears,
+        startMonths,
+        startAgeExact,
+        diffDays: Math.round(diffDays * 100) / 100,
+        jeolgiLabel,
         curAge,
         list
       };
@@ -10402,7 +10481,7 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
 
         ${daewun ? `
         <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>대운(大運) · 10년 단위 큰 흐름</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3 border-t border-[#E8E2D8] mt-2">
-          <p class="text-[11px] text-[#666E68]">${daewun.direction} · 약 ${daewun.startAge}세 시작 (절기 평균 기준)</p>
+          <p class="text-[11px] text-[#666E68]">${daewun.direction} · <strong>${daewun.startAgeExact}</strong>(정수 반올림 약 ${daewun.startAge}세) 시작 · <span class="text-[#2D6A4F]">${daewun.jeolgiLabel}</span></p>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             ${daewun.list.map(dw => `
               <div class="rounded-xl border p-2.5 text-center transition ${dw.isCurrent ? 'bg-[#E8F3EE] border-[#2D6A4F] ring-1 ring-[#2D6A4F]/30' : 'bg-[#FAF8F3] border-[#E8E2D8]'}">
@@ -10415,7 +10494,7 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
                 <div class="text-[10px] text-[#666E68]">${dw.yearStart}년~</div>
               </div>`).join('')}
           </div>
-          <p class="text-[11px] text-[#666E68] leading-relaxed">대운은 10년마다 바뀌는 삶의 계절이에요. 현재 구간은 만 나이 약 ${daewun.curAge}세 기준으로 표시했으며, 출생 시각·절기 분 단위에 따라 시작 나이는 1년 안팎 차이가 날 수 있습니다.</p>
+          <p class="text-[11px] text-[#666E68] leading-relaxed">대운수는 태양 황경 기반 실제 절입 시각과 출생 시각 차이(${daewun.diffDays}일)를 ‘3일=1년(1일=4개월)’로 환산한 값입니다. 버림·반올림·올림 등 학파별 기준에 따라 정수 표기 나이는 ±1년 안팎 차이가 날 수 있습니다.</p>
         </div></details>` : ''}
 
         <!-- ⑤ 이름 × 사주 통합 -->
