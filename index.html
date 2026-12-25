@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>매일 10분 사주 수업</title>
   <meta name="theme-color" content="#2D6A4F" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -190,7 +190,12 @@ strong, b { font-weight: 700; }
 .mb-1 { margin-bottom:0.25rem; }
 .mb-1\.5 { margin-bottom:0.375rem; }
 .mb-2 { margin-bottom:0.5rem; }
-.min-h-screen { min-height:100vh; }
+.min-h-screen { min-height:100vh; min-height:100dvh; }
+    header.sticky { padding-top: env(safe-area-inset-top, 0px); }
+    nav[aria-label="모바일 메뉴"] { padding-bottom: max(0.375rem, env(safe-area-inset-bottom, 0px)); }
+    @supports (padding-bottom: env(safe-area-inset-bottom)) {
+      main { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+    }
 .min-w-0 { min-width:0px; }
 .ml-0\.5 { margin-left:0.125rem; }
 .ml-auto { margin-left:auto; }
@@ -1284,13 +1289,13 @@ strong, b { font-weight: 700; }
       let note = `${sInfo.img}(${iljin.stem})과 ${bInfo.img}(${iljin.branch})가 만난 날입니다.`;
       const gwiin = CHEON_EUL_MAP[selfChart.dayStem] || [];
       if (gwiin.includes(iljin.branch)) {
-        note += ` ${selfChart.name}님의 천을귀인 글자(${iljin.branch})가 찾아온 날이라 따뜻하고 든든한 흐름과 잘 어울립니다.`;
+        note += ` ${escapeAttr(selfChart.name)}님의 천을귀인 글자(${iljin.branch})가 찾아온 날이라 따뜻하고 든든한 흐름과 잘 어울립니다.`;
       } else if (commonBranches.includes(iljin.branch)) {
         note += ` 두 사람에게 공통으로 들어 있는 지지(${iljin.branch})가 떠 있는 날이라 서로의 컨디션을 먼저 챙기면 편안합니다.`;
       } else if (iljin.stem === selfChart.dayStem || (spouseChart && iljin.stem === spouseChart.dayStem)) {
         note += ` 명식의 주인공 글자(${iljin.stem})가 떠 있는 날이라 평소보다 내 마음을 차분히 들여다보기 좋습니다.`;
       } else if (STEM_EL[iljin.stem] === selfChart.lowEl || BRANCH_EL[iljin.branch] === selfChart.lowEl) {
-        note += ` ${selfChart.name}님 원국에 적은 ${EL_NAME[selfChart.lowEl]} 기운을 자연스럽게 보태 주는 반가운 날이에요.`;
+        note += ` ${escapeAttr(selfChart.name)}님 원국에 적은 ${EL_NAME[selfChart.lowEl]} 기운을 자연스럽게 보태 주는 반가운 날이에요.`;
       } else {
         note += ' 오늘 하루 중 10분만 온전히 쉬어 가며 천천히 마음을 정리해 보세요.';
       }
@@ -1321,43 +1326,43 @@ strong, b { font-weight: 700; }
       // Keep every lesson's own practice guide first, then append relevant personal chart context
       let personalNote = '';
       if (textBlob.includes('4기둥') || textBlob.includes('만세력') || textBlob.includes('생활 자리')) {
-        personalNote = `${selfChart.name}님의 주인공(일간)은 ${dInfo.img}인 <strong>${selfChart.dayStem}(${dInfo.ko})</strong>이고, 계절(월지)은 <strong>${mInfo.img}(${selfChart.monthBranch})</strong>입니다.`;
+        personalNote = `${escapeAttr(selfChart.name)}님의 주인공(일간)은 ${dInfo.img}인 <strong>${selfChart.dayStem}(${dInfo.ko})</strong>이고, 계절(월지)은 <strong>${mInfo.img}(${selfChart.monthBranch})</strong>입니다.`;
         if (spouseChart) {
-          personalNote += ` 함께 보는 ${spouseChart.name}님은 <strong>${spouseChart.dayStem}(${spouseDInfo.ko})</strong>이며 공통 지지는 <strong>${commonBranches.length ? commonBranches.join('·') : '없음'}</strong>입니다.`;
+          personalNote += ` 함께 보는 ${escapeAttr(spouseChart.name)}님은 <strong>${spouseChart.dayStem}(${spouseDInfo.ko})</strong>이며 공통 지지는 <strong>${commonBranches.length ? commonBranches.join('·') : '없음'}</strong>입니다.`;
         }
       } else if (textBlob.includes('천간합') || textBlob.includes('화격')) {
         const stemPairs = [['甲','己','갑기합'],['乙','庚','을경합'],['丙','辛','병신합'],['丁','壬','정임합'],['戊','癸','무계합']];
         const myStems = selfChart.pillars.filter(p => p.stem).map(p => `${p.label} ${p.stem}`);
         const stemChars = selfChart.pillars.filter(p => p.stem).map(p => p.stem);
         const foundHap = stemPairs.filter(([a,b]) => stemChars.includes(a) && stemChars.includes(b)).map(x => `${x[2]}(${x[0]}·${x[1]})`);
-        personalNote = `${selfChart.name}님의 윗줄 천간은 <strong>${myStems.join(' · ')}</strong>입니다. ${foundHap.length ? `원국 안에 <strong>${foundHap.join(', ')}</strong>이 들어 있어요.` : `원국 안에는 천간합 짝이 없어 운에서 만나는 합을 가볍게 살펴보면 됩니다.`}`;
+        personalNote = `${escapeAttr(selfChart.name)}님의 윗줄 천간은 <strong>${myStems.join(' · ')}</strong>입니다. ${foundHap.length ? `원국 안에 <strong>${foundHap.join(', ')}</strong>이 들어 있어요.` : `원국 안에는 천간합 짝이 없어 운에서 만나는 합을 가볍게 살펴보면 됩니다.`}`;
       } else if (textBlob.includes('천간충')) {
         const chungPairs = [['甲','庚','갑경충'],['乙','辛','을신충'],['丙','壬','병임충'],['丁','癸','정계충']];
         const myStems = selfChart.pillars.filter(p => p.stem).map(p => `${p.label} ${p.stem}`);
         const stemChars = selfChart.pillars.filter(p => p.stem).map(p => p.stem);
         const foundChung = chungPairs.filter(([a,b]) => stemChars.includes(a) && stemChars.includes(b)).map(x => `${x[2]}(${x[0]}·${x[1]})`);
-        personalNote = `${selfChart.name}님의 윗줄 천간은 <strong>${myStems.join(' · ')}</strong>입니다. ${foundChung.length ? `원국 안에 <strong>${foundChung.join(', ')}</strong>이 있어 생각·일정의 전환감이 있는 편입니다.` : `원국 안에 천간충 짝은 없으며, 일간(${selfChart.dayStem}) 기준 운에서 충이 오는 달만 여유를 두면 좋습니다.`}`;
+        personalNote = `${escapeAttr(selfChart.name)}님의 윗줄 천간은 <strong>${myStems.join(' · ')}</strong>입니다. ${foundChung.length ? `원국 안에 <strong>${foundChung.join(', ')}</strong>이 있어 생각·일정의 전환감이 있는 편입니다.` : `원국 안에 천간충 짝은 없으며, 일간(${selfChart.dayStem}) 기준 운에서 충이 오는 달만 여유를 두면 좋습니다.`}`;
       } else if (textBlob.includes('대운')) {
         const mPillar = selfChart.pillars.find(p => p.label === '월주');
         const mTxt = mPillar ? `${mPillar.stem}${mPillar.branch}` : `${selfChart.monthBranch}월`;
-        personalNote = `${selfChart.name}님은 <strong>${mTxt}</strong>(월주)에서 대운 흐름이 출발합니다. 일간 <strong>${selfChart.dayStem}(${dInfo.elName})</strong>과 계절 <strong>${selfChart.monthBranch}(${mInfo.img})</strong>을 함께 놓고 대운의 계절감을 읽어 보세요.`;
+        personalNote = `${escapeAttr(selfChart.name)}님은 <strong>${mTxt}</strong>(월주)에서 대운 흐름이 출발합니다. 일간 <strong>${selfChart.dayStem}(${dInfo.elName})</strong>과 계절 <strong>${selfChart.monthBranch}(${mInfo.img})</strong>을 함께 놓고 대운의 계절감을 읽어 보세요.`;
       } else if (textBlob.includes('천간') || textBlob.includes('일간')) {
         const myStemsYY = selfChart.pillars.filter(p => p.stem).map(p => `${p.label} ${p.stem}(${CHAR_INFO[p.stem].yy[0]})`).join(' · ');
-        personalNote = `${selfChart.name}님 일간은 <strong>${selfChart.dayStem}(${dInfo.elName}, ${dInfo.yy})</strong> — ${dInfo.desc} 계절(월지)은 <strong>${selfChart.monthBranch}(${mInfo.img})</strong>, 윗줄 천간 구성은 <strong>${myStemsYY}</strong>입니다.`;
+        personalNote = `${escapeAttr(selfChart.name)}님 일간은 <strong>${selfChart.dayStem}(${dInfo.elName}, ${dInfo.yy})</strong> — ${dInfo.desc} 계절(월지)은 <strong>${selfChart.monthBranch}(${mInfo.img})</strong>, 윗줄 천간 구성은 <strong>${myStemsYY}</strong>입니다.`;
       } else if (textBlob.includes('오행') || textBlob.includes('음양') || textBlob.includes('조후') || textBlob.includes('신강') || textBlob.includes('용신') || textBlob.includes('상생') || textBlob.includes('상극')) {
-        personalNote = `${selfChart.name}님 원국은 <strong>양 ${selfChart.yinyang.yang} · 음 ${selfChart.yinyang.음}</strong>이고, <strong>${EL_NAME[topEl]}(${selfChart.elements[topEl]}개)</strong>가 가장 많으며 <strong>${EL_NAME[lowEl]}(${selfChart.elements[lowEl]}개)</strong>가 적습니다.`;
+        personalNote = `${escapeAttr(selfChart.name)}님 원국은 <strong>양 ${selfChart.yinyang.yang} · 음 ${selfChart.yinyang.음}</strong>이고, <strong>${EL_NAME[topEl]}(${selfChart.elements[topEl]}개)</strong>가 가장 많으며 <strong>${EL_NAME[lowEl]}(${selfChart.elements[lowEl]}개)</strong>가 적습니다.`;
       } else if (textBlob.includes('천을귀인') || textBlob.includes('신살') || textBlob.includes('문창') || textBlob.includes('도화') || textBlob.includes('역마') || textBlob.includes('괴강') || textBlob.includes('공망')) {
         personalNote = `${selfChart.dayStem} 일간 기준 천을귀인은 <strong>${gwiinList.join('·')}</strong>이며, ${selfGwiinInChart.length ? `내 원국 <strong>${selfGwiinInChart.join(', ')}</strong> 자리에 들어와 있습니다.` : '운에서 이 글자가 오는 시기를 가볍게 눈여겨보세요.'}`;
       } else if (textBlob.includes('십성') || textBlob.includes('비견') || textBlob.includes('겁재') || textBlob.includes('식신') || textBlob.includes('상관') || textBlob.includes('편재') || textBlob.includes('정재') || textBlob.includes('편관') || textBlob.includes('정관') || textBlob.includes('편인') || textBlob.includes('정인')) {
         const present = selfChart.pillars.filter(p => p.stem && p.label !== '일주').map(p => `${p.label}(${p.stem}: ${p.tenStem})`);
-        personalNote = `${selfChart.name}님 일간 <strong>${selfChart.dayStem}</strong> 기준 천간 십성은 <strong>${present.join(' · ')}</strong>입니다.`;
+        personalNote = `${escapeAttr(selfChart.name)}님 일간 <strong>${selfChart.dayStem}</strong> 기준 천간 십성은 <strong>${present.join(' · ')}</strong>입니다.`;
       } else {
-        personalNote = `${selfChart.name}님(${selfChart.dayStem}일간 · ${selfChart.monthBranch}월생) 원국에서 중심 기운은 <strong>${EL_NAME[topEl]}</strong>, 보완 기운은 <strong>${EL_NAME[lowEl]}</strong>입니다.`;
+        personalNote = `${escapeAttr(selfChart.name)}님(${selfChart.dayStem}일간 · ${selfChart.monthBranch}월생) 원국에서 중심 기운은 <strong>${EL_NAME[topEl]}</strong>, 보완 기운은 <strong>${EL_NAME[lowEl]}</strong>입니다.`;
       }
 
       if (childChart) {
         const childPillars = childChart.pillars.filter(p => p.stem).map(p => `${p.stem}${p.branch}`).join(' ');
-        personalNote += ` (${profile.child.name || '자녀'} 양력 간지: <strong>${childPillars}</strong>)`;
+        personalNote += ` (${escapeAttr(profile.child.name || '자녀')} 양력 간지: <strong>${childPillars}</strong>)`;
       }
 
       const coupleText = `${lesson.couple}<br><span class="inline-block mt-2 text-xs text-slate-600">📌 내 명식 메모: ${personalNote}</span>`;
@@ -7509,7 +7514,7 @@ strong, b { font-weight: 700; }
           <div class="p-4 rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] space-y-2.5">
             <div class="flex items-start gap-2">
               <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-[#E8E2D8] text-[#2D6A4F]">${quiz.type} ${qi + 1}</span>
-              <p class="text-sm font-semibold leading-snug">${quiz.q}</p>
+              <p class="text-sm font-semibold leading-snug">${escapeAttr(quiz.q)}</p>
             </div>
             <div class="flex flex-wrap gap-2">
               ${quiz.options.map((opt, oi) => {
@@ -7519,12 +7524,12 @@ strong, b { font-weight: 700; }
                   else if (oi === picked) cls = 'bg-[#FBECE9] border-[#C84B31] text-[#A63621] font-bold';
                   else cls = 'bg-white/60 border-[#E8E2D8] text-[#99A19B]';
                 }
-                return `<button type="button" data-quiz="${lesson.id}|${qi}|${oi}" class="quiz-opt px-3.5 py-2 rounded-xl border text-xs sm:text-sm transition ${cls}">${opt}</button>`;
+                return `<button type="button" data-quiz="${lesson.id}|${qi}|${oi}" class="quiz-opt px-3.5 py-2 rounded-xl border text-xs sm:text-sm transition ${cls}">${escapeAttr(opt)}</button>`;
               }).join('')}
             </div>
             ${answered ? `
               <div class="text-xs sm:text-sm rounded-lg px-3 py-2 ${isCorrect ? 'bg-[#E8F3EE] text-[#1E563E]' : 'bg-[#FBECE9] text-[#A63621]'}">
-                <strong>${isCorrect ? '정답입니다!' : '아쉽지만 다시 확인해요.'}</strong> ${quiz.explain}
+                <strong>${isCorrect ? '정답입니다!' : '아쉽지만 다시 확인해요.'}</strong> ${escapeAttr(quiz.explain)}
               </div>
             ` : ''}
           </div>
@@ -7589,7 +7594,7 @@ strong, b { font-weight: 700; }
           <div class="grid grid-cols-1 ${spouseChart ? 'sm:grid-cols-2' : ''} gap-2.5 pt-1">
             ${[selfChart, spouseChart].filter(Boolean).map(ch => `
               <div class="p-3 rounded-xl bg-[#FAF8F3] border border-[#E8E2D8]">
-                <div class="text-[11px] font-bold text-[#666E68] mb-1">${ch.name} <span class="font-normal">(${ch.birth})</span></div>
+                <div class="text-[11px] font-bold text-[#666E68] mb-1">${escapeAttr(ch.name)} <span class="font-normal">(${escapeAttr(ch.birth)})</span></div>
                 <div class="flex items-center gap-1.5 hanja text-sm font-bold flex-wrap">
                   ${ch.pillars.map(pl => pl.stem
                     ? `<span class="px-2 py-0.5 rounded border el-${CHAR_INFO[pl.stem].el}">${pl.stem}${pl.branch}</span>`
@@ -7624,6 +7629,7 @@ strong, b { font-weight: 700; }
       `;
 
       document.getElementById('toggle-complete-btn').addEventListener('click', () => {
+        state.selectedLessonId = lesson.id;
         state.completed[lesson.id] = !state.completed[lesson.id];
         saveState();
         renderHeader();
@@ -7647,6 +7653,7 @@ strong, b { font-weight: 700; }
       container.querySelectorAll('.quiz-opt').forEach(btn => {
         btn.addEventListener('click', () => {
           const [lid, qi, oi] = btn.dataset.quiz.split('|');
+          state.selectedLessonId = lid;
           if (!state.quizAnswers[lid]) state.quizAnswers[lid] = {};
           state.quizAnswers[lid][Number(qi)] = Number(oi);
           // Auto-mark complete if both quizzes answered
@@ -8248,7 +8255,7 @@ strong, b { font-weight: 700; }
           <div class="space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <h3 class="text-base font-bold flex items-baseline flex-wrap gap-1.5"><span>${p.name}</span>${p.hanjaName ? `<span class="hanja text-xs font-medium text-[#666E68]">(${p.hanjaName.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))})</span>` : ''}</h3>
+                <h3 class="text-base font-bold flex items-baseline flex-wrap gap-1.5"><span>${escapeAttr(p.name)}</span>${p.hanjaName ? `<span class="hanja text-xs font-medium text-[#666E68]">(${p.hanjaName.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))})</span>` : ''}</h3>
                 <p class="text-[11px] text-[#666E68] mt-0.5">${p.birth}</p>
               </div>
               <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FAF8F3] border border-[#E8E2D8] text-[#1F2421] shrink-0">
@@ -8418,7 +8425,7 @@ strong, b { font-weight: 700; }
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FAF2E1] text-[#8A5E19]">${profile.child.memo || '자녀 · 출산 예정'}</span>
-              <h3 class="text-base font-bold mt-1">${profile.child.name || '자녀'} ${profile.child.sub ? `<span class="text-xs font-normal text-[#666E68]">(${profile.child.sub})</span>` : ''}</h3>
+              <h3 class="text-base font-bold mt-1">${escapeAttr(profile.child.name || '자녀')} ${profile.child.sub ? `<span class="text-xs font-normal text-[#666E68]">(${escapeAttr(profile.child.sub)})</span>` : ''}</h3>
             </div>
             <span class="text-[11px] font-semibold text-[#666E68]">${profile.child.date.replace(/-/g, '.')}${profile.child.timeUnknown === false && profile.child.time ? ' ' + profile.child.time : ' · 시각 미상'}</span>
           </div>
@@ -8432,7 +8439,7 @@ strong, b { font-weight: 700; }
       container.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl border border-[#E8E2D8] px-4 py-3">
           <div>
-            <h2 class="text-sm sm:text-base font-bold">${spouseChart ? '우리 부부 만세력' : `${selfChart.name}님의 만세력`}</h2>
+            <h2 class="text-sm sm:text-base font-bold">${spouseChart ? '우리 부부 만세력' : `${escapeAttr(selfChart.name)}님의 만세력`}</h2>
             <p class="text-xs text-[#666E68]">아무 글자나 눌러 뜻을 확인해 보세요.</p>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
@@ -10373,10 +10380,30 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
               `1순위 개운 습관(${habitMain.title}): ${habitMain.routine}`
             ].join('\n');
           }
+          const fallbackCopy = (str) => {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = str;
+              ta.setAttribute('readonly', '');
+              ta.style.position = 'fixed';
+              ta.style.top = '-9999px';
+              ta.style.left = '-9999px';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.focus();
+              ta.select();
+              ta.setSelectionRange(0, str.length);
+              const ok = document.execCommand && document.execCommand('copy');
+              document.body.removeChild(ta);
+              showToast(ok ? '리포트 요약을 복사했어요.' : '복사에 실패했어요.');
+            } catch (e) {
+              showToast('복사에 실패했어요.');
+            }
+          };
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(() => showToast('리포트 요약을 복사했어요.')).catch(() => showToast('복사에 실패했어요.'));
+            navigator.clipboard.writeText(text).then(() => showToast('리포트 요약을 복사했어요.')).catch(() => fallbackCopy(text));
           } else {
-            showToast('이 브라우저에서는 복사가 지원되지 않아요.');
+            fallbackCopy(text);
           }
         });
       }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saju-study-cache-v8';
+const CACHE_NAME = 'saju-study-cache-v10';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -27,14 +27,22 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   event.respondWith(
-    fetch(req)
-      .then((res) => {
+    (async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4000);
+      try {
+        const res = await fetch(req, { signal: controller.signal });
+        clearTimeout(timer);
         if (res && res.status === 200) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
         }
         return res;
-      })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+      } catch (err) {
+        clearTimeout(timer);
+        const cached = await caches.match(req);
+        return cached || caches.match('./index.html');
+      }
+    })()
   );
 });
