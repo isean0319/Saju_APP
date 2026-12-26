@@ -3982,7 +3982,7 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
     }
 
     initYmdInputs();
-    renderAll();
+    // v25 stabilization: initial renderAll() runs once after final 4-tab override below.
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saju-study-cache-v24';
+const CACHE_NAME = 'saju-study-cache-v25';
 const ASSETS = [
   './',
   './index.html',
@@ -28,6 +28,33 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.origin !== self.location.origin) return;
+
+  const isCodeOrDoc =
+    event.request.mode === 'navigate' ||
+    reqUrl.pathname.endsWith('/') ||
+    reqUrl.pathname.endsWith('.html') ||
+    reqUrl.pathname.endsWith('.js') ||
+    reqUrl.pathname.endsWith('.json');
+
+  if (isCodeOrDoc) {
+    // Network-First: 항상 최신 버전을 먼저 받고, 오프라인일 때만 캐시 사용
+    event.respondWith(
+      fetch(event.request)
+        .then((resp) => {
+          if (resp && resp.status === 200 && resp.type === 'basic') {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return resp;
+        })
+        .catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // Cache-First for static icons/images
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
@@ -36,7 +63,7 @@ self.addEventListener('fetch', (event) => {
         const copy = resp.clone();
         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         return resp;
-      }).catch(() => caches.match('./index.html'));
+      });
     })
   );
 });
