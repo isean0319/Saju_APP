@@ -84,6 +84,34 @@
       return { jd, targetLon, name: JEOLGI_NAMES[targetLon] || '절입', kstText: formatJdKST(jd) };
     }
 
+    const BIRTH_CITIES = [
+      { key: 'seoul', label: '서울', lon: 126.978 },
+      { key: 'incheon', label: '인천', lon: 126.705 },
+      { key: 'suwon', label: '수원', lon: 127.029 },
+      { key: 'chuncheon', label: '춘천', lon: 127.730 },
+      { key: 'gangneung', label: '강릉', lon: 128.876 },
+      { key: 'daejeon', label: '대전', lon: 127.385 },
+      { key: 'cheongju', label: '청주', lon: 127.489 },
+      { key: 'jeonju', label: '전주', lon: 127.148 },
+      { key: 'gwangju', label: '광주', lon: 126.851 },
+      { key: 'daegu', label: '대구', lon: 128.601 },
+      { key: 'ulsan', label: '울산', lon: 129.311 },
+      { key: 'busan', label: '부산', lon: 129.075 },
+      { key: 'jeju', label: '제주', lon: 126.531 },
+      { key: 'none', label: '해외/보정 안 함', lon: 135.0 }
+    ];
+
+    function getBirthCityInfo(cityKey, fallbackLon) {
+      if (cityKey) {
+        const found = BIRTH_CITIES.find(c => c.key === cityKey);
+        if (found) return found;
+      }
+      if (Number.isFinite(Number(fallbackLon))) {
+        return { key: 'custom', label: '직접 지정', lon: Number(fallbackLon) };
+      }
+      return BIRTH_CITIES[0];
+    }
+
     function calculateSajuFromSolar(person, commonBranches) {
       if (!person || !person.date) return null;
       const [y, m, d] = person.date.split('-').map(Number);
@@ -101,9 +129,12 @@
       const mStemIdx = ((yIdx % 5) * 2 + 2 + mOffset) % 10;
       const mStem = STEMS[mStemIdx], mBranch = BRANCHES[mBranchIdx];
 
-      const applyOffset = person.seoulOffset !== false;
-      const lonDeg = Number.isFinite(Number(person.birthLon)) ? Number(person.birthLon) : 126.978;
+      const cityInfo = getBirthCityInfo(person.birthCity, person.birthLon);
+      const applyOffset = person.seoulOffset !== false && cityInfo.key !== 'none';
+      const lonDeg = cityInfo.lon;
       const eotMin = calculateEquationOfTime(jd);
+      const lonOffsetMin = applyOffset ? Math.round((lonDeg - 135) * 4) : 0;
+      const eotRound = applyOffset ? Math.round(eotMin) : 0;
       const tstDeltaMin = applyOffset ? Math.round((lonDeg - 135) * 4 + eotMin) : 0;
       let adjMin = hh * 60 + mm + tstDeltaMin;
       let dayShift = 0;
@@ -158,7 +189,7 @@
       const summary = `${mInfo.img.split(' ')[0]} 계절에 태어난 ${dInfo.img}(${dStem})입니다. 현재 ${EL_NAME[topEl]}(${elements[topEl]}개) 기운이 도드라지고 ${EL_NAME[lowEl]}(${elements[lowEl]}개) 기운이 적은 편이라, 일상에서 ${EL_NAME[lowEl]}의 결로 균형을 맞춰 주면 편안합니다.`;
 
       const birthTimeLabel = person.timeUnknown ? '시각 미상' : timeStr;
-      const offsetLabel = applyOffset ? ` · 서울 기준 진태양시 ${tstDeltaMin >= 0 ? '+' : ''}${tstDeltaMin}분(경도·균시차)` : '';
+      const offsetLabel = applyOffset ? ` · ${cityInfo.label}(${lonDeg.toFixed(1)}°E) 진태양시 ${tstDeltaMin >= 0 ? '+' : ''}${tstDeltaMin}분 (경도 ${lonOffsetMin >= 0 ? '+' : ''}${lonOffsetMin}분 + 균시차 ${eotRound >= 0 ? '+' : ''}${eotRound}분)` : ' · 진태양시 보정 안 함';
       return {
         name: person.name || '나',
         hanjaName: (person.hanjaName || '').trim(),
@@ -177,6 +208,12 @@
         birthDate: person.date,
         birthTime: timeStr,
         timeUnknown: !!person.timeUnknown,
+        birthCity: cityInfo.key,
+        birthCityLabel: cityInfo.label,
+        birthLon: lonDeg,
+        lonOffsetMin,
+        eotMin: eotRound,
+        applyOffset,
         tstDeltaMin,
         daeyun: person.timeUnknown ? '3기둥(6글자) 기준' : '4기둥(8글자) 기준'
       };

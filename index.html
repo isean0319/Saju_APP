@@ -431,6 +431,8 @@ strong, b { font-weight: 700; }
   .sm\:max-w-md { max-width:28rem; }
   .sm\:px-5 { padding-left:1.25rem;padding-right:1.25rem; }
 }
+      .text-\[\#343B37\]{color:#343B37}
+    .text-\[\#8A5A1A\]{color:#8A5A1A}
   </style>
   <style>
     :root {
@@ -955,8 +957,24 @@ strong, b { font-weight: 700; }
             </label>
             <label class="inline-flex items-center gap-1.5 cursor-pointer">
               <input type="checkbox" id="pf-self-seoul" checked class="w-4 h-4 accent-[#2D6A4F]" />
-              <span>서울 기준 진태양시 보정 (경도·균시차 자동)</span>
+              <span>진태양시 자동 보정 (경도·균시차)</span>
             </label>
+            <select id="pf-self-city" class="rounded-lg border border-[#E8E2D8] bg-white px-2.5 py-1 text-xs">
+              <option value="seoul">서울 (127.0°E · 약 -32분)</option>
+              <option value="incheon">인천 (126.7°E · 약 -33분)</option>
+              <option value="suwon">수원 (127.0°E · 약 -32분)</option>
+              <option value="chuncheon">춘천 (127.7°E · 약 -29분)</option>
+              <option value="gangneung">강릉 (128.9°E · 약 -24분)</option>
+              <option value="daejeon">대전 (127.4°E · 약 -30분)</option>
+              <option value="cheongju">청주 (127.5°E · 약 -30분)</option>
+              <option value="jeonju">전주 (127.1°E · 약 -31분)</option>
+              <option value="gwangju">광주 (126.9°E · 약 -33분)</option>
+              <option value="daegu">대구 (128.6°E · 약 -26분)</option>
+              <option value="ulsan">울산 (129.3°E · 약 -23분)</option>
+              <option value="busan">부산 (129.1°E · 약 -24분)</option>
+              <option value="jeju">제주 (126.5°E · 약 -34분)</option>
+              <option value="none">해외/보정 안 함 (0분)</option>
+            </select>
           </div>
         </div>
 
@@ -1024,8 +1042,24 @@ strong, b { font-weight: 700; }
               </label>
               <label class="inline-flex items-center gap-1.5 cursor-pointer">
                 <input type="checkbox" id="pf-spouse-seoul" checked class="w-4 h-4 accent-[#2D6A4F]" />
-                <span>서울 기준 진태양시 보정 (경도·균시차 자동)</span>
+                <span>진태양시 자동 보정 (경도·균시차)</span>
               </label>
+              <select id="pf-spouse-city" class="rounded-lg border border-[#E8E2D8] bg-white px-2.5 py-1 text-xs">
+              <option value="seoul">서울 (127.0°E · 약 -32분)</option>
+              <option value="incheon">인천 (126.7°E · 약 -33분)</option>
+              <option value="suwon">수원 (127.0°E · 약 -32분)</option>
+              <option value="chuncheon">춘천 (127.7°E · 약 -29분)</option>
+              <option value="gangneung">강릉 (128.9°E · 약 -24분)</option>
+              <option value="daejeon">대전 (127.4°E · 약 -30분)</option>
+              <option value="cheongju">청주 (127.5°E · 약 -30분)</option>
+              <option value="jeonju">전주 (127.1°E · 약 -31분)</option>
+              <option value="gwangju">광주 (126.9°E · 약 -33분)</option>
+              <option value="daegu">대구 (128.6°E · 약 -26분)</option>
+              <option value="ulsan">울산 (129.3°E · 약 -23분)</option>
+              <option value="busan">부산 (129.1°E · 약 -24분)</option>
+              <option value="jeju">제주 (126.5°E · 약 -34분)</option>
+              <option value="none">해외/보정 안 함 (0분)</option>
+              </select>
             </div>
           </div>
         </div>
@@ -1097,7 +1131,7 @@ strong, b { font-weight: 700; }
         <div class="rounded-2xl bg-white border border-[#E8E2D8] p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-[#1F2421]">학습 시작일 · 앱 버전</span>
-            <span id="app-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#2D6A4F]">버전 v22</span>
+            <span id="app-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#2D6A4F]">버전 v23</span>
           </div>
           <div class="flex items-center gap-2 pt-0.5">
             <label for="start-date-input" class="text-[11px] font-semibold text-[#48504B] shrink-0">학습 시작일</label>
@@ -1110,7 +1144,7 @@ strong, b { font-weight: 700; }
             <summary class="font-bold text-[#1F2421] cursor-pointer">자주 묻는 질문 (FAQ) · 계산 기준 안내</summary>
             <div class="mt-2 space-y-1.5 leading-relaxed">
               <p><strong>Q. 기기를 바꾸면 기록이 사라지나요?</strong><br>모든 기록은 기기 브라우저에만 저장됩니다. 위 <strong>기록 내보내기</strong>로 JSON 백업 파일을 저장해 두셨다가 새 기기에서 불러오세요.</p>
-              <p><strong>Q. 새 업데이트가 바로 안 보여요.</strong><br>위 <strong>캐시 비우고 최신 버전 새로고침</strong> 버튼을 누르면 저장된 이전 화면 캐시를 비우고 최신 버전(v22)을 다시 받아옵니다.</p>
+              <p><strong>Q. 새 업데이트가 바로 안 보여요.</strong><br>위 <strong>캐시 비우고 최신 버전 새로고침</strong> 버튼을 누르면 저장된 이전 화면 캐시를 비우고 최신 버전(v23)을 다시 받아옵니다.</p>
               <p><strong>Q. 다른 만세력 앱과 시주·신살이 조금 달라요.</strong><br>본 앱은 서울 기준 진태양시 근사치(약 -30분 선택 가능)를 사용합니다. 실제 진태양시는 출생지 경도와 날짜별 균시차에 따라 달라질 수 있으며, 절입 시각 근사 기준 및 엄선 14종 신살 역시 학파별 차이가 있는 부분은 참고용으로 안내합니다.</p>
             </div>
           </details>
@@ -1133,12 +1167,12 @@ strong, b { font-weight: 700; }
 
   <!-- v19 Glossary Search Modal -->
   <div id="glossary-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-label="미니 사전">
-    <div class="bg-[#FAF8F3] w-full sm:max-w-2xl max-h-[88vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-[#E8E2D8] shadow-xl">
-      <div class="sticky top-0 z-10 bg-[#FAF8F3]/95 backdrop-blur px-4 sm:px-5 py-3 border-b border-[#E8E2D8] flex items-center justify-between gap-2">
+    <div class="bg-[#FAF8F3] w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl border border-[#E8E2D8] shadow-xl" style="height:88vh;height:88dvh;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;">
+      <div class="bg-[#FAF8F3] px-4 sm:px-5 py-3 border-b border-[#E8E2D8] flex items-center justify-between gap-2" style="flex-shrink:0;">
         <h2 class="text-base font-bold text-[#1F2421]">🔍 사주 미니 사전</h2>
         <button type="button" id="close-glossary-btn" class="px-3 py-1.5 rounded-full bg-white border border-[#E8E2D8] text-xs font-semibold text-[#48504B] cursor-pointer">닫기</button>
       </div>
-      <div id="tab-glossary" class="p-4 sm:p-5 space-y-4"></div>
+      <div id="tab-glossary" class="p-4 sm:p-5 space-y-4" style="flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;"></div>
     </div>
   </div>
 
@@ -1195,6 +1229,25 @@ strong, b { font-weight: 700; }
             <input id="ap-time-unknown" type="checkbox" class="rounded">
             <span>시간 모름</span>
           </label>
+        </div>
+        <div>
+          <label class="block font-semibold text-[#48504B] mb-1">출생 지역 (진태양시 경도 보정)</label>
+          <select id="ap-city" class="w-full rounded-xl border border-[#E8E2D8] bg-white px-3 py-2 text-xs">
+              <option value="seoul">서울 (127.0°E · 약 -32분)</option>
+              <option value="incheon">인천 (126.7°E · 약 -33분)</option>
+              <option value="suwon">수원 (127.0°E · 약 -32분)</option>
+              <option value="chuncheon">춘천 (127.7°E · 약 -29분)</option>
+              <option value="gangneung">강릉 (128.9°E · 약 -24분)</option>
+              <option value="daejeon">대전 (127.4°E · 약 -30분)</option>
+              <option value="cheongju">청주 (127.5°E · 약 -30분)</option>
+              <option value="jeonju">전주 (127.1°E · 약 -31분)</option>
+              <option value="gwangju">광주 (126.9°E · 약 -33분)</option>
+              <option value="daegu">대구 (128.6°E · 약 -26분)</option>
+              <option value="ulsan">울산 (129.3°E · 약 -23분)</option>
+              <option value="busan">부산 (129.1°E · 약 -24분)</option>
+              <option value="jeju">제주 (126.5°E · 약 -34분)</option>
+              <option value="none">해외/보정 안 함 (0분)</option>
+          </select>
         </div>
       </div>
       <button type="button" id="save-add-profile-btn" class="w-full py-3 rounded-xl bg-[#2D6A4F] hover:bg-[#23543E] text-white text-sm font-bold cursor-pointer transition">추가하고 이 명식으로 학습하기</button>

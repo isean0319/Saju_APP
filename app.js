@@ -3472,6 +3472,10 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
       pfSelfTime.value = pf.self.time || '12:00';
       pfSelfTimeUnknown.checked = !!pf.self.timeUnknown;
       document.getElementById('pf-self-seoul').checked = pf.self.seoulOffset !== false;
+      {
+        const cEl = document.getElementById('pf-self-city');
+        if (cEl) cEl.value = pf.self.birthCity || (pf.self.seoulOffset === false ? 'none' : 'seoul');
+      }
 
       const sp = pf.spouse || {};
       pfSpouseEnabled.checked = !!sp.enabled;
@@ -3487,6 +3491,10 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
       pfSpouseTime.value = sp.time || '12:00';
       pfSpouseTimeUnknown.checked = !!sp.timeUnknown;
       document.getElementById('pf-spouse-seoul').checked = sp.seoulOffset !== false;
+      {
+        const cEl = document.getElementById('pf-spouse-city');
+        if (cEl) cEl.value = sp.birthCity || (sp.seoulOffset === false ? 'none' : 'seoul');
+      }
 
       const ch = pf.child || {};
       pfChildEnabled.checked = !!ch.enabled;
@@ -3683,7 +3691,9 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
           ...getCalMeta('pf-self-date'),
           time: pfSelfTime.value || '12:00',
           timeUnknown: pfSelfTimeUnknown.checked,
-          seoulOffset: document.getElementById('pf-self-seoul').checked
+          seoulOffset: document.getElementById('pf-self-seoul').checked && (document.getElementById('pf-self-city')?.value !== 'none'),
+          birthCity: document.getElementById('pf-self-city')?.value || 'seoul',
+          birthLon: getBirthCityInfo(document.getElementById('pf-self-city')?.value || 'seoul').lon
         },
         spouse: {
           enabled: pfSpouseEnabled.checked && !!document.getElementById('pf-spouse-date').value,
@@ -3694,7 +3704,9 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
           ...getCalMeta('pf-spouse-date'),
           time: pfSpouseTime.value || '12:00',
           timeUnknown: pfSpouseTimeUnknown.checked,
-          seoulOffset: document.getElementById('pf-spouse-seoul').checked
+          seoulOffset: document.getElementById('pf-spouse-seoul').checked && (document.getElementById('pf-spouse-city')?.value !== 'none'),
+          birthCity: document.getElementById('pf-spouse-city')?.value || 'seoul',
+          birthLon: getBirthCityInfo(document.getElementById('pf-spouse-city')?.value || 'seoul').lon
         },
         child: {
           enabled: pfChildEnabled.checked && !!document.getElementById('pf-child-date').value,
@@ -4050,6 +4062,7 @@ function ensureV19VaultState() {
 
 function getProfileChartData(prof) {
   if (!prof || !prof.date) return null;
+  const cityKey = prof.birthCity || (prof.seoulOffset === false ? 'none' : 'seoul');
   const chart = calculateSajuFromSolar({
     name: prof.name || '이름 없음',
     hanjaName: prof.hanjaName || '',
@@ -4057,7 +4070,10 @@ function getProfileChartData(prof) {
     time: prof.timeUnknown ? '' : (prof.time || ''),
     timeUnknown: !!prof.timeUnknown,
     gender: prof.gender || 'male',
-    cal: prof.cal || 'solar'
+    cal: prof.cal || 'solar',
+    birthCity: cityKey,
+    birthLon: prof.birthLon,
+    seoulOffset: prof.seoulOffset !== false && cityKey !== 'none'
   });
   chart._profileId = prof.id;
   chart._role = prof.role || '지인';
@@ -4186,6 +4202,12 @@ renderReport = function() {
     topBlock += `<div id="report-merged-chart" class="space-y-2">${renderPersonCard('self', active, fam.commonBranches)}</div>`;
   }
   sec.insertAdjacentHTML('afterbegin', topBlock);
+
+  // v23 Deep Reading: Climate/Strength/Yongshin + 3-Axis Ten-Gods + 2026-2028 Seun Timeline
+  if (active && active.dayStem) {
+    const deepHtml = buildV23DeepReadingHTML(active);
+    if (deepHtml) sec.insertAdjacentHTML('beforeend', deepHtml);
+  }
 
   // Report -> Learning Deep Link card at the end of Report
   const deepLinks = [
@@ -4452,6 +4474,8 @@ renderAll = function() {
     const date = (document.getElementById('ap-date')?.value || '').trim();
     const timeUnknown = !!document.getElementById('ap-time-unknown')?.checked;
     const time = (document.getElementById('ap-time')?.value || '12:00').trim();
+    const birthCity = (document.getElementById('ap-city')?.value || 'seoul').trim();
+    const cityInfo = getBirthCityInfo(birthCity);
 
     if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       showToast('이름과 생년월일(YYYY-MM-DD)을 입력해 주세요.');
@@ -4461,7 +4485,11 @@ renderAll = function() {
     state.savedProfiles.push({
       id: newId, role, name, hanjaName: '', gender, cal, date,
       time: timeUnknown ? '' : time,
-      timeUnknown, isPrimary: false
+      timeUnknown,
+      birthCity: cityInfo.key,
+      birthLon: cityInfo.lon,
+      seoulOffset: cityInfo.key !== 'none',
+      isPrimary: false
     });
     state.activeProfileId = newId;
     saveState();
@@ -4656,3 +4684,167 @@ if (typeof renderAll === 'function') { ensureV19VaultState(); renderAll(); }
   window.openInstallSheet = openInstallSheet;
   window.getShareInstallUrl = getShareInstallUrl;
 })();
+
+
+// === v23 Deep Reading & 2026-2028 Seun Timeline Helper ===
+function buildV23DeepReadingHTML(chart) {
+  if (!chart || !chart.dayStem || !chart.monthBranch) return '';
+  const els = chart.elements || { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+  const dEl = STEM_EL[chart.dayStem];
+  const mBr = chart.monthBranch;
+  const seasonMap = {
+    '寅': { s: '초봄', c: '서늘하고 싹이 트는 시기', need: 'fire', tip: '따뜻한 기운과 밝은 리듬을 더하면 흐름이 부드러워집니다.' },
+    '卯': { s: '한봄', c: '온화하고 생기가 퍼지는 시기', need: 'fire', tip: '햇살 같은 표현력과 활력을 살리면 기운이 맑아집니다.' },
+    '辰': { s: '늦봄', c: '따뜻하고 습기가 머무는 환절기', need: 'wood', tip: '답답함을 풀고 새 바람을 들이는 루틴이 도움이 됩니다.' },
+    '巳': { s: '초여름', c: '열기가 오르기 시작하는 시기', need: 'water', tip: '과열을 식히는 수분·휴식·저녁 정리가 균형을 지켜줍니다.' },
+    '午': { s: '한여름', c: '열기와 에너지가 정점인 시기', need: 'water', tip: '충분한 휴식과 차분한 수렴 시간이 판단력을 맑게 합니다.' },
+    '未': { s: '늦여름', c: '뜨겁고 건조한 기운이 머무는 환절기', need: 'water', tip: '여백을 두고 서두르지 않는 호흡이 컨디션을 안정시킵니다.' },
+    '申': { s: '초가을', c: '서늘한 기운이 들며 정리되는 시기', need: 'fire', tip: '딱딱해지지 않도록 온기와 유머, 가벼운 움직임을 챙겨보세요.' },
+    '酉': { s: '한가을', c: '맑고 단정하며 기운이 모이는 시기', need: 'fire', tip: '따뜻한 빛과 대화, 부드러운 소통이 긴장을 풀어줍니다.' },
+    '戌': { s: '늦가을', c: '건조하고 차가워지기 직전의 환절기', need: 'water', tip: '촉촉한 여유와 수면·수분 관리를 챙기면 기운이 편안합니다.' },
+    '亥': { s: '초겨울', c: '차가운 물 기운이 깊어지는 시기', need: 'fire', tip: '햇볕 쬐기, 따뜻한 차, 규칙적인 아침 리듬이 큰 힘입니다.' },
+    '子': { s: '한겨울', c: '가장 차갑고 응축된 시기', need: 'fire', tip: '몸과 마음을 데우는 밝은 색·따뜻한 음식이 조후를 맞춥니다.' },
+    '丑': { s: '늦겨울', c: '얼어붙은 땅에 봄을 기다리는 환절기', need: 'fire', tip: '서두르기보다 온기를 모으며 차근차근 준비하는 흐름이 맞습니다.' }
+  };
+  const sea = seasonMap[mBr] || { s: '사계절', c: '균형을 살피는 시기', need: chart.lowEl || 'water', tip: '부족한 오행의 리듬을 생활에 조금씩 더해 보세요.' };
+
+  const produceMap = { wood: 'water', fire: 'wood', earth: 'fire', metal: 'earth', water: 'metal' };
+  const supportEl = produceMap[dEl];
+  const mEl = BRANCH_EL[mBr];
+  const supportCount = (els[dEl] || 0) + (els[supportEl] || 0);
+  const totalCount = chart.charCount || 8;
+  const deukryeong = (mEl === dEl || mEl === supportEl);
+  const strengthScore = supportCount + (deukryeong ? 1.5 : 0);
+  const ratio = strengthScore / (totalCount + 1.5);
+  let strengthLabel = '중화(균형형)';
+  let strengthDesc = '내 힘과 바깥 자극이 비교적 고르게 맞물려 상황에 따라 유연하게 조율하는 편입니다.';
+  if (ratio >= 0.56) {
+    strengthLabel = '신강(주도·에너지 풍부)';
+    strengthDesc = '자기 중심과 추진력이 뚜렷한 편입니다. 쌓인 기운을 표현·정리·나눔으로 흘려보내면 편안합니다.';
+  } else if (ratio <= 0.36) {
+    strengthLabel = '신약(감각·유연형)';
+    strengthDesc = '주변 환경을 민감하게 읽는 편입니다. 무리해서 버티기보다 나를 돕는 휴식·배움·루틴을 가까이 두면 든든합니다.';
+  }
+
+  const luckyGuide = {
+    wood: { name: '목(木)', color: '초록·올리브', dir: '동쪽', habit: '아침 산책, 식물 돌보기, 새로운 배움 시작' },
+    fire: { name: '화(火)', color: '따뜻한 주황·버건디', dir: '남쪽', habit: '낮 시간 햇볕 쬐기, 밝은 조명, 감정 표현하기' },
+    earth: { name: '토(土)', color: '베이지·황토', dir: '중앙', habit: '규칙적인 식사, 공간 정돈, 메모·기록 습관' },
+    metal: { name: '금(金)', color: '화이트·실버', dir: '서쪽', habit: '불필요한 물건 비우기, 호흡 정리, 간결한 계획' },
+    water: { name: '수(水)', color: '네이비·블랙', dir: '북쪽', habit: '충분한 수면·수분 섭취, 조용한 독서, 저녁 휴식' }
+  };
+  const yongEl = chart.lowEl || sea.need;
+  const lg = luckyGuide[yongEl] || luckyGuide.water;
+  const seaLg = luckyGuide[sea.need] || luckyGuide.fire;
+
+  // Count ten gods from pillars (excluding day stem)
+  const tgCount = {};
+  (chart.pillars || []).forEach(p => {
+    if (!p.stem) return;
+    if (p.label !== '일주' && p.tenStem && p.tenStem !== '미상') {
+      tgCount[p.tenStem] = (tgCount[p.tenStem] || 0) + 1;
+    }
+    if (p.tenBranch && p.tenBranch !== '미상') {
+      tgCount[p.tenBranch] = (tgCount[p.tenBranch] || 0) + 1;
+    }
+  });
+  const grp = {
+    self: (tgCount['비견'] || 0) + (tgCount['겁재'] || 0),
+    out: (tgCount['식신'] || 0) + (tgCount['상관'] || 0),
+    wealth: (tgCount['편재'] || 0) + (tgCount['정재'] || 0),
+    power: (tgCount['편관'] || 0) + (tgCount['정관'] || 0),
+    resource: (tgCount['편인'] || 0) + (tgCount['정인'] || 0)
+  };
+  const axisPersonality = grp.self >= 2
+    ? '스스로 기준을 세우고 직접 경험해야 납득하는 기질이 강합니다. 자기 속도를 존중받을 때 가장 안정적입니다.'
+    : grp.out >= 2
+      ? '생각과 감각을 말·글·움직임으로 자연스럽게 풀어내는 편입니다. 답답한 틀보다 숨 쉴 틈이 있는 환경이 잘 맞습니다.'
+      : grp.resource >= 2
+        ? '이해와 성찰을 먼저 거쳐 움직이는 차분한 기질입니다. 조용히 정리할 시간이 쌓일수록 선택이 단단해집니다.'
+        : '한쪽으로 치우치지 않고 상황에 맞게 기질을 조절하는 편입니다. 작은 일상 루틴이 중심을 잘 잡아 줍니다.';
+  const axisWealth = grp.wealth >= 2
+    ? '흐름과 현실 감각이 살아 있어 소비·저축 계획을 세울 때 결과를 빠르게 체감합니다. 큰 한 방보다 꾸준한 분배가 유리합니다.'
+    : grp.out >= 2
+      ? '아이디어와 손재주, 꾸준한 활동이 자연스럽게 생활의 풍요로 이어지는 구조입니다. 쓰임과 휴식의 균형을 챙기면 좋습니다.'
+      : '돈 자체보다 생활의 안정과 마음의 여유를 우선하는 편입니다. 자동 저축처럼 손이 덜 가는 규칙이 잘 맞습니다.';
+  const axisRelation = grp.power >= 2
+    ? '약속과 신뢰를 중요하게 여겨 관계에서 책임을 잘 지킵니다. 스스로에게 거는 기준이 높다면 가끔은 기대를 내려놓아도 괜찮습니다.'
+    : grp.self >= 2
+      ? '가까운 사이일수록 서로의 영역을 존중해 줄 때 관계가 오래 편안합니다. 솔직한 대화가 오해를 줄입니다.'
+      : grp.resource >= 2
+        ? '상대의 마음을 깊게 살피고 배려하는 다정한 면이 돋보입니다. 내 감정도 먼저 표현해 주면 관계가 한결 가벼워집니다.'
+        : '서로의 다름을 부드럽게 받아들이는 편입니다. 작은 안부와 일상의 공감이 신뢰를 단단히 지켜 줍니다.';
+
+  // 2026-2028 Seun timeline relative to active chart
+  const seunYears = [
+    { yr: 2026, stem: '丙', branch: '午', hanja: '丙午(병오)', note: '열정과 변화의 속도가 오르는 해' },
+    { yr: 2027, stem: '丁', branch: '未', hanja: '丁未(정미)', note: '빛을 다듬고 일상을 정리하는 해' },
+    { yr: 2028, stem: '戊', branch: '申', hanja: '戊申(무신)', note: '바탕을 다지며 결실을 수확하는 해' }
+  ];
+  const gwiinList = CHEON_EUL_MAP[chart.dayStem] || [];
+  const CLASH = { '子':'午','午':'子','丑':'未','未':'丑','寅':'申','申':'寅','卯':'酉','酉':'卯','辰':'戌','戌':'辰','巳':'亥','亥':'巳' };
+  const COMB = { '子':'丑','丑':'子','寅':'亥','亥':'寅','卯':'戌','戌':'卯','辰':'酉','酉':'辰','巳':'申','申':'巳','午':'未','未':'午' };
+
+  const seunRows = seunYears.map(sy => {
+    const tStem = getTenGod(chart.dayStem, sy.stem);
+    const tBranch = getTenGod(chart.dayStem, BRANCH_MAIN_STEM[sy.branch]);
+    const tags = [];
+    if (gwiinList.includes(sy.branch)) tags.push('천을귀인');
+    if (CLASH[chart.dayBranch] === sy.branch) tags.push('일지 충(변화)');
+    else if (COMB[chart.dayBranch] === sy.branch) tags.push('일지 합(연결)');
+    const tagHtml = tags.length ? tags.map(t => `<span class="px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#2D6A4F] text-[10px] font-bold">${t}</span>`).join(' ') : `<span class="px-2 py-0.5 rounded-full bg-[#FAF8F3] border border-[#E8E2D8] text-[#666E68] text-[10px] font-semibold">무난한 흐름</span>`;
+    return `
+      <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 space-y-1.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="text-xs sm:text-sm font-bold text-[#1F2421]">${sy.yr}년 · ${sy.hanja}</div>
+          <div class="flex items-center gap-1">${tagHtml}</div>
+        </div>
+        <div class="text-[11px] text-[#48504B]">천간 <b>${tStem}</b> · 지지 <b>${tBranch}</b> — ${sy.note}</div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 shadow-sm space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm sm:text-base font-bold text-[#1F2421]">조후 · 신강약 · 생활 개운법</h3>
+        <span class="px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#2D6A4F] text-[11px] font-bold">${strengthLabel}</span>
+      </div>
+      <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 space-y-1.5 text-xs text-[#343B37] leading-relaxed">
+        <div><b>계절·조후(${sea.s})</b> — ${sea.c}. ${sea.tip}</div>
+        <div><b>기운 균형</b> — ${strengthDesc}</div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+        <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 space-y-1">
+          <div class="text-[11px] font-bold text-[#2D6A4F]">보완 추천 오행 · ${lg.name}</div>
+          <div class="text-[#343B37]">색상: ${lg.color} · 방위: ${lg.dir}</div>
+          <div class="text-[#666E68]">생활 팁: ${lg.habit}</div>
+        </div>
+        <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 space-y-1">
+          <div class="text-[11px] font-bold text-[#8A5A1A]">조후 보조 오행 · ${seaLg.name}</div>
+          <div class="text-[#343B37]">색상: ${seaLg.color} · 방위: ${seaLg.dir}</div>
+          <div class="text-[#666E68]">생활 팁: ${seaLg.habit}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 shadow-sm space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm sm:text-base font-bold text-[#1F2421]">십성 기반 3축 심화 풀이</h3>
+        <span class="text-[11px] text-[#666E68]">일상 · 생활 언어 기준</span>
+      </div>
+      <div class="space-y-2 text-xs leading-relaxed">
+        <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3"><b class="text-[#1F2421]">성향·리듬</b> — <span class="text-[#343B37]">${axisPersonality}</span></div>
+        <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3"><b class="text-[#1F2421]">재물·소비 감각</b> — <span class="text-[#343B37]">${axisWealth}</span></div>
+        <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3"><b class="text-[#1F2421]">가까운 관계</b> — <span class="text-[#343B37]">${axisRelation}</span></div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 shadow-sm space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm sm:text-base font-bold text-[#1F2421]">2026~2028년 3개년 세운 흐름</h3>
+        <span class="text-[11px] text-[#666E68]">${escapeAttr(chart.name)}님 일간(${chart.dayStem}) 기준</span>
+      </div>
+      <div class="space-y-2">${seunRows}</div>
+    </div>
+  `;
+}
