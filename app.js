@@ -1838,7 +1838,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="text-base font-bold">2주 시즌 × 28시즌 (56주) · 총 ${LESSONS.length}강</h2>
-              <p class="text-xs text-[#666E68] mt-0.5">초보자 직관 순서(음양·오행→천간→지지→십성→지장간·월령→조후·균형→합충→12운성→운·실전→신살)로 재정렬하고, 부담을 줄이려 2주 단위 시즌으로 나눴습니다.</p>
+              <p class="text-xs text-[#666E68] mt-0.5">기초부터 실전까지 10단계로 차근차근 익히는 학습 로드맵</p>
             </div>
             <span class="text-lg font-bold text-[#2D6A4F] shrink-0">${pct}%</span>
           </div>
@@ -1899,11 +1899,12 @@
       const clearBtn = document.getElementById('glossary-clear');
       if (!resultsEl) return;
 
-      const q = state.glossaryQuery.trim().toLowerCase();
+      const q = String(state.glossaryQuery || '').trim().toLowerCase();
       if (clearBtn) clearBtn.classList.toggle('hidden', !q);
 
       const items = GLOSSARY.filter(item => {
-        const matchCat = state.glossaryCat === '전체' || item.cat === state.glossaryCat;
+        const activeCat = state.glossaryCat || '전체';
+        const matchCat = activeCat === '전체' || item.cat === activeCat;
         const matchQ = !q
           || item.term.toLowerCase().includes(q)
           || item.def.toLowerCase().includes(q)
@@ -4097,33 +4098,39 @@ getActiveFamilyData = function() {
   };
 };
 
-// Active profile switcher bar (shared across Today & Report!)
+// Active profile switcher bar (shared across Today & Report — dropdown UX)
 function renderActiveProfileSwitcher(contextLabel = '학습 기준 명식') {
   ensureV19VaultState();
   if (!state.savedProfiles.length) return '';
-  const chips = state.savedProfiles.map(p => {
-    const active = p.id === state.activeProfileId;
-    const cls = active
-      ? 'bg-[#2D6A4F] text-white border-[#2D6A4F] shadow-sm'
-      : 'bg-white text-[#48504B] border-[#E8E2D8] hover:border-[#2D6A4F]';
-    return `<button type="button" data-switch-profile="${escapeAttr(p.id)}" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer shrink-0 ${cls}">
-      ${escapeAttr(p.name)}<span class="opacity-75 text-[10px] ml-1">${escapeAttr(p.role || '')}</span>
-    </button>`;
+  const options = state.savedProfiles.map(p => {
+    const selected = p.id === state.activeProfileId ? 'selected' : '';
+    const roleTxt = p.role ? ` · ${p.role}` : '';
+    let iljuTxt = '';
+    try {
+      const ch = getProfileChartData(p);
+      if (ch && ch.dayStem && ch.dayBranch) iljuTxt = ` (${ch.dayStem}${ch.dayBranch})`;
+    } catch {}
+    return `<option value="${escapeAttr(p.id)}" ${selected}>${escapeAttr(p.name)}${escapeAttr(roleTxt)}${escapeAttr(iljuTxt)}</option>`;
   }).join('');
   return `
-    <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+    <div class="flex items-center gap-2">
       <span class="text-[11px] font-semibold text-[#666E68] shrink-0">${contextLabel}</span>
-      ${chips}
-      <button type="button" data-open-add-profile="1" class="px-2.5 py-1.5 rounded-full text-xs font-semibold border border-dashed border-[#2D6A4F] text-[#2D6A4F] bg-[#FAF8F3] hover:bg-[#E8F3EE] transition cursor-pointer shrink-0">+ 추가</button>
+      <div class="relative flex-1 min-w-0">
+        <select data-switch-profile-select="1" aria-label="${escapeAttr(contextLabel)} 선택" class="w-full appearance-none rounded-xl border border-[#D7CFC1] bg-[#FAF8F3] hover:border-[#2D6A4F] focus:border-[#2D6A4F] focus:outline-none pl-3 pr-8 py-1.5 text-xs font-bold text-[#1F2421] cursor-pointer transition truncate">
+          ${options}
+        </select>
+        <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-[#666E68]">▾</span>
+      </div>
+      <button type="button" data-open-add-profile="1" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-dashed border-[#2D6A4F] text-[#2D6A4F] bg-[#FAF8F3] hover:bg-[#E8F3EE] transition cursor-pointer shrink-0">+ 추가</button>
     </div>
   `;
 }
 
 function bindProfileSwitcherEvents(container) {
   if (!container) return;
-  container.querySelectorAll('[data-switch-profile]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const pid = btn.getAttribute('data-switch-profile');
+  container.querySelectorAll('[data-switch-profile-select]').forEach(sel => {
+    sel.addEventListener('change', () => {
+      const pid = sel.value;
       if (state.savedProfiles.some(p => p.id === pid)) {
         state.activeProfileId = pid;
         reportSelectedPerson = 'self';
