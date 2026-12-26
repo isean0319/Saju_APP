@@ -1938,9 +1938,11 @@
 
     function renderGlossary() {
       const container = document.getElementById('tab-glossary');
+      if (!container) return;
+      container.classList.remove('hidden');
       const cats = ['전체', '기초·운', '오행·음양', '천간', '지지', '십성', '12운성', '합·충·형·파·해', '신살'];
 
-      if (!glossaryInitialized) {
+      if (!glossaryInitialized || !container.querySelector('#glossary-results')) {
         container.innerHTML = `
           <div class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 shadow-sm space-y-3">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
@@ -3289,7 +3291,7 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
       }
       if (!state.onboarded) return;
       renderHeader();
-      ['today', 'charts', 'report', 'curriculum', 'glossary'].forEach(t => {
+      ['today', 'charts', 'report', 'curriculum'].forEach(t => {
         document.getElementById(`tab-${t}`)?.classList.toggle('hidden', state.activeTab !== t);
       });
       if (state.activeTab === 'today') renderToday();
@@ -4404,6 +4406,7 @@ function openGlossaryModal() {
   const modal = document.getElementById('glossary-modal');
   if (!modal) return;
   modal.classList.remove('hidden');
+  document.getElementById('tab-glossary')?.classList.remove('hidden');
   renderGlossary();
 }
 function closeGlossaryModal() {
