@@ -4484,3 +4484,168 @@ renderAll = function() {
 })();
 
 if (typeof renderAll === 'function') { ensureV19VaultState(); renderAll(); }
+
+
+// =========================================================================
+// v20: Share-Link Install Sheet (?install=1) + In-App Detector + Share Button
+// =========================================================================
+(function initV20InstallShare() {
+  let deferredInstallPrompt = null;
+
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPhone|iPad|iPod/i.test(ua);
+  const isAndroid = /Android/i.test(ua);
+  const isInApp = /KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER|Twitter/i.test(ua);
+  const isStandalone = window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+  const modal = document.getElementById('install-sheet-modal');
+  const body = document.getElementById('install-sheet-body');
+  const primaryBtn = document.getElementById('install-primary-action-btn');
+  const closeBtn = document.getElementById('close-install-sheet-btn');
+  const dismissBtn = document.getElementById('install-dismiss-today-btn');
+  const shareBtn = document.getElementById('open-share-btn');
+
+  function getShareInstallUrl() {
+    const u = new URL(window.location.href);
+    u.searchParams.set('install', '1');
+    return u.toString();
+  }
+
+  function renderInstallSheetContent() {
+    if (!body || !primaryBtn) return;
+    primaryBtn.classList.add('hidden');
+    primaryBtn.onclick = null;
+
+    if (isStandalone) {
+      body.innerHTML = `<div class="p-3 rounded-2xl bg-[#E8F3EE] border border-[#B7D6C7] text-[#1F563E] font-semibold">이미 홈 화면에 앱으로 설치되어 있어요!</div>`;
+      return;
+    }
+
+    if (isInApp) {
+      if (isAndroid) {
+        const cleanUrl = window.location.href.replace(/^https?:\/\//, '');
+        const scheme = window.location.protocol === 'http:' ? 'http' : 'https';
+        const intentUrl = `intent://${cleanUrl}#Intent;scheme=${scheme};package=com.android.chrome;end`;
+        body.innerHTML = `
+          <div class="p-3 rounded-2xl bg-[#FBECE9] border border-[#E7C2B9] text-[#A63621] font-semibold">
+            카카오톡·인스타 등 인앱 브라우저에서는 홈 화면 추가가 막혀 있어요.
+          </div>
+          <p>아래 버튼을 눌러 <strong>Chrome으로 열면</strong> 바로 앱처럼 설치할 수 있습니다.</p>
+        `;
+        primaryBtn.textContent = 'Chrome으로 열기';
+        primaryBtn.classList.remove('hidden');
+        primaryBtn.onclick = () => { window.location.href = intentUrl; };
+      } else {
+        body.innerHTML = `
+          <div class="p-3 rounded-2xl bg-[#FBECE9] border border-[#E7C2B9] text-[#A63621] font-semibold">
+            인앱 브라우저에서는 ‘홈 화면에 추가’ 메뉴가 보이지 않아요.
+          </div>
+          <ol class="space-y-1.5 list-decimal pl-5">
+            <li>우측 하단(또는 상단) <strong>⋯ / 공유 버튼</strong>을 눌러 <strong>‘Safari로 열기’</strong>를 선택하세요.</li>
+            <li>Safari가 열리면 하단 <strong>공유(□↑) → ‘홈 화면에 추가’</strong>를 누르면 끝!</li>
+          </ol>
+        `;
+      }
+      return;
+    }
+
+    if (isIOS) {
+      body.innerHTML = `
+        <p>아이폰(Safari)에서는 아래 2단계만 누르면 앱처럼 바로 열립니다.</p>
+        <ol class="space-y-1.5 list-decimal pl-5 bg-white rounded-2xl border border-[#E8E2D8] p-3">
+          <li>화면 하단 가운데 <strong>공유 버튼(□↑)</strong>을 누르세요.</li>
+          <li>아래로 내려 <strong>‘홈 화면에 추가’ → ‘추가’</strong>를 누르세요.</li>
+        </ol>
+      `;
+      return;
+    }
+
+    if (deferredInstallPrompt) {
+      body.innerHTML = `
+        <p>아래 버튼 한 번이면 기기 홈 화면에 바로 설치되어 오프라인에서도 빠르게 열립니다.</p>
+      `;
+      primaryBtn.textContent = '앱으로 설치하기';
+      primaryBtn.classList.remove('hidden');
+      primaryBtn.onclick = async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('홈 화면에 추가되었어요!');
+        }
+        deferredInstallPrompt = null;
+        closeInstallSheet();
+      };
+      return;
+    }
+
+    body.innerHTML = `
+      <p>브라우저 메뉴(<strong>⋮</strong>)에서 <strong>‘홈 화면에 추가’</strong> 또는 <strong>‘앱 설치’</strong>를 선택하면 앱처럼 바로 열립니다.</p>
+      <div class="p-3 rounded-2xl bg-white border border-[#E8E2D8] text-[11px] text-[#666E68]">
+        설치 없이 웹으로 둘러보셔도 학습 진도와 명식 보관함은 이 기기에 안전하게 저장됩니다.
+      </div>
+    `;
+  }
+
+  function openInstallSheet() {
+    if (!modal) return;
+    renderInstallSheetContent();
+    modal.classList.remove('hidden');
+  }
+  function closeInstallSheet() {
+    if (!modal) return;
+    modal.classList.add('hidden');
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (modal && !modal.classList.contains('hidden')) {
+      renderInstallSheetContent();
+    }
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    closeInstallSheet();
+    showToast('홈 화면에 앱으로 설치되었어요!');
+  });
+
+  closeBtn?.addEventListener('click', closeInstallSheet);
+  dismissBtn?.addEventListener('click', closeInstallSheet);
+  modal?.addEventListener('click', (e) => { if (e.target.id === 'install-sheet-modal') closeInstallSheet(); });
+
+  shareBtn?.addEventListener('click', async () => {
+    const shareUrl = getShareInstallUrl();
+    const shareData = {
+      title: '매일 10분 사주 수업',
+      text: '사주 기초를 하루 10분씩 쉽고 재미있게 배워 보세요! 링크를 열면 홈 화면 추가 안내가 바로 뜹니다.',
+      url: shareUrl
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showToast('설치 안내 공유 링크를 복사했어요! (?install=1)');
+    } catch {
+      openInstallSheet();
+    }
+  });
+
+  // Auto-open install sheet when opened via shared ?install=1 link (and not already installed)
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('install') === '1' && !isStandalone) {
+      setTimeout(openInstallSheet, 400);
+    }
+  } catch {}
+
+  window.openInstallSheet = openInstallSheet;
+  window.getShareInstallUrl = getShareInstallUrl;
+})();

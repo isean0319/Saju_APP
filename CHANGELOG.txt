@@ -1,3 +1,10 @@
+[v20] 2026-12-27
+- 공유 설치 안내 시트(?install=1): 공유 링크로 접속하면 자동으로 홈 화면 추가 안내 시트 오픈
+- 인앱 브라우저 자동 감지: 카카오톡·인스타 등 인앱 접속 시 안드로이드는 Chrome 열기(intent://), iOS는 Safari 열기 2단계 가이드 안내
+- 안드로이드 Chrome 원클릭 설치 버튼: beforeinstallprompt 이벤트 연동
+- 헤더 '↗ 공유' 버튼 추가: ?install=1 설치 안내 링크를 Web Share 또는 클립보드로 간편 공유
+- 오프라인 캐시 버전 갱신 (saju-study-cache-v20)
+
 [v19] 2026-12-27
 - 구조 3분리: 단일 index.html(718KB)을 data.js(강의·사전) / engine.js(단일 계산 엔진) / app.js(UI·상태)로 분리
 - 중복 계산 엔진 6쌍 통합: get12Stage, getSeasonClimate, analyzeStrength, getGongmang, detectRelations, detectShinsal을 단일 기준으로 일원화 + 관계(합충형파해원진) 중복 표시 방지
