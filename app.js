@@ -2862,13 +2862,13 @@
       const shinsal = analyzeShinsal(chart);
       const gyeokguk = calcGyeokguk(chart);
       const elKoShort = { wood:'목(木)', fire:'화(火)', earth:'토(土)', metal:'금(金)', water:'수(水)' };
-      const topElEntry = Object.entries(chart.elCounts || {}).sort((a,b) => b[1]-a[1])[0] || ['wood', 0];
+      const topElEntry = Object.entries(chart.elements || {}).sort((a,b) => b[1]-a[1])[0] || ['wood', 0];
       const prioritySummaryHtml = `
         <div class="rounded-2xl bg-[#FAF8F3] border border-[#E8E2D8] p-3.5 sm:p-4 space-y-1.5 text-xs sm:text-sm text-[#2C332E]">
           <div class="text-[11px] font-bold text-[#2D6A4F]">핵심 3줄 우선순위 요약 (카드보다 먼저 보기)</div>
-          <div><strong>① 주인공(일간):</strong> ${chart.dayStem} (${dInfo ? dInfo.kor : ''} · ${dInfo ? dInfo.desc : ''})</div>
-          <div><strong>② 계절 배경(월령):</strong> ${chart.monthBranch}월 (${mInfo ? mInfo.kor : ''} · ${climate ? climate.tag : '계절 균형'})</div>
-          <div><strong>③ 가장 강한 기운:</strong> ${elKoShort[topElEntry[0]] || topElEntry[0]} ${topElEntry[1]}개 · ${strength.label}</div>
+          <div><strong>주인공(일간):</strong> ${chart.dayStem} (${dInfo ? dInfo.ko : ''} · ${dInfo ? dInfo.desc : ''})</div>
+          <div><strong>계절 배경(월령):</strong> ${chart.monthBranch}월 (${mInfo ? mInfo.ko : ''} · ${climate ? climate.season : '계절 균형'})</div>
+          <div><strong>가장 강한 기운:</strong> ${elKoShort[topElEntry[0]] || topElEntry[0]} ${topElEntry[1]}개 · ${strength.label}</div>
         </div>`;
       const shinsalBasisHtml = `
         <details class="mt-2 rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] px-3 py-2 text-[11px] text-[#4C554F]">
