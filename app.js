@@ -3190,7 +3190,20 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
       const accItems = Array.from(container.querySelectorAll('details.report-acc'));
       const openAllBtn = container.querySelector('#btn-acc-open-all');
       const closeAllBtn = container.querySelector('#btn-acc-close-all');
+      // v26: preserve open/closed state of accordion cards across year/person re-renders
+      if (!window.__reportAccOpenSet) window.__reportAccOpenSet = new Set();
+      accItems.forEach((d, idx) => {
+        if (window.__reportAccOpenSet.has(idx)) {
+          d.open = true;
+          d.setAttribute('open', '');
+        }
+      });
+      const saveAccState = () => {
+        window.__reportAccOpenSet.clear();
+        accItems.forEach((d, idx) => { if (d.open) window.__reportAccOpenSet.add(idx); });
+      };
       const syncAccButtons = () => {
+        saveAccState();
         if (!openAllBtn || !closeAllBtn || accItems.length === 0) return;
         const allOpen = accItems.every(d => d.open);
         const allClosed = accItems.every(d => !d.open);
@@ -4184,9 +4197,17 @@ renderToday = function() {
   _origRenderToday();
   const sec = document.getElementById('tab-today');
   if (!sec) return;
-  const barHtml = `<div class="bg-white/90 rounded-2xl border border-[#E8E2D8] px-3.5 py-2.5 shadow-sm">${renderActiveProfileSwitcher('학습 명식')}</div>`;
+  const barHtml = `<div class="bg-white/90 rounded-2xl border border-[#E8E2D8] px-3.5 py-2.5 shadow-sm space-y-2">${renderActiveProfileSwitcher('학습 명식')}<div class="flex justify-end"><button type="button" id="btn-jump-2027-fortune" class="text-[11px] font-bold text-[#2D6A4F] bg-[#E8F3EE] hover:bg-[#D5EBE0] px-2.5 py-1 rounded-full transition cursor-pointer">2027 신년운세 보기 →</button></div></div>`;
   sec.insertAdjacentHTML('afterbegin', barHtml);
   bindProfileSwitcherEvents(sec);
+  sec.querySelector('#btn-jump-2027-fortune')?.addEventListener('click', () => {
+    state.activeTab = 'report';
+    saveState();
+    renderAll();
+    setTimeout(() => {
+      document.getElementById('v27-fortune-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  });
 };
 
 // Merge Manseoryeok (renderPersonCard) + Deep Links into Report tab!
@@ -4209,6 +4230,8 @@ renderReport = function() {
   if (active && active.dayStem) {
     const deepHtml = buildV23DeepReadingHTML(active);
     if (deepHtml) sec.insertAdjacentHTML('beforeend', deepHtml);
+    const fortuneHtml = buildV27NewYearFortuneHTML(active);
+    if (fortuneHtml) sec.insertAdjacentHTML('beforeend', fortuneHtml);
   }
 
   // Report -> Learning Deep Link card at the end of Report
@@ -4848,6 +4871,183 @@ function buildV23DeepReadingHTML(chart) {
         <span class="text-[11px] text-[#666E68]">${escapeAttr(chart.name)}님 일간(${chart.dayStem}) 기준</span>
       </div>
       <div class="space-y-2">${seunRows}</div>
+    </div>
+  `;
+}
+
+
+// === v27 Jeomsin-style 2027 (丁未) New Year Fortune (Tojeongbigyeol) Helper ===
+function buildV27NewYearFortuneHTML(chart) {
+  if (!chart || !chart.dayStem || !chart.dayBranch) return '';
+  const ds = chart.dayStem;
+  const db = chart.dayBranch;
+  const els = chart.elements || { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+  const gwiinList = CHEON_EUL_MAP[ds] || [];
+  const CLASH = { '子':'午','午':'子','丑':'未','未':'丑','寅':'申','申':'寅','卯':'酉','酉':'卯','辰':'戌','戌':'辰','巳':'亥','亥':'巳' };
+  const COMB = { '子':'丑','丑':'子','寅':'亥','亥':'寅','卯':'戌','戌':'卯','辰':'酉','酉':'辰','巳':'申','申':'巳','午':'未','未':'午' };
+  const WONJIN = { '子':'未','未':'子','丑':'午','午':'丑','寅':'酉','酉':'寅','卯':'申','申':'卯','辰':'亥','亥':'辰','巳':'戌','戌':'巳' };
+
+  const yStemGod = getTenGod(ds, '丁');
+  const yBranchGod = getTenGod(ds, BRANCH_MAIN_STEM['未']);
+  const isGwiin = gwiinList.includes('未');
+  const isDayClash = CLASH[db] === '未';
+  const isDayComb = COMB[db] === '未';
+  const isDayWonjin = WONJIN[db] === '未';
+
+  const godHeadline = {
+    '비견': '나만의 중심을 다지며 속도를 조절하는 해',
+    '겁재': '주변과 호흡을 맞추며 선택과 집중을 챙기는 해',
+    '식신': '꾸준한 표현과 생활의 즐거움이 열매를 맺는 해',
+    '상관': '묵혀 둔 감각과 아이디어가 환하게 빛을 내는 해',
+    '편재': '움직임이 활발해지고 새로운 기회가 넓어지는 해',
+    '정재': '안정적인 실속과 생활의 바탕이 탄탄해지는 해',
+    '편관': '긴장감 속에서 한 단계 단단해지는 성장의 해',
+    '정관': '신뢰와 질서가 자리 잡으며 마음이 정돈되는 해',
+    '편인': '조용한 성찰과 배움으로 시야가 깊어지는 해',
+    '정인': '든든한 도움과 안정적인 배움이 따르는 해'
+  };
+
+  const headline = godHeadline[yStemGod] || '균형과 실속을 차근차근 쌓는 해';
+  const hasAnyWonjin = (chart.pillars || []).some(p => p.branch && WONJIN[p.branch] === '未');
+  const badgeTags = [];
+  if (isGwiin) badgeTags.push('천을귀인');
+  if (isDayComb) badgeTags.push('일지 육합');
+  if (isDayClash) badgeTags.push('일지 충');
+  if (isDayWonjin || hasAnyWonjin) badgeTags.push('원진 유의');
+
+  // Dynamic scores (bounded 60~95, grounded in chart balance vs 2027 丁未 fire/earth)
+  const clamp = (n) => Math.max(60, Math.min(95, Math.round(n)));
+  const fireLoad = els.fire || 0;
+  const earthLoad = els.earth || 0;
+  const wealthBase = ['정재','편재','식신','상관'].includes(yBranchGod) ? 84 : 74;
+  const relBase = isGwiin ? 86 : (isDayComb ? 84 : (isDayClash ? 68 : 76));
+  const dailyBase = ['정관','정인','식신','비견'].includes(yStemGod) ? 83 : 75;
+  const healthBase = (fireLoad >= 3 || earthLoad >= 3) ? 68 : (isDayWonjin ? 70 : 79);
+
+  const scores = [
+    {
+      label: '재물 · 실속',
+      score: clamp(wealthBase + (isGwiin ? 5 : 0) - (isDayClash ? 4 : 0)),
+      bar: '#2D6A4F',
+      desc: ['정재','편재'].includes(yBranchGod)
+        ? '2027년 지지(未)가 재성으로 들어와 고정 지출 관리와 꾸준한 실속 축적에 유리한 흐름입니다. 큰 모험보다 나눠 담는 계획이 잘 맞습니다.'
+        : '서두르기보다 생활의 기본 흐름과 예산을 차분히 정리해 두면 하반기로 갈수록 여유가 단단해집니다.'
+    },
+    {
+      label: '관계 · 가정',
+      score: clamp(relBase + (isDayComb ? 4 : 0) - (hasAnyWonjin ? 4 : 0)),
+      bar: '#C6922B',
+      desc: (isGwiin ? '천을귀인의 해로 필요할 때 뜻밖의 배려와 도움을 받기 쉽습니다. ' : '')
+        + (isDayWonjin || hasAnyWonjin
+          ? '피로가 쌓이면 사소한 말투에 서운함이 길어지기 쉬우니, 중요한 대화는 한 박자 쉬어 부드럽게 건네세요.'
+          : '서로의 생활 리듬을 존중하고 작은 안부를 자주 나눌수록 마음이 훨씬 편안해지는 해입니다.')
+    },
+    {
+      label: '일상 · 활동',
+      score: clamp(dailyBase + (yStemGod === '상관' || yStemGod === '식신' ? 5 : 0)),
+      bar: '#2E5B88',
+      desc: '천간 丁화(' + yStemGod + ')의 영향으로 표현하고 정리하는 힘에 불이 붙습니다. 미뤄 둔 계획을 작게 쪼개 실행하면 눈에 보이는 결과가 따릅니다.'
+    },
+    {
+      label: '건강 · 컨디션',
+      score: clamp(healthBase + (els.water >= 2 ? 6 : 0)),
+      bar: '#C85A32',
+      desc: (fireLoad + earthLoad >= 4)
+        ? '2027년 丁未의 따뜻하고 마른 기운이 더해져 피로·열감·수면 부족이 오기 쉽습니다. 수분 섭취와 규칙적인 저녁 휴식을 1순위로 두세요.'
+        : '계절이 바뀔 때 체력 리듬이 흔들리지 않도록 가벼운 산책과 충분한 수면으로 기본 컨디션을 지켜 주면 무난합니다.'
+    }
+  ];
+
+  // 2027 (丁未年) solar months (절기 기준 2월 壬寅 ~ 다음해 1월 癸丑)
+  const months = [
+    { m: '1월(양력)', gan: '辛', zhi: '丑', season: '겨울 끝', tip: '연초 지출과 일정을 정리하며 차분히 숨을 고르는 달' },
+    { m: '2월', gan: '壬', zhi: '寅', season: '초봄', tip: '새 흐름이 열리는 시기, 가볍게 방향을 잡고 움직여 보세요' },
+    { m: '3월', gan: '癸', zhi: '卯', season: '한봄', tip: '감각과 소통이 살아나니 가까운 사람과 대화를 늘려 보세요' },
+    { m: '4월', gan: '甲', zhi: '辰', season: '늦봄', tip: '할 일이 겹치기 쉬우니 완벽주의를 덜고 우선순위만 챙기세요' },
+    { m: '5월', gan: '乙', zhi: '巳', season: '초여름', tip: '열기와 활동량이 오르므로 체력 안배와 수분 관리가 핵심입니다' },
+    { m: '6월', gan: '丙', zhi: '午', season: '한여름', tip: '기운이 가장 뜨거운 달, 중요한 결정은 하루 미뤄도 늦지 않습니다' },
+    { m: '7월', gan: '丁', zhi: '未', season: '늦여름', tip: '해의 기운이 겹쳐 예민해지기 쉬우니 휴식과 말조심을 먼저 챙기세요' },
+    { m: '8월', gan: '戊', zhi: '申', season: '초가을', tip: '분위기가 한결 시원해지며 밀린 일을 정돈하기 좋은 달입니다' },
+    { m: '9월', gan: '己', zhi: '酉', season: '한가을', tip: '실속을 다듬고 꼼꼼하게 마무리할수록 마음이 편안해집니다' },
+    { m: '10월', gan: '庚', zhi: '戌', season: '늦가을', tip: '무리한 확장보다 지금 가진 리듬을 단단히 지키는 편이 유리합니다' },
+    { m: '11월', gan: '辛', zhi: '亥', season: '초겨울', tip: '긴장이 풀리며 회복하는 흐름, 조용한 취미와 수면을 챙겨 보세요' },
+    { m: '12월', gan: '壬', zhi: '子', season: '한겨울', tip: '한 해를 차분히 돌아보고 다음 해를 준비하기 좋은 정리의 달입니다' }
+  ];
+
+  const monthRows = months.map(mo => {
+    const tG = getTenGod(ds, mo.gan);
+    const tZ = getTenGod(ds, BRANCH_MAIN_STEM[mo.zhi]);
+    const tags = [];
+    if (gwiinList.includes(mo.zhi)) tags.push('귀인');
+    if (CLASH[db] === mo.zhi) tags.push('충');
+    else if (COMB[db] === mo.zhi) tags.push('합');
+    if (WONJIN[db] === mo.zhi) tags.push('원진');
+    const tagHtml = tags.map(t => `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${t === '귀인' || t === '합' ? 'bg-[#E8F3EE] text-[#2D6A4F]' : 'bg-[#FAF0E8] text-[#8A5A1A]'}">${t}</span>`).join(' ');
+    return `
+      <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-2.5 flex items-start justify-between gap-2 text-xs">
+        <div class="space-y-0.5 min-w-0">
+          <div class="font-bold text-[#1F2421]">${mo.m} · ${mo.gan}${mo.zhi}월 <span class="font-normal text-[11px] text-[#666E68]">(${tG}·${tZ})</span></div>
+          <div class="text-[11px] text-[#48504B] leading-snug">${mo.tip}</div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0 pt-0.5">${tagHtml}</div>
+      </div>`;
+  }).join('');
+
+  const lowEl = chart.lowEl || 'water';
+  const luckyTips = {
+    wood: ['아침 햇살 받으며 짧은 숲길·공원 산책하기', '올리브·초록 계열 소품이나 식물 가까이 두기', '미뤄 둔 배움을 하루 10분만 작게 시작하기'],
+    fire: ['낮 시간 창가에서 햇볕 쬐며 기분 환기하기', '답답한 감정은 혼자 삼키지 말고 따뜻하게 표현하기', '저녁 공간을 은은하고 밝은 조명으로 정돈하기'],
+    earth: ['식사·취침 시간을 일정하게 맞추어 생활 리듬 고정하기', '하루 끝에 머릿속 생각을 노트에 3줄만 적고 덮기', '베이지·웜그레이 톤으로 집 안 시선을 차분하게 정리하기'],
+    metal: ['안 쓰는 물건이나 복잡한 일정 하나씩 가볍게 비우기', '결정이 필요할 때 기준을 3가지로 단순화하기', '화이트·실버 톤의 깔끔한 정돈 루틴 유지하기'],
+    water: ['미지근한 물 자주 마시고 취침 전 따뜻한 휴식 갖기', '밤늦게 중요한 대화·메시지는 다음 날 아침으로 미루기', '네이비·차콜 톤 소품과 조용한 독서로 열 식히기']
+  };
+  const tips = luckyTips[lowEl] || luckyTips.water;
+
+  const badgeHtml = badgeTags.map(t => `<span class="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-bold">${t}</span>`).join(' ');
+
+  return `
+    <div id="v27-fortune-card" class="bg-white rounded-2xl border border-[#E8E2D8] overflow-hidden shadow-sm">
+      <div class="bg-[#2D6A4F] text-white p-4 sm:p-5 space-y-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-[11px] font-bold opacity-90">2027년 정미(丁未)년 · 신년운세</span>
+          <div class="flex items-center gap-1 flex-wrap">${badgeHtml}</div>
+        </div>
+        <h3 class="text-base sm:text-lg font-bold leading-snug">${escapeAttr(chart.name)}님의 2027년: ${headline}</h3>
+        <p class="text-xs opacity-90 leading-relaxed">일간 <b>${ds}</b> 기준 천간 <b>丁(${yStemGod})</b> · 지지 <b>未(${yBranchGod})</b>의 해입니다.${isGwiin ? ' 원국 기준 천을귀인이 겹쳐 어려울 때 돕는 손길이 따르기 좋습니다.' : ''}</p>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${scores.map(sc => `
+            <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-[#1F2421]">${sc.label}</span>
+                <span class="font-bold text-[#2D6A4F]">${sc.score}점</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-[#E8E2D8] overflow-hidden">
+                <div class="h-full rounded-full" style="width:${sc.score}%;background:${sc.bar};"></div>
+              </div>
+              <p class="text-[11px] text-[#48504B] leading-relaxed">${sc.desc}</p>
+            </div>
+          `).join('')}
+        </div>
+
+        <details class="rounded-xl border border-[#E8E2D8] bg-white overflow-hidden">
+          <summary class="px-3.5 py-2.5 bg-[#FAF8F3] cursor-pointer text-xs font-bold text-[#1F2421] flex items-center justify-between">
+            <span>2027년 1~12월 월별 흐름 펼쳐보기</span>
+            <span class="text-[11px] font-semibold text-[#2D6A4F]">절기 기준</span>
+          </summary>
+          <div class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">${monthRows}</div>
+        </details>
+
+        <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3.5 space-y-1.5">
+          <div class="text-xs font-bold text-[#2D6A4F]">2027년 실전 개운법 3가지 (${EL_NAME[lowEl]} 보완 중심)</div>
+          <ul class="space-y-1 text-xs text-[#343B37] leading-relaxed">
+            ${tips.map((t, i) => `<li><b>${i + 1}.</b> ${t}</li>`).join('')}
+          </ul>
+          <p class="text-[10px] text-[#666E68] pt-1">※ 전통 명리 풀이를 일상 리듬으로 풀어낸 참고 가이드입니다.</p>
+        </div>
+      </div>
     </div>
   `;
 }
