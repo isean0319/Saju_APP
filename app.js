@@ -35,6 +35,240 @@
       return note;
     }
 
+    function buildTodayFortuneHTML(iljin) {
+      const { profile, selfChart, spouseChart, childChart, commonBranches } = getActiveFamilyData();
+      const sInfo = CHAR_INFO[iljin.stem] || { img: iljin.stem, ko: iljin.stem, el: 'wood' };
+      const bInfo = CHAR_INFO[iljin.branch] || { img: iljin.branch, ko: iljin.branch, el: 'wood' };
+      const ds = selfChart.dayStem;
+      const db = selfChart.dayBranch;
+      const lowEl = selfChart.lowEl || 'water';
+      const sEl = STEM_EL[iljin.stem] || 'wood';
+      const bEl = BRANCH_EL[iljin.branch] || 'wood';
+
+      const sGod = (ds && iljin.stem) ? getTenGod(ds, iljin.stem) : '';
+      const bMain = BRANCH_MAIN_STEM[iljin.branch];
+      const bGod = (ds && bMain) ? getTenGod(ds, bMain) : '';
+
+      const gwiinList = CHEON_EUL_MAP[ds] || [];
+      const isGwiin = gwiinList.includes(iljin.branch);
+      const isYukhap = !!(db && pairKey(db, iljin.branch, BRANCH_YUKHAP));
+      const isBanhap = !!(db && pairKey(db, iljin.branch, BRANCH_BANHAP));
+      const isChung = !!(db && pairIn(db, iljin.branch, BRANCH_CHUNG));
+      const isWonjin = !!(db && pairIn(db, iljin.branch, BRANCH_WONJIN));
+      const isSameStem = iljin.stem === ds;
+      const isSameBranch = iljin.branch === db;
+      const isCommonBranch = !!(commonBranches && commonBranches.includes(iljin.branch));
+      const hasLowEl = (sEl === lowEl || bEl === lowEl);
+
+      const tags = [];
+      if (isGwiin) tags.push({ label: '천을귀인', good: true });
+      if (isYukhap) tags.push({ label: '일지 육합', good: true });
+      else if (isBanhap) tags.push({ label: '일지 반합', good: true });
+      if (hasLowEl) tags.push({ label: `${EL_NAME[lowEl]} 보완`, good: true });
+      if (isSameStem) tags.push({ label: '일간 동주', good: true });
+      if (isCommonBranch) tags.push({ label: '공통 지지', good: false });
+      if (isChung) tags.push({ label: '일지 충', good: false });
+      if (isWonjin) tags.push({ label: '일지 원진', good: false });
+
+      const godHeadline = {
+        '비견': '내 속도를 지키며 차분히 중심을 잡는 날',
+        '겁재': '주변 흐름을 살피며 선택과 집중을 챙기는 날',
+        '식신': '소소한 즐거움과 표현력이 편안하게 열리는 날',
+        '상관': '묵혀 둔 생각과 감각을 가볍게 꺼내기 좋은 날',
+        '편재': '움직임이 경쾌하고 새로운 실마리가 보이는 날',
+        '정재': '일상의 균형과 현실적인 정리가 잘 맞는 날',
+        '편관': '한 박자 늦추면 오히려 단단해지는 정리의 날',
+        '정관': '질서와 약속을 차근차근 챙기기 편안한 날',
+        '편인': '조용한 관찰과 짧은 공부가 깊이 남는 날',
+        '정인': '따뜻한 배려와 든든한 도움이 어울리는 날'
+      };
+      const headline = godHeadline[sGod] || '마음을 천천히 고르며 하루를 여는 날';
+
+      const clamp = (n) => Math.max(62, Math.min(95, Math.round(n)));
+      const workBase = ['정관', '정인', '식신', '편인', '비견'].includes(sGod) ? 84 : (['상관', '편재', '정재'].includes(sGod) ? 81 : 76);
+      const relBase = isGwiin ? 88 : (isYukhap ? 86 : (isBanhap ? 83 : (isChung ? 69 : (isWonjin ? 71 : 78))));
+      const restBase = hasLowEl ? 85 : (isChung || isWonjin ? 70 : (isSameBranch ? 77 : 79));
+
+      const workScore = clamp(workBase + (hasLowEl ? 4 : 0) + (isGwiin ? 3 : 0) - (isChung ? 4 : 0));
+      const relScore = clamp(relBase + (isCommonBranch ? 2 : 0) - (isWonjin ? 2 : 0));
+      const restScore = clamp(restBase + (isGwiin ? 3 : 0) + (sEl === bEl ? 2 : 0));
+      const totalScore = clamp((workScore + relScore + restScore) / 3);
+
+      const workDesc = {
+        '비견': '혼자 집중하는 짧은 시간에 효율이 잘 오릅니다. 할 일을 2~3개로 줄이면 훨씬 가볍습니다.',
+        '겁재': '주변 속도에 휩쓸리기 쉬우니 오늘 꼭 끝낼 한 가지만 먼저 챙겨 보세요.',
+        '식신': '억지로 밀어붙이기보다 즐겁게 손이 가는 일부터 시작하면 흐름이 부드럽습니다.',
+        '상관': '아이디어를 메모하고 표현하기 좋은 날입니다. 중요한 전송 전에는 한 번만 다시 읽어 보세요.',
+        '편재': '가벼운 정리·이동·새 정보 탐색에 잘 어울립니다. 큰 결정은 하루 정도 여유를 두어도 좋습니다.',
+        '정재': '미뤄 둔 생활 정리나 지출·일정 점검을 차분히 마무리하기 딱 좋은 날입니다.',
+        '편관': '부담되는 일은 잘게 쪼개 하나씩 처리하면 긴장이 훨씬 쉽게 풀립니다.',
+        '정관': '차례대로 챙기고 약속 시간을 지킬수록 신뢰와 안정감이 편안하게 쌓입니다.',
+        '편인': '익숙한 공부에 새로운 관점을 더해 보기 좋은 날입니다. 조용한 환경이 집중에 도움이 됩니다.',
+        '정인': '기초를 다시 보거나 도움을 주고받기 좋습니다. 혼자 끌어안지 말고 가볍게 물어보세요.'
+      }[sGod] || '서두르지 않고 눈앞의 한 가지부터 차근차근 정리하기 좋은 날입니다.';
+
+      const relDesc = isGwiin
+        ? '천을귀인이 머문 날이라 따뜻한 배려와 반가운 대화가 자연스럽게 이어지기 쉽습니다.'
+        : isYukhap || isBanhap
+          ? '마음을 맞추기 편안한 기운입니다. 먼저 안부 한마디 건네 보면 분위기가 한결 부드러워집니다.'
+          : isChung
+            ? '생각이나 일정의 온도 차가 생기기 쉬우니, 중요한 대화는 한 박자 쉬어 천천히 나눠 보세요.'
+            : isWonjin
+              ? '사소한 말투가 길게 남기 쉬운 날입니다. 서운한 점은 짧고 부드럽게 풀면 금방 가벼워집니다.'
+              : isCommonBranch
+                ? '가까운 사람과 공통 글자가 겹친 날이라 서로의 피로와 컨디션을 먼저 챙기면 편안합니다.'
+                : '크게 애쓰지 않아도 무난하게 어울리는 흐름입니다. 가벼운 칭찬이나 고마움을 표현해 보세요.';
+
+      const restDesc = hasLowEl
+        ? `내 원국에 적은 ${EL_NAME[lowEl]} 기운이 오늘 자연스럽게 보태집니다. 몸과 마음이 한결 덜 뻑뻑할 수 있어요.`
+        : isChung || isWonjin
+          ? '감정 소모나 피로가 쌓이기 쉬운 날이니, 저녁에는 자극을 줄이고 일찍 쉬어 가는 편이 좋습니다.'
+          : '큰 무리 없이 리듬을 지키기 좋은 날입니다. 식사 사이 물 한 잔과 짧은 스트레칭을 챙겨 보세요.';
+
+      const luckyMap = {
+        wood: {
+          color: '올리브 · 세이지 그린',
+          time: '오전 7~9시 (아침 산책·환기)',
+          habit: '창문 열고 크게 숨 고른 뒤 오늘의 책갈피 문장 1줄 읽기'
+        },
+        fire: {
+          color: '웜 코랄 · 테라코타',
+          time: '오전 11시~오후 1시 (햇살 휴식)',
+          habit: '고마웠던 일이나 기분 좋은 기억을 짧게 한 줄 메모하기'
+        },
+        earth: {
+          color: '오트밀 · 베이지',
+          time: '오후 2~4시 (리듬 정돈)',
+          habit: '책상이나 가방 속 물건 하나만 제자리에 깔끔하게 두기'
+        },
+        metal: {
+          color: '아이보리 · 라이트 실버',
+          time: '오후 5~7시 (하루 마무리)',
+          habit: '안 보는 탭·알림을 가볍게 정리하고 머릿속 비우기'
+        },
+        water: {
+          color: '딥 네이비 · 슬레이트 블루',
+          time: '오후 9~11시 (조용한 이완)',
+          habit: '따뜻한 물이나 차 한 잔 마시며 화면에서 10분 떨어지기'
+        }
+      };
+      const lucky = luckyMap[lowEl] || luckyMap.water;
+
+      const familyNotes = [];
+      const checkMember = (label, ch) => {
+        if (!ch || !ch.dayStem || !ch.dayBranch) return;
+        const mg = CHEON_EUL_MAP[ch.dayStem] || [];
+        if (mg.includes(iljin.branch)) {
+          familyNotes.push(`${escapeAttr(label)}: 천을귀인 날이라 편안하고 든든한 흐름이에요.`);
+        } else if (pairKey(ch.dayBranch, iljin.branch, BRANCH_YUKHAP)) {
+          familyNotes.push(`${escapeAttr(label)}: 일지 육합으로 호흡이 잘 맞는 날이에요.`);
+        } else if (pairIn(ch.dayBranch, iljin.branch, BRANCH_CHUNG)) {
+          familyNotes.push(`${escapeAttr(label)}: 일정·컨디션에 여유를 조금 더 두면 좋아요.`);
+        } else if (STEM_EL[iljin.stem] === ch.lowEl || BRANCH_EL[iljin.branch] === ch.lowEl) {
+          familyNotes.push(`${escapeAttr(label)}: 적은 ${EL_NAME[ch.lowEl]} 기운이 자연스럽게 채워져요.`);
+        }
+      };
+      if (spouseChart) checkMember(spouseChart.name || '배우자', spouseChart);
+      const extraChildren = Array.isArray(profile.children) ? profile.children : [];
+      if (extraChildren.length > 0) {
+        extraChildren.forEach((c, idx) => {
+          if (c && c.enabled && c.date) {
+            const cc = calculateSajuFromSolar({
+              name: c.name || `자녀${idx + 1}`,
+              date: c.date,
+              time: c.time || '12:00',
+              timeUnknown: c.timeUnknown !== undefined ? !!c.timeUnknown : true,
+              seoulOffset: true
+            }, []);
+            checkMember(cc.name || `자녀${idx + 1}`, cc);
+          }
+        });
+      } else if (childChart) {
+        checkMember(childChart.name || '자녀', childChart);
+      }
+
+      const tagHtml = tags.slice(0, 4).map(t =>
+        `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.good ? 'bg-white/20 text-white' : 'bg-[#FFF0E6] text-[#9E3F24]'}">${t.label}</span>`
+      ).join('');
+
+      const scoreCards = [
+        { label: '총운 흐름', score: totalScore, bar: '#2D6A4F', desc: `일간 ${ds} 기준 ${sGod}·${bGod} 기운이 어우러지는 하루입니다.` },
+        { label: '일 · 집중', score: workScore, bar: '#2E5B88', desc: workDesc },
+        { label: '관계 · 대화', score: relScore, bar: '#C6922B', desc: relDesc },
+        { label: '컨디션 · 휴식', score: restScore, bar: '#C85A32', desc: restDesc }
+      ];
+
+      return `
+        <article id="today-fortune-card" class="bg-white rounded-2xl border border-[#E8E2D8] overflow-hidden shadow-sm">
+          <div class="bg-[#2D6A4F] text-white p-4 sm:p-5 space-y-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="w-6 h-6 rounded-full bg-white/20 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+              <h3 class="text-sm sm:text-base font-bold">오늘의 운세</h3>
+              <span class="text-[11px] font-semibold bg-white/15 px-2 py-0.5 rounded-full ml-auto">${escapeAttr(iljin.full)}</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap pt-0.5">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#FAF8F3] text-[#1F2421] text-xs font-bold">
+                <span class="hanja">${iljin.stem}${iljin.branch}</span>
+                <span class="text-[10px] font-medium text-[#4A524C]">${sGod}${bGod ? '·' + bGod : ''}</span>
+              </span>
+              ${tagHtml}
+            </div>
+            <div class="text-sm sm:text-base font-bold leading-snug pt-0.5">${escapeAttr(selfChart.name)}님의 오늘: ${headline}</div>
+          </div>
+
+          <div class="p-4 sm:p-5 space-y-3.5">
+            <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed text-[#2C332E]">
+              <span class="font-bold text-[#2D6A4F]">오늘 일진 포인트 · </span>${buildIljinTip(iljin)}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${scoreCards.map(sc => `
+                <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 space-y-1.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-[#1F2421]">${sc.label}</span>
+                    <span class="font-bold" style="color:${sc.bar};">${sc.score}점</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-[#E8E2D8] overflow-hidden">
+                    <div class="h-full rounded-full" style="width:${sc.score}%;background:${sc.bar};"></div>
+                  </div>
+                  <p class="text-[11px] text-[#48504B] leading-relaxed">${sc.desc}</p>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="rounded-xl bg-[#E8F3EE] border border-[#B7DEC9] p-3.5 space-y-2">
+              <div class="text-xs font-bold text-[#1E563E]">오늘의 작은 행운 포인트 (${EL_NAME[lowEl]} 보완 중심)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] leading-relaxed text-[#2C332E]">
+                <div class="rounded-lg bg-white border border-[#B7DEC9] px-2.5 py-2">
+                  <div class="text-[10px] font-bold text-[#2D6A4F]">어울리는 색</div>
+                  <div class="font-medium mt-0.5">${lucky.color}</div>
+                </div>
+                <div class="rounded-lg bg-white border border-[#B7DEC9] px-2.5 py-2">
+                  <div class="text-[10px] font-bold text-[#2D6A4F]">추천 시간대</div>
+                  <div class="font-medium mt-0.5">${lucky.time}</div>
+                </div>
+                <div class="rounded-lg bg-white border border-[#B7DEC9] px-2.5 py-2">
+                  <div class="text-[10px] font-bold text-[#2D6A4F]">오늘의 10분 습관</div>
+                  <div class="font-medium mt-0.5">${lucky.habit}</div>
+                </div>
+              </div>
+            </div>
+
+            ${familyNotes.length ? `
+              <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] px-3.5 py-2.5 space-y-1">
+                <div class="text-[11px] font-bold text-[#666E68]">함께 보는 가족 한 줄</div>
+                <ul class="space-y-0.5 text-[11px] text-[#343B37] leading-relaxed">
+                  ${familyNotes.map(fn => `<li>· ${fn}</li>`).join('')}
+                </ul>
+              </div>
+            ` : ''}
+
+            <p class="text-[10px] text-[#666E68] text-right">※ 전통 명리 일진 풀이를 일상 리듬으로 풀어낸 참고 가이드입니다.</p>
+          </div>
+        </article>
+      `;
+    }
+
     function buildPersonalizedLesson(lesson, familyData) {
       const { profile, selfChart, spouseChart, childChart, commonBranches } = familyData;
       const dInfo = CHAR_INFO[selfChart.dayStem];
@@ -1239,14 +1473,7 @@
         </article>
 
         <!-- Step 3 -->
-        <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 shadow-sm space-y-2">
-          <div class="flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-[#C84B31] text-white text-xs font-bold flex items-center justify-center">3</span>
-            <h3 class="text-sm sm:text-base font-bold">오늘 날짜 일진 포인트</h3>
-            <span class="ml-auto text-[11px] font-semibold text-[#C84B31]">${iljin.full}</span>
-          </div>
-          <p class="text-sm leading-relaxed text-[#2C332E]">${buildIljinTip(iljin)}</p>
-        </article>
+        ${buildTodayFortuneHTML(iljin)}
 
         <!-- Step 4 -->
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 shadow-sm space-y-3">
