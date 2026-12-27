@@ -2590,7 +2590,7 @@
 
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-[#2D6A4F]">① 두 사람 오행 합산 밸런스</h3>
+            <h3 class="text-sm font-bold text-[#2D6A4F]">두 사람 오행 합산 밸런스</h3>
             <span class="text-[11px] text-[#666E68]">총 ${bal.grand}글자 · ${bal.zeroEls.length === 0 ? '오행 완비' : `${bal.zeroEls.length}개 여백`}</span>
           </div>
           <div class="space-y-2">${bal.barsHtml}</div>
@@ -2600,7 +2600,7 @@
         </article>
 
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
-          <h3 class="text-sm font-bold text-[#2D6A4F]">② 핵심 기둥 1:1 교차 연결</h3>
+          <h3 class="text-sm font-bold text-[#2D6A4F]">핵심 기둥 1:1 교차 연결</h3>
           <div class="space-y-2">
             ${cross.keyPairs.map(kp => `
               <div class="rounded-xl border p-3 text-xs leading-relaxed ${kp.isGood ? 'bg-[#E8F3EE] border-[#B7DEC9] text-[#1E563E]' : 'bg-[#FAF8F3] border-[#E8E2D8] text-[#48504B]'}">
@@ -2614,7 +2614,7 @@
         </article>
 
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
-          <h3 class="text-sm font-bold text-[#2D6A4F]">③ 서로를 바라보는 십성 · 일상 리듬</h3>
+          <h3 class="text-sm font-bold text-[#2D6A4F]">서로를 바라보는 십성 · 일상 리듬</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs leading-relaxed">
             <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 space-y-1 text-[#48504B]">
               <div class="font-bold text-[#1F2421]">${escapeAttr(selfChart.name)}님 → ${escapeAttr(spouseChart.name)}님</div>
@@ -2766,7 +2766,7 @@
 
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-[#2D6A4F]">① 세 가족 오행 합산 밸런스</h3>
+            <h3 class="text-sm font-bold text-[#2D6A4F]">세 가족 오행 합산 밸런스</h3>
             <span class="text-[11px] text-[#666E68]">총 ${bal.grand}글자 · ${bal.zeroEls.length === 0 ? '오행 완비' : `${bal.zeroEls.length}개 여백`}</span>
           </div>
           <div class="space-y-2">${bal.barsHtml}</div>
@@ -2776,14 +2776,14 @@
         </article>
 
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-2.5">
-          <h3 class="text-sm font-bold text-[#2D6A4F]">② 3각 상호 교차 연결</h3>
+          <h3 class="text-sm font-bold text-[#2D6A4F]">3각 상호 교차 연결</h3>
           ${pairCard(`${escapeAttr(selfChart.name)} ↔ ${escapeAttr(spouseChart.name)}`, selfChart, spouseChart, pairAB)}
           ${pairCard(`${escapeAttr(selfChart.name)} ↔ ${escapeAttr(childChart.name)}`, selfChart, childChart, pairAC)}
           ${pairCard(`${escapeAttr(spouseChart.name)} ↔ ${escapeAttr(childChart.name)}`, spouseChart, childChart, pairBC)}
         </article>
 
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-2.5">
-          <h3 class="text-sm font-bold text-[#2D6A4F]">③ 세 가족이 함께 챙기는 균형 리듬</h3>
+          <h3 class="text-sm font-bold text-[#2D6A4F]">세 가족이 함께 챙기는 균형 리듬</h3>
           <div class="rounded-xl bg-[#E8F3EE] border border-[#B7DEC9] p-3.5 text-xs leading-relaxed text-[#1E563E] space-y-1">
             <div class="font-bold">우리 가족 공통 추천 · ${famPack.title}</div>
             <div><strong>공간:</strong> ${famPack.space}</div>
@@ -3078,7 +3078,7 @@
             </div>` : ''}
         </div>
 
-        <!-- ① 총평 -->
+        <!-- 총평 -->
 ${reportSelectedPerson === 'tri' && childChart ? (
   isMultiChild
     ? `<div class="flex flex-wrap gap-1.5 bg-white rounded-2xl border border-[#E8E2D8] p-2.5">
@@ -3139,7 +3139,7 @@ ${reportSelectedPerson === 'tri' && childChart ? (
           </div>
         </article>
 
-        <!-- ② 십성 에너지 -->
+        <!-- 십성 에너지 -->
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-[#2D6A4F]">십성(十星) 성향과 일상 에너지</h3>
@@ -3157,7 +3157,7 @@ ${reportSelectedPerson === 'tri' && childChart ? (
           </p>
         </article>
 
-        <!-- ③ 합·충·형·파·해·원진 & 신살 -->
+        <!-- 합·충·형·파·해·원진 & 신살 -->
         <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>합·충·원진 (기둥 간 연결) · 귀인·신살</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3 border-t border-[#E8E2D8] mt-2">
           <div class="space-y-2">
             <div class="text-[11px] font-bold text-[#666E68]">합·충·형·파·해·원진 (한눈에 연결도)</div>
@@ -3207,7 +3207,7 @@ ${reportSelectedPerson === 'tri' && childChart ? (
           <div class="text-[11px] text-[#666E68]">· 월지 ${chart.monthBranch} 속 숨은 글자(지장간): <strong class="hanja text-[#1F2421]">${JIJANGGAN[chart.monthBranch] || '-'}</strong></div>
         </div></details>
 
-        <!-- ④ 연운 & 12개월 월운 -->
+        <!-- 연운 & 12개월 월운 -->
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-[#2D6A4F]">${activeYr.year}년(${activeYr.yg.stem}${activeYr.yg.branch}년) 흐름과 12개월 월운</h3>
@@ -3244,7 +3244,7 @@ ${reportSelectedPerson === 'tri' && childChart ? (
           <p class="text-[11px] text-[#666E68] leading-relaxed">대운수는 태양 황경 기반 실제 절입 시각과 출생 시각 차이(${daewun.diffDays}일)를 ‘3일=1년(1일=4개월)’로 환산한 값입니다. 버림·반올림·올림 등 학파별 기준에 따라 정수 표기 나이는 ±1년 안팎 차이가 날 수 있습니다.</p>
         </div></details>` : ''}
 
-        <!-- ⑤ 이름 × 사주 통합 -->
+        <!-- 이름 × 사주 통합 -->
         <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>한자 이름 × 사주 균형</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3 border-t border-[#E8E2D8] mt-2">
           ${nameBlock}
         </div></details>
@@ -3343,16 +3343,31 @@ ${reportSelectedPerson === 'tri' && childChart ? (
               `핵심 교차: ${pair.keyPairs.slice(0, 3).map(kp => `${kp.title} ${kp.ganjiA}↔${kp.ganjiB} (${kp.badge})`).join(' / ')}`,
               `보완 팁: ${selfChart.name}님 ${EL_NAME[selfChart.lowEl]} · ${spouseChart.name}님 ${EL_NAME[spouseChart.lowEl]} 채워 주기`
             ].join('\n');
-          } else if (reportSelectedPerson === 'tri' && spouseChart && childChart) {
-            const totals = EL_ORDER.reduce((acc, el) => { acc[el] = (selfChart.elements[el] || 0) + (spouseChart.elements[el] || 0) + (childChart.elements[el] || 0); return acc; }, {});
+          } else if (reportSelectedPerson === 'tri' && childChart) {
+            const targetKids = (isMultiChild && reportMultiChildIdx === 'all') ? childCharts : [childCharts[Number(reportMultiChildIdx)] || childChart];
+            const familyList = [selfChart, ...(spouseChart ? [spouseChart] : []), ...targetKids];
+            const totals = EL_ORDER.reduce((acc, el) => {
+              acc[el] = familyList.reduce((sum, c) => sum + (c.elements[el] || 0), 0);
+              return acc;
+            }, {});
             const lowEl = EL_ORDER.reduce((a, b) => (totals[b] < totals[a] ? b : a), 'wood');
             const highEl = EL_ORDER.reduce((a, b) => (totals[b] > totals[a] ? b : a), 'wood');
-            text = [
-              `[${selfChart.name} · ${spouseChart.name} · ${childChart.name} 세 가족 궁합 총람]`,
+            const titleLabel = targetKids.length >= 2 ? `우리 가족 궁합 총람 (${familyList.length}명)` : '세 가족 궁합 총람';
+            const lines = [
+              `[${familyList.map(c => c.name).join(' · ')} ${titleLabel}]`,
               `합산 오행: ${EL_ORDER.map(el => `${EL_NAME[el]}${totals[el]}`).join(' · ')}`,
               `가장 든든한 기운: ${EL_NAME[highEl]} / 함께 채울 기운: ${EL_NAME[lowEl]}`,
-              `가족 구성원: ${selfChart.name}(${selfChart.dayStem}일간) · ${spouseChart.name}(${spouseChart.dayStem}일간) · ${childChart.name}(${childChart.dayStem}일간${childChart.timeUnknown ? ', 출생시간 미입력' : ''})`
-            ].join('\n');
+              `구성원: ${familyList.map(c => `${c.name}(${c.dayStem}일간${c.timeUnknown ? ', 시간 미입력' : ''})`).join(' · ')}`
+            ];
+            if (targetKids.length >= 2) {
+              for (let i = 0; i < targetKids.length; i++) {
+                for (let j = i + 1; j < targetKids.length; j++) {
+                  const sib = analyzePairCross(targetKids[i], targetKids[j]);
+                  lines.push(`형제·자매 (${targetKids[i].name} ↔ ${targetKids[j].name}): 공통 지지 ${sib.sharedBranches.length ? sib.sharedBranches.join('·') : '서로 다른 결 보완'}`);
+                }
+              }
+            }
+            text = lines.join('\n');
           } else {
             const validPillars = orderedPillars.filter(p => p.stem && p.branch);
             text = [
@@ -3631,7 +3646,8 @@ ${reportSelectedPerson === 'tri' && childChart ? (
       if (typeof updateHanjaPreview === 'function') updateHanjaPreview('pf-child');
       pfExtraChildren = allKids.slice(1).map(x => ({
         name: x.name || '', hanjaName: x.hanjaName || '', sub: x.sub || '',
-        date: x.date || '', time: x.time || '12:00',
+        date: x.date || '', cal: x.cal || 'solar', birthCity: x.birthCity || 'seoul',
+        time: x.time || '12:00',
         timeUnknown: x.timeUnknown !== undefined ? !!x.timeUnknown : true,
         memo: x.memo || ''
       }));
@@ -3843,7 +3859,9 @@ ${reportSelectedPerson === 'tri' && childChart ? (
           ...getCalMeta('ob-spouse-date'),
           time: obSpouseTime.value || '12:00',
           timeUnknown: obSpouseTimeUnknown.checked,
-          seoulOffset: document.getElementById('ob-spouse-seoul').checked
+          seoulOffset: document.getElementById('ob-spouse-seoul').checked && (document.getElementById('ob-spouse-city')?.value !== 'none'),
+          birthCity: document.getElementById('ob-spouse-city')?.value || 'seoul',
+          birthLon: getBirthCityInfo(document.getElementById('ob-spouse-city')?.value || 'seoul').lon
         },
         child: {
           enabled: obChildEnabled.checked && !!document.getElementById('ob-child-date').value,
@@ -4245,6 +4263,28 @@ ${reportSelectedPerson === 'tri' && childChart ? (
                 <span>출생 시각 모름 / 예정일</span>
               </label>
             </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="block min-w-0 text-xs font-semibold text-[#48504B]">
+                달력
+                <select id="${pfx}-cal" data-xc-field="${mode}|${idx}|cal" class="mt-1 w-full px-2.5 py-2 rounded-xl ${bg} border border-[#E8E2D8] outline-none focus:border-[#2D6A4F]">
+                  <option value="solar" ${(ch.cal || 'solar') === 'solar' ? 'selected' : ''}>양력</option>
+                  <option value="lunar" ${ch.cal === 'lunar' ? 'selected' : ''}>음력</option>
+                </select>
+              </label>
+              <label class="block min-w-0 text-xs font-semibold text-[#48504B]">
+                출생 도시
+                <select id="${pfx}-city" data-xc-field="${mode}|${idx}|birthCity" class="mt-1 w-full px-2.5 py-2 rounded-xl ${bg} border border-[#E8E2D8] outline-none focus:border-[#2D6A4F]">
+                  <option value="seoul" ${(ch.birthCity || 'seoul') === 'seoul' ? 'selected' : ''}>서울 · 경기</option>
+                  <option value="busan" ${ch.birthCity === 'busan' ? 'selected' : ''}>부산 · 경남</option>
+                  <option value="daegu" ${ch.birthCity === 'daegu' ? 'selected' : ''}>대구 · 경북</option>
+                  <option value="daejeon" ${ch.birthCity === 'daejeon' ? 'selected' : ''}>대전 · 충청</option>
+                  <option value="gwangju" ${ch.birthCity === 'gwangju' ? 'selected' : ''}>광주 · 전라</option>
+                  <option value="incheon" ${ch.birthCity === 'incheon' ? 'selected' : ''}>인천</option>
+                  <option value="jeju" ${ch.birthCity === 'jeju' ? 'selected' : ''}>제주</option>
+                  <option value="none" ${ch.birthCity === 'none' ? 'selected' : ''}>보정 안 함</option>
+                </select>
+              </label>
+            </div>
           </div>`;
       }).join('');
       list.forEach((_, idx) => {
@@ -4264,7 +4304,10 @@ ${reportSelectedPerson === 'tri' && childChart ? (
         const time = (document.getElementById(pfx + '-time')?.value || ch.time || '12:00').trim();
         const timeUnknownEl = document.getElementById(pfx + '-time-unknown');
         const timeUnknown = timeUnknownEl ? !!timeUnknownEl.checked : (ch.timeUnknown !== false);
-        return { enabled: !!date, name: name || `${idx + 2}째`, hanjaName, sub, date, time, timeUnknown, memo };
+        const cal = (document.getElementById(pfx + '-cal')?.value || ch.cal || 'solar').trim();
+        const birthCity = (document.getElementById(pfx + '-city')?.value || ch.birthCity || 'seoul').trim();
+        const cityInfo = getBirthCityInfo(birthCity);
+        return { enabled: !!date, name: name || `${idx + 2}째`, hanjaName, sub, date, cal, time, timeUnknown, birthCity: cityInfo.key, birthLon: cityInfo.lon, seoulOffset: cityInfo.key !== 'none', memo };
       }).filter(c => c.enabled);
     }
 
@@ -4355,11 +4398,18 @@ ${reportSelectedPerson === 'tri' && childChart ? (
       }
       state.completed = (data.completed && typeof data.completed === 'object' && !Array.isArray(data.completed)) ? data.completed : {};
       state.quizAnswers = data.quizAnswers && typeof data.quizAnswers === 'object' ? data.quizAnswers : {};
+      const restoredChildren = Array.isArray(data.profile.children) && data.profile.children.length
+        ? data.profile.children.map(c => ({ ...DEFAULT_PROFILE.child, ...c }))
+        : (data.profile.child && data.profile.child.enabled && data.profile.child.date ? [{ ...DEFAULT_PROFILE.child, ...data.profile.child }] : []);
       state.profile = {
         self: { ...DEFAULT_PROFILE.self, ...data.profile.self },
         spouse: { ...DEFAULT_PROFILE.spouse, ...(data.profile.spouse || {}) },
-        child: { ...DEFAULT_PROFILE.child, ...(data.profile.child || {}) }
+        child: restoredChildren[0] ? { ...restoredChildren[0] } : { ...DEFAULT_PROFILE.child, ...(data.profile.child || {}) },
+        children: restoredChildren
       };
+      if (Array.isArray(data.savedProfiles) && data.savedProfiles.length) {
+        state.savedProfiles = data.savedProfiles;
+      }
       state.onboarded = data.onboarded !== false;
       if (typeof data.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.startDate)) {
         state.startDate = data.startDate;
