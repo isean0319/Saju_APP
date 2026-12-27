@@ -4192,6 +4192,571 @@ function jumpToLessonById(lessonId) {
   }
 }
 
+// v34: Universal 10-minute deep study routine module (all 143 lessons)
+const V34_BESPOKE_ROUTINE = {
+  'lv9-x1': {
+    question: '솔직하게 말했을 뿐인데, 왜 분위기가 갑자기 차가워졌을까?',
+    qaQ: '상관견관이 있으면 무조건 크게 싸우거나 나쁜 일만 생기나요?',
+    qaA: '아닙니다. 상관(표현·개성)과 정관(규칙·기준) 사이에 재성(현실 감각)이나 인성(차분한 경청)이 다리를 놓으면, 갈등 대신 불편한 점을 고치는 개선력으로 풀립니다.',
+    caseATitle: '부딪히기 쉬운 흐름',
+    caseADesc: '정관만 있는 원국에 세운 상관(丁)이 들어와 말투가 직설적으로 나가기 쉬운 때',
+    caseAKey: '중요한 말은 1시간만 묵혔다 보내기',
+    caseBTitle: '유연하게 풀리는 흐름',
+    caseBDesc: '상관과 정관 사이에 재성·인성이 완충재로 있어 대안과 타이밍을 맞추는 구조',
+    caseBKey: '상대 기준을 먼저 인정한 뒤 대안 제안하기',
+    practice: '오늘 솔직한 피드백이 떠오르면 3초 멈추고 바꿀 대안 한 줄로 바꿔 보기'
+  },
+  'lv4-x1': {
+    question: '부담이나 압박이 올 때, 내 실력으로 바꾸는 연결 고리는 무엇일까?',
+    qaQ: '관인상생과 살인상생은 무조건 좋은 구조인가요?',
+    qaA: '방향 자체는 매우 든든하지만, 인성이 지나치게 많으면 생각만 길어져 실행이 늦어질 수 있습니다. 배움과 휴식으로 힘을 채운 뒤 작은 행동으로 옮길 때 가장 빛납니다.',
+    caseATitle: '지치기 쉬운 흐름',
+    caseADesc: '관성(책임·기준)만 강하고 인성(휴식·배움)이 약해 혼자 다 짊어지려 할 때',
+    caseAKey: '완벽 기준을 80% 선으로 낮추고 쉬는 시간 확보',
+    caseBTitle: '힘으로 바뀌는 흐름',
+    caseBDesc: '책임(관성)을 공부·정리(인성)로 소화해 나(일간)의 중심으로 연결할 때',
+    caseBKey: '부담이 큰 일은 기준을 글로 적어 하나씩 처리하기',
+    practice: '오늘 해야 할 일 중 가장 무거운 한 가지를 종이에 3줄로 나눠 적어 보기'
+  },
+  'lv6-x1': {
+    question: '내 사주에 많거나 적은 오행보다, 실제로 균형을 잡아 주는 글자는 무엇일까?',
+    qaQ: '희신·기신은 평생 고정되어 절대 바뀌지 않나요?',
+    qaA: '원국의 큰 방향은 유지되지만, 대운·세운에서 어떤 기운이 과하게 들어오느냐에 따라 그해에 반가운 글자와 덜 반가운 글자의 체감이 달라질 수 있습니다.',
+    caseATitle: '단순 개수만 볼 때',
+    caseADesc: '오행 개수 중 0개인 글자만 무조건 좋다고 보고 채우려다 흐름이 어긋나는 경우',
+    caseAKey: '개수보다 계절(조후)과 강약을 먼저 확인하기',
+    caseBTitle: '희신·기신으로 볼 때',
+    caseBDesc: '내 원국에서 용신을 돕는 희신을 생활 습관·환경으로 부드럽게 보강하는 경우',
+    caseBKey: '부족한 기운은 작은 색상·루틴·휴식으로 가볍게 채우기',
+    practice: '내 사주 탭에서 1순위로 채우면 좋은 기운을 확인하고 오늘 습관 하나 정해 보기'
+  },
+  'lv1-1': {
+    question: '사주 8글자 중 어느 칸이 ‘지금의 나’이고 어느 칸이 ‘시간의 흐름’일까?',
+    qaQ: '만세력은 왼쪽부터 읽나요, 오른쪽부터 읽나요?',
+    qaA: '전통 만세력은 오른쪽(연주·초년)에서 왼쪽(시주·말년)으로 읽습니다. 주인공인 ‘나’는 항상 일주의 윗글자(일간)로 잡습니다.',
+    caseATitle: '흔히 헷갈리는 읽기',
+    caseADesc: '연주(띠)가 내 성격 전체를 결정한다고 생각하고 일간을 놓치는 경우',
+    caseAKey: '띠보다 일간과 태어난 달(월지)을 먼저 보기',
+    caseBTitle: '바른 4기둥 읽기',
+    caseBDesc: '일간(나) → 월지(계절) → 일지(가까운 관계) → 시주·연주 순으로 넓혀 읽기',
+    caseBKey: '네 기둥을 ‘뿌리·계절·나·미래’로 묶어 기억하기',
+    practice: '내 사주 4기둥을 오른쪽에서 왼쪽으로 천천히 소리 내어 한 번 읽어 보기'
+  },
+  'lv1-7': {
+    question: '음(陰)과 양(陽)은 좋음과 나쁨이 아니라 어떤 리듬의 차이일까?',
+    qaQ: '양은 긍정적이고 음은 부정적인 기운인가요?',
+    qaA: '전혀 아닙니다. 양은 낮·발산·시작의 리듬이고, 음은 밤·수렴·깊이의 리듬입니다. 낮만 있거나 밤만 있어서는 하루가 완성되지 않듯 둘 다 똑같이 필요합니다.',
+    caseATitle: '한쪽으로 쏠릴 때',
+    caseADesc: '양 기운이 강해 쉼 없이 달리기만 하거나, 음 기운이 강해 생각이 길어지기 쉬운 때',
+    caseAKey: '반대 리듬(휴식 또는 가벼운 활동)을 15분 섞어 주기',
+    caseBTitle: '균형이 맞을 때',
+    caseBDesc: '밖으로 펼치는 시간과 안에서 정리하는 시간이 자연스럽게 번갈아 오는 흐름',
+    caseBKey: '하루 중 활동과 정리의 비율을 가볍게 맞춰 보기',
+    practice: '오늘 내 하루가 발산(양)에 가까운지 충전(음)에 가까운지 한 단어로 적어 보기'
+  }
+};
+
+function cleanV35Topic(title) {
+  let t = String(title || '').split(':')[0].trim();
+  // Strip leading stage/order tags like "천간 ① ", "지지 ⑤ ", "12운성 ④ "
+  t = t.replace(/^(천간|지지|십성|12운성|신살|합충|기초|심화)\s*[①-⑳\d]+\s*/g, '');
+  // Strip parenthetical Hanja/English notes
+  t = t.replace(/\s*\([^)]*\)/g, '').trim();
+  // Trim trailing verbose suffixes for smoother Korean phrasing
+  t = t.replace(/\s*(기운의 성질과 계절 감각|한눈에 익히기|한눈에 보기|한눈에|총정리|체크리스트|구조|의 이해|이해|기본|비교)$/g, '').trim();
+  return t || String(title || '').split(':')[0].trim();
+}
+
+function getV34StageRoutine(lesson) {
+  if (V34_BESPOKE_ROUTINE[lesson.id]) return V34_BESPOKE_ROUTINE[lesson.id];
+  const lv = Number(lesson.level || 1);
+  const t = cleanV35Topic(lesson.title);
+  // Deterministic rotation index so consecutive lessons in the same stage show different Q&A/case cards
+  const sameLevel = LESSONS.filter(x => Number(x.level || 1) === lv);
+  const pos = Math.max(0, sameLevel.findIndex(x => x.id === lesson.id));
+  const v = pos % 3;
+
+  const banks = {
+    1: [
+      {
+        question: `‘${t}’의 느낌을 자연 풍경이나 계절 한 장면으로 떠올리면 무엇이 가장 먼저 생각나나요?`,
+        qaQ: '사주에 없는 오행은 평생 부족한 채로 살아야 하나요?',
+        qaA: '아닙니다. 원국에 없더라도 대운·세운·월운에서 돌아가며 들어오고, 생활 습관·색상·공간 분위기로 충분히 균형을 보완할 수 있습니다.',
+        caseATitle: '한 기운이 과하게 몰릴 때',
+        caseADesc: '특정 오행의 속성이 지나치게 강해져 속도나 온도의 균형이 깨지는 흐름',
+        caseAKey: '반대 성질의 기운으로 속도·온도 조절하기',
+        caseBTitle: '오행이 순환하며 흐를 때',
+        caseBDesc: '타고난 성질이 상생의 방향을 따라 자연스럽게 다음 기운으로 이어지는 흐름',
+        caseBKey: '내 생활에서 가장 편안한 계절·시간대 활용하기',
+        practice: `오늘 하루 중 ‘${t}’과 닮은 자연 장면이나 기분을 한 단어로 메모하기`
+      },
+      {
+        question: `‘${t}’이 주는 에너지는 내 하루 컨디션 중 언제 가장 편안하게 느껴지나요?`,
+        qaQ: '오행은 개수가 많을수록 무조건 강한 힘을 쓰나요?',
+        qaA: '단순 개수보다 태어난 계절(월지)과의 조화와 주변 글자의 상생·상극 관계가 실제 영향력을 크게 좌우합니다.',
+        caseATitle: '개수만 세어 판단할 때',
+        caseADesc: '0개인 글자만 급히 채우려다 오히려 계절 균형(조후)이 어긋나는 경우',
+        caseAKey: '개수보다 계절의 온도·습도를 먼저 확인하기',
+        caseBTitle: '흐름으로 이해할 때',
+        caseBDesc: '어떤 오행이 다음 오행을 돕고 조절하는지 연결 고리로 읽어 내는 경우',
+        caseBKey: '상생 순서(목→화→토→금→수)를 눈으로 한 번 짚어 보기',
+        practice: `‘내 사주’에서 가장 많은 오행과 적은 오행을 나란히 비교해 적기`
+      },
+      {
+        question: `일상 속 물건이나 색깔로 ‘${t}’을 표현한다면 어떤 조합이 잘 어울릴까요?`,
+        qaQ: '음양과 오행 중 어느 것을 먼저 익히는 게 좋을까요?',
+        qaA: '큰 리듬(음양: 발산과 수렴)을 먼저 잡고, 그 안의 다섯 가지 성격(오행)을 계절과 색깔로 연결하면 훨씬 오래 기억됩니다.',
+        caseATitle: '한자만 외우려 할 때',
+        caseADesc: '뜻과 감각 없이 암기만 하다 보니 실제 명식을 볼 때 막히는 경우',
+        caseAKey: '색깔·계절·온도 이미지와 짝지어 기억하기',
+        caseBTitle: '이미지로 익힐 때',
+        caseBDesc: '글자를 보는 순간 분위기와 방향성이 자연스럽게 떠오르는 상태',
+        caseBKey: '주변 공간에 부족한 기운의 소품을 가볍게 얹어 보기',
+        practice: `오늘 배운 ‘${t}’ 키워드를 색깔 하나와 묶어 한 줄 메모 남기기`
+      }
+    ],
+    2: [
+      {
+        question: `천간 ‘${t}’의 결은 나의 평소 생각이나 표현 방식과 어떤 점이 닮아 있나요?`,
+        qaQ: '천간과 지지는 어떻게 구분해 읽는 게 가장 쉬울까요?',
+        qaA: '천간(윗줄)은 생각·방향·드러나는 인상, 지지(아랫줄)는 계절·현실 환경·생활 기반으로 나누어 보면 훨씬 선명합니다.',
+        caseATitle: '천간만 단독으로 볼 때',
+        caseADesc: '한 글자의 성격 이미지만으로 전체 명식을 단정하는 경우',
+        caseAKey: '반드시 태어난 달(계절)과 함께 읽기',
+        caseBTitle: '지지와 연결해 볼 때',
+        caseBDesc: '생각(천간)을 받쳐 주는 현실의 뿌리(지지)까지 입체적으로 읽는 경우',
+        caseBKey: '내 원국 윗줄 4글자와 같은 오행이 있는지 찾기',
+        practice: `내 원국 천간 4글자 중 ‘${t}’과 가까운 성질의 글자 찾아보기`
+      },
+      {
+        question: `같은 오행이라도 음양이 다른 천간은 어떤 온도 차이를 만들까요?`,
+        qaQ: '양간은 세고 음간은 약하다고 봐도 될까요?',
+        qaA: '아닙니다. 양간은 크고 직진하는 방식, 음간은 섬세하고 유연한 방식일 뿐 힘의 우열이 아닙니다.',
+        caseATitle: '양과 음을 세기로 볼 때',
+        caseADesc: '음간을 약하거나 소극적이라고 오해하는 경우',
+        caseAKey: '‘세다/약하다’ 대신 ‘넓다/섬세하다’로 읽기',
+        caseBTitle: '방식의 차이로 볼 때',
+        caseBDesc: '환경에 맞춰 각자의 강점이 다르게 발휘됨을 이해하는 경우',
+        caseBKey: '내 일간의 음양 특성과 오늘 컨디션 비교하기',
+        practice: `오늘 내 태도가 직진(양)에 가까운지 섬세함(음)에 가까운지 체크하기`
+      },
+      {
+        question: `‘${t}’ 글자가 윗줄에서 다른 천간과 만날 때 어떤 대화가 오갈까요?`,
+        qaQ: '천간합이 있으면 무조건 좋은 결과만 생기나요?',
+        qaA: '합은 두 기운이 서로 끌려 묶이는 현상이라 협력의 장점도 있지만, 상황에 따라 원래 글자의 추진력이 잠시 줄어들 수도 있습니다.',
+        caseATitle: '합을 무조건 길조로 볼 때',
+        caseADesc: '묶임으로 인한 망설임이나 방향 전환 가능성을 놓치는 경우',
+        caseAKey: '합이 된 뒤 어떤 오행 기운이 강해지는지 함께 보기',
+        caseBTitle: '균형으로 읽을 때',
+        caseBDesc: '날 선 기운은 누그러뜨리고 필요한 기운은 협력으로 키우는 흐름',
+        caseBKey: '내 사주 천간 4글자 사이의 생·극 관계 훑어보기',
+        practice: `‘${t}’의 가장 큰 장점 한 가지를 내 일상 말투·습관과 연결해 적기`
+      }
+    ],
+    3: [
+      {
+        question: `지지 ‘${t}’는 일 년의 계절 흐름 중 어떤 온도와 분위기를 품고 있나요?`,
+        qaQ: '지지는 해당 띠 동물의 성격과 똑같다고 봐야 하나요?',
+        qaA: '동물은 외우기 쉽게 붙인 상징이며, 정통 명리에서는 계절의 온도·습도와 지장간 구성으로 읽는 것이 정확합니다.',
+        caseATitle: '동물 이미지만 볼 때',
+        caseADesc: '띠 고정관념 때문에 실제 계절 배경과 지장간의 역할을 놓치는 경우',
+        caseAKey: '봄·여름·가을·겨울 중 어느 시점인지 먼저 보기',
+        caseBTitle: '계절·자리로 읽을 때',
+        caseBDesc: '월지(환경)·일지(가까운 관계)·시지(미래)의 위치와 맞물려 해석하는 경우',
+        caseBKey: '이 글자가 내 원국의 어느 기둥에 있는지 확인하기',
+        practice: `‘${t}’의 계절 감각을 오늘 날씨나 내 컨디션과 연결해 한 줄 적기`
+      },
+      {
+        question: `‘${t}’ 속에 숨어 있는 지장간은 겉으로 드러난 성격과 어떻게 다를까요?`,
+        qaQ: '지장간까지 다 외워야 사주를 읽을 수 있나요?',
+        qaA: '처음부터 전부 외울 필요는 없습니다. 월지처럼 비중이 큰 자리의 대표 지장간(본기)부터 차근차근 눈에 익히면 충분합니다.',
+        caseATitle: '겉글자만 볼 때',
+        caseADesc: '표면의 오행만으로 속마음이나 숨은 재능을 판단하는 경우',
+        caseAKey: '월지와 일지의 지장간 본기부터 가볍게 확인하기',
+        caseBTitle: '지장간까지 훑을 때',
+        caseBDesc: '드러난 기운 뒤에서 실제로 받쳐 주는 힘의 뿌리를 보는 경우',
+        caseBKey: '‘원국·만세력’ 탭의 지장간 줄을 한 번 짚어 보기',
+        practice: `내 일지(배우자·안방 자리)의 지장간이 무엇인지 앱에서 확인하기`
+      },
+      {
+        question: `‘${t}’이 내 원국의 연·월·일·시 중 어느 자리에 놓이면 가장 크게 체감될까요?`,
+        qaQ: '같은 지지 글자도 놓인 기둥에 따라 뜻이 달라지나요?',
+        qaA: '네. 연주는 뿌리·초년, 월주는 계절·청년, 일주는 나와 가까운 관계, 시주는 자녀·말년이라는 무대 배경이 붙어 결이 달라집니다.',
+        caseATitle: '위치를 무시하고 읽을 때',
+        caseADesc: '같은 글자면 어디에 있든 똑같은 일이 생긴다고 단순화하는 경우',
+        caseAKey: '글자의 성질 + 놓인 기둥의 무대를 짝지어 읽기',
+        caseBTitle: '무대별로 나눠 볼 때',
+        caseBDesc: '관계·생활 습관·미래 계획 중 어디에 힘이 실리는지 선명해지는 경우',
+        caseBKey: '내 사주 표에서 4개 기둥의 역할을 다시 훑어 보기',
+        practice: `오늘 배운 지지 글자가 내 사주나 가족 사주에 있는지 찾아 체크하기`
+      }
+    ],
+    4: [
+      {
+        question: `‘${t}’ 에너지는 내 일상과 관계 속에서 어떤 강점으로 쓰이고 있을까요?`,
+        qaQ: '십성 이름에 ‘편(偏)’이 붙으면 나쁜 의미인가요?',
+        qaA: '아닙니다. ‘정(正)’은 안정적이고 규칙적인 결, ‘편(偏)’은 유연하고 개성 있는 결을 뜻할 뿐 우열의 구분이 아닙니다.',
+        caseATitle: '한쪽으로 치우칠 때',
+        caseADesc: '특정 십성의 욕구만 커져 피로감이나 서운함이 쌓이는 흐름',
+        caseAKey: '상생으로 이어지는 다음 십성에 출구를 만들어 주기',
+        caseBTitle: '균형 있게 쓰일 때',
+        caseBDesc: '타고난 감각이 표현·정리·배려의 강점으로 자연스럽게 발휘되는 흐름',
+        caseBKey: '내 사주에서 가장 많은 십성 묶음과 나란히 보기',
+        practice: `오늘 ‘${t}’의 좋은 면을 일상 속 작은 행동 하나로 실천해 보기`
+      },
+      {
+        question: `‘${t}’과 나란히 있을 때 힘을 덜어 주거나 다리를 놓아 주는 십성은 무엇일까요?`,
+        qaQ: '사주에 특정 십성이 하나도 없으면 그 능력이 없는 걸까요?',
+        qaA: '아닙니다. 지장간 안에 숨어 있거나 운에서 들어올 때 발휘되며, 훈련과 환경으로도 충분히 키울 수 있습니다.',
+        caseATitle: '없는 십성만 걱정할 때',
+        caseADesc: '부족한 항목에 매여 이미 가진 강점을 제대로 쓰지 못하는 경우',
+        caseAKey: '내가 가진 중심 십성을 먼저 잘 활용하는 데 집중하기',
+        caseBTitle: '연결 구조로 볼 때',
+        caseBDesc: '관성→인성, 식상→재성처럼 자연스러운 흐름을 만들어 가는 경우',
+        caseBKey: '‘기질·십성’ 탭에서 내 강점 묶음을 다시 확인하기',
+        practice: `내 사주에서 가장 도드라지는 십성 하나를 골라 장점 한 줄 적기`
+      },
+      {
+        question: `‘${t}’이 겉으로 드러난 것(천간)과 속으로 있는 것(지지)은 어떤 차이가 있을까요?`,
+        qaQ: '천간과 지지의 십성이 다르면 이중적인 성격인가요?',
+        qaA: '자연스러운 현상입니다. 천간은 바깥에 보이는 태도와 방향, 지지는 실제 생활 방식과 속마음을 보여 줄 뿐입니다.',
+        caseATitle: '한 면만 보고 단정할 때',
+        caseADesc: '겉모습과 실제 선택이 다를 때 스스로 혼란을 느끼는 경우',
+        caseAKey: '겉(천간)과 속(지지)의 균형을 그대로 인정하기',
+        caseBTitle: '입체적으로 이해할 때',
+        caseBDesc: '상황에 맞게 바깥 태도와 안쪽 기준이 조화를 이루는 모습',
+        caseBKey: '내 일주·월주의 윗글자/아랫글자 십성 짝 확인하기',
+        practice: `남들이 보는 내 모습과 내가 느끼는 내 모습의 차이를 한 줄로 메모하기`
+      }
+    ],
+    5: [
+      {
+        question: `‘${t}’ 개념을 알고 나면 내 만세력 표의 어떤 칸이 더 선명하게 보일까요?`,
+        qaQ: '만세력 앱마다 글자나 시각이 조금씩 다르게 나오는 이유는 무엇인가요?',
+        qaA: '출생 도시 기준 진태양시 보정, 야자시·조자시 기준, 절입 시각 계산 방식에 따라 경계 시간대에서 차이가 생깁니다.',
+        caseATitle: '용어만 외우고 끝낼 때',
+        caseADesc: '뜻은 알지만 내 원국 표의 실제 위치와 연결되지 않는 상태',
+        caseAKey: '‘원국·만세력’ 탭에서 해당 칸을 직접 짚어 보기',
+        caseBTitle: '구조로 이해할 때',
+        caseBDesc: '배치 원리가 보여서 가족·지인 명식도 같은 눈으로 읽히는 상태',
+        caseBKey: '시주·일주·월주·연주(왼쪽←오른쪽) 순서 익히기',
+        practice: `‘내 사주 → 원국·만세력’에서 오늘 배운 항목 위치를 직접 찾기`
+      },
+      {
+        question: `만세력을 볼 때 ‘${t}’은 가장 먼저 확인해야 할 우선순위 중 어디에 있을까요?`,
+        qaQ: '양력과 음력 중 어떤 날짜를 입력해야 정확한가요?',
+        qaA: '앱에 변환 기능이 있으므로 평소 아시는 기준(양력/음력·윤달 여부)을 정확히 고르기만 하면 같은 원국으로 계산됩니다.',
+        caseATitle: '입력 기준이 헷갈릴 때',
+        caseADesc: '음력·윤달이나 출생 도시를 놓쳐 경계 시주가 달라지는 경우',
+        caseAKey: '출생증명서 기준 양력·시간·도시를 한 번만 정확히 고정하기',
+        caseBTitle: '기준이 고정된 상태',
+        caseBDesc: '한 가지 신뢰 가능한 기준으로 2027 세운과 학습을 일관되게 보는 경우',
+        caseBKey: '보관함 프로필에 출생 도시 보정이 켜져 있는지 확인하기',
+        practice: `내 프로필의 생년월일·시간·출생 도시 설정이 맞는지 10초 점검하기`
+      },
+      {
+        question: `‘${t}’의 원리를 알면 다른 사람의 사주를 처음 볼 때 어디서부터 막힘없이 읽힐까요?`,
+        qaQ: '태어난 시각을 모르면 사주 공부를 못 하나요?',
+        qaA: '시각 미상(6글자)이어도 일간·월령·연주·일지 중심으로 기질과 큰 흐름은 충분히 읽을 수 있습니다. 자녀·말년 해석만 참고용으로 둡니다.',
+        caseATitle: '시주 하나에 매달릴 때',
+        caseADesc: '모르는 두 글자 때문에 전체 흐름을 아예 포기하는 경우',
+        caseAKey: '확인된 6글자(연·월·일주)의 큰 균형부터 읽기',
+        caseBTitle: '아는 정보부터 활용할 때',
+        caseBDesc: '확실한 글자 위주로 차분하게 강점과 계절 흐름을 파악하는 경우',
+        caseBKey: '시간 미상일 때는 ‘시각 모름’ 옵션을 그대로 활용하기',
+        practice: `오늘 배운 만세력 기준 한 가지를 가족 사주에도 가볍게 대입해 보기`
+      }
+    ],
+    6: [
+      {
+        question: `내 사주의 균형을 찾을 때 ‘${t}’은 어떤 방향키 역할을 해 줄까요?`,
+        qaQ: '신약하면 안 좋고 신강하면 무조건 좋은 사주인가요?',
+        qaA: '전혀 아닙니다. 신강·신약은 힘의 무게중심일 뿐, 신강하면 덜어내고 표현하는 쪽이, 신약하면 채우고 쉬는 쪽이 편안할 뿐입니다.',
+        caseATitle: '치우침을 방치할 때',
+        caseADesc: '계절 온도나 힘의 균형을 살피지 않고 무리한 패턴을 반복하는 모습',
+        caseAKey: '1순위 보완 기운을 작은 일상 습관으로 챙기기',
+        caseBTitle: '균형점을 의식할 때',
+        caseBDesc: '강한 면은 부드럽게 덜어내고 부족한 면은 천천히 채워 오래 가는 흐름',
+        caseBKey: '조후(온도)와 억부(강약)를 함께 참고하기',
+        practice: `오늘 내 컨디션에서 과한 것과 부족한 것을 하나씩 적어 보기`
+      },
+      {
+        question: `계절의 온도(조후)와 힘의 크기(억부) 중 ‘${t}’은 어디에 더 가까울까요?`,
+        qaQ: '용신을 찾았으면 무조건 그 색깔 옷만 입어야 하나요?',
+        qaA: '그럴 필요는 없습니다. 색상·소품은 기분 전환용 보조일 뿐, 실제로 큰 도움이 되는 건 수면·휴식·환경·대화 방식 같은 생활 리듬입니다.',
+        caseATitle: '형식에만 매달릴 때',
+        caseADesc: '색깔이나 숫자에 지나치게 신경 쓰느라 정작 컨디션을 놓치는 경우',
+        caseAKey: '실천하기 쉬운 생활 습관 1~2개부터 가볍게 시작하기',
+        caseBTitle: '생활에 녹여 쓸 때',
+        caseBDesc: '무리 없이 오래 유지되는 루틴으로 균형감을 키워 가는 경우',
+        caseBKey: '‘개운·학습’ 탭의 추천 습관과 나란히 확인하기',
+        practice: `오늘 당장 부담 없이 실천할 수 있는 개운 습관 하나 고르기`
+      },
+      {
+        question: `운이 들어와 균형이 달라질 때 ‘${t}’ 기준은 어떻게 유연하게 조정하면 좋을까요?`,
+        qaQ: '전문가마다 용신이나 격국을 다르게 말하기도 하나요?',
+        qaA: '네. 학파에 따라 조후를 우선하거나 억부를 우선해 결론이 조금씩 다를 수 있습니다. 어떤 관점이 내 실제 삶과 잘 맞는지 비교해 보는 게 좋습니다.',
+        caseATitle: '한 가지 공식만 고집할 때',
+        caseADesc: '다른 관점의 해석을 보고 혼란만 커지는 경우',
+        caseAKey: '‘왜 그렇게 보는지’ 근거와 계절 흐름을 함께 읽기',
+        caseBTitle: '입체적으로 비교할 때',
+        caseBDesc: '원국과 세운의 변화를 종합해 현실적인 균형점을 찾는 경우',
+        caseBKey: '내 사주 리포트의 판정 근거 안내 박스를 한 번 읽어 보기',
+        practice: `‘내 사주 → 기질·십성’에서 내 강약과 보완 기운 근거 다시 확인하기`
+      }
+    ],
+    7: [
+      {
+        question: `글자들이 만나서 생기는 ‘${t}’은 관계와 환경에 어떤 변화 신호를 줄까요?`,
+        qaQ: '충·형·파·해가 있으면 무조건 나쁜 일이 벌어지나요?',
+        qaA: '단정적인 흉조로 보지 않습니다. 합은 안정과 묶임, 충·형은 이동·조율·새 자극처럼 변화와 정리가 필요하다는 신호로 읽는 것이 정확합니다.',
+        caseATitle: '변화에 바로 반응할 때',
+        caseADesc: '예민함이 올라올 때 성급한 결정이나 직설적인 말로 키우는 경우',
+        caseAKey: '큰 결정·대화는 하루만 텀을 두고 다시 확인하기',
+        caseBTitle: '정리의 기회로 쓸 때',
+        caseBDesc: '묵은 습관이나 불편한 환경을 정리하고 새 흐름으로 갈아타는 경우',
+        caseBKey: '충·원진이 닿는 자리를 미리 알고 여유 시간을 두기',
+        practice: `내 사주에 표시된 합·충·원진 짝을 확인하고 의미 한 줄 복기하기`
+      },
+      {
+        question: `‘${t}’이 원국 안에 있을 때와 운에서 들어올 때 체감은 어떻게 다를까요?`,
+        qaQ: '합과 충이 동시에 걸리면 어느 쪽이 더 강하게 작동하나요?',
+        qaA: '일반적으로 위치가 가까운 글자끼리 더 빠르게 체감되며, 해(세운)가 지나가면 다시 풀리기도 합니다. 둘 다 작동하는 ‘역동적 조정기’로 보면 정확합니다.',
+        caseATitle: '둘 중 하나만 볼 때',
+        caseADesc: '충만 보고 걱정하거나 합만 보고 안심해 변수를 놓치는 경우',
+        caseAKey: '묶이는 영역과 움직이는 영역을 따로 나눠 읽기',
+        caseBTitle: '동시에 읽어 낼 때',
+        caseBDesc: '협력과 조율이 동시에 일어나는 시기로 침착하게 대응하는 경우',
+        caseBKey: '2027 세운 카드에서 합·충 배지를 함께 확인하기',
+        practice: `최근 변화가 컸던 일을 떠올리며 ‘합(묶임)/충(움직임)’으로 분류해 보기`
+      },
+      {
+        question: `예민함이 올라오기 쉬운 ‘${t}’의 날에는 어떤 완충 습관이 가장 도움이 될까요?`,
+        qaQ: '원진이 있는 관계는 서로 안 맞는다고 봐야 하나요?',
+        qaA: '아닙니다. 원진은 ‘서로의 사소한 점이 유독 잘 보이는 민감도’에 가깝습니다. 컨디션과 수면을 챙기고 한 박자 쉬어 가면 충분히 편안히 지낼 수 있습니다.',
+        caseATitle: '피로가 쌓였을 때',
+        caseADesc: '사소한 말투가 크게 들려 서운함이 길어지기 쉬운 흐름',
+        caseAKey: '수면 부족·공복 상태에서는 무거운 대화 미루기',
+        caseBTitle: '여유를 확보했을 때',
+        caseBDesc: '상대의 예민한 지점을 미리 이해해 배려로 전환하는 흐름',
+        caseBKey: '서운한 일은 짧게 적어 감정을 가라앉힌 뒤 나누기',
+        practice: `오늘 컨디션이 떨어질 때 나를 쉬게 하는 완충 습관 하나 메모하기`
+      }
+    ],
+    8: [
+      {
+        question: `‘${t}’이 보여 주는 에너지 단계는 지금 내 삶의 리듬과 어떤 점이 닮아 있나요?`,
+        qaQ: '병(病)·사(死)·묘(墓) 같은 12운성 이름은 진짜 나쁜 뜻인가요?',
+        qaA: '아닙니다. 사람이 태어나고 쉬어 가는 비유적 이름으로, 병은 섬세한 감각과 휴식 필요, 사·묘는 깊은 집중과 내면 사유의 에너지를 뜻합니다.',
+        caseATitle: '글자 뜻만 무겁게 볼 때',
+        caseADesc: '한자어의 표면 의미에 놀라 불필요한 걱정을 키우는 경우',
+        caseAKey: '에너지의 ‘크기’가 아니라 ‘성질과 쓰임’으로 읽기',
+        caseBTitle: '단계의 장점을 살릴 때',
+        caseBDesc: '왕성할 때는 추진력으로, 고요할 때는 학습과 정리의 힘으로 쓰기',
+        caseBKey: '내 4기둥의 12운성 단계를 나란히 비교해 보기',
+        practice: `‘내 사주 → 원국·만세력’에서 내 일주의 12운성 이름을 확인하기`
+      },
+      {
+        question: `신살이나 12운성 중 ‘${t}’은 언제 가장 긍정적인 재능으로 빛날까요?`,
+        qaQ: '신살 이름이 무서우면 꼭 액땜이나 부적이 필요한가요?',
+        qaA: '전혀 그렇지 않습니다. 신살은 현대적으로 보면 기질의 강조 표시입니다. 장점을 살리고 주의할 습관만 조절하면 됩니다.',
+        caseATitle: '이름에 겁먹을 때',
+        caseADesc: '과장된 표현에 흔들려 원래 가진 강점을 억누르는 경우',
+        caseAKey: '신살을 ‘주의할 버튼’이자 ‘개성 포인트’로 읽기',
+        caseBTitle: '장점으로 전환할 때',
+        caseBDesc: '예민함은 섬세함으로, 이동성은 적응력으로 유연하게 쓰는 경우',
+        caseBKey: '일지 삼합 기준인지 연지 기준인지 앱의 판정 근거 보기',
+        practice: `내 사주에 표시된 신살 중 마음에 드는 이름 하나와 이유 적기`
+      },
+      {
+        question: `앱마다 신살 표기가 조금씩 다를 때 ‘${t}’은 어떻게 기준을 잡으면 좋을까요?`,
+        qaQ: '왜 다른 만세력 앱에는 없는 신살이 여기엔 보이거나 안 보이나요?',
+        qaA: '도화·역마·화개 등은 일지 삼합 기준과 연지 기준 등 학파 차이가 있습니다. 본 앱은 일지 삼합 기준으로 통일해 일관성을 유지합니다.',
+        caseATitle: '여러 앱 결과를 섞어 볼 때',
+        caseADesc: '기준이 다른 신살을 한꺼번에 모아 혼란스러워지는 경우',
+        caseAKey: '한 가지 기준(일지 삼합)을 중심으로 큰 흐름을 읽기',
+        caseBTitle: '일관된 기준으로 볼 때',
+        caseBDesc: '원국과 세운의 변화가 명확하게 비교되는 상태',
+        caseBKey: '‘판정 근거 · 학파 차이 보기’ 접이식 안내 참고하기',
+        practice: `‘원국·만세력’의 신살 칸에서 어떤 기준을 쓰는지 한 번 확인하기`
+      }
+    ],
+    9: [
+      {
+        question: `시간의 흐름 속에서 ‘${t}’은 내 2026~2027년 생활에 어떤 감각으로 다가올까요?`,
+        qaQ: '올해 운세가 주의로 나오면 아무것도 하지 말고 멈춰야 하나요?',
+        qaA: '아닙니다. 운세는 일기예보와 비슷합니다. 비 소식에 우산을 챙기듯 조심할 지점을 미리 알고 속도와 우선순위를 조절하면 됩니다.',
+        caseATitle: '운의 흐름을 놓칠 때',
+        caseADesc: '휴식이 필요한 때 무리하거나, 준비 없이 큰 결정을 내리는 경우',
+        caseAKey: '시기별로 확장·정리·휴식의 비중을 미리 나누기',
+        caseBTitle: '운의 결에 맞출 때',
+        caseBDesc: '순풍일 때는 실행하고, 긴장이 클 때는 문서·컨디션을 점검하는 경우',
+        caseBKey: '‘2027·세운’ 탭과 연결해 내 일간 기준 흐름 보기',
+        practice: `‘2027·세운’ 탭을 열어 오늘 개념과 맞닿는 분기를 확인하기`
+      },
+      {
+        question: `대운(10년)과 세운(1년) 중 ‘${t}’은 어느 쪽의 영향을 먼저 살펴봐야 할까요?`,
+        qaQ: '대운과 세운이 부딪히면 어떤 일이 생기나요?',
+        qaA: '큰 배경(대운) 위에 한 해의 사건(세운)이 얹히는 구조라, 방향 전환이나 생활 패턴의 미세 조정이 필요해지기 쉽습니다.',
+        caseATitle: '1년 운세만 떼어 볼 때',
+        caseADesc: '10년 대운의 큰 계절을 보지 못하고 단편적으로 일희일비하는 경우',
+        caseAKey: '대운이라는 계절 안에 올해의 날씨(세운)를 겹쳐 보기',
+        caseBTitle: '겹쳐서 읽을 때',
+        caseBDesc: '지금이 씨 뿌릴 때인지 정리할 때인지 차분히 판단하는 경우',
+        caseBKey: '내 현재 대운 글자와 2027 정미년 글자를 나란히 보기',
+        practice: `지금 내가 지나고 있는 대운 간지가 무엇인지 ‘내 사주’에서 확인하기`
+      },
+      {
+        question: `실전 풀이에서 ‘${t}’이 겹칠 때 가장 먼저 챙겨야 할 현실 포인트는 무엇일까요?`,
+        qaQ: '월운(달별 흐름)까지 매달 꼼꼼히 따져 살아야 할까요?',
+        qaA: '매달 신경 쓸 필요는 없고, 큰 계약·이사·중요한 약속이 있는 달이나 컨디션이 흔들리기 쉬운 분기만 미리 체크해 두면 충분합니다.',
+        caseATitle: '세부 운에 끌려다닐 때',
+        caseADesc: '하루 일진마다 지나치게 걱정하며 일상 리듬이 무너지는 경우',
+        caseAKey: '큰 결정이 있는 달과 휴식이 필요한 달만 가볍게 표시하기',
+        caseBTitle: '참고 지표로 쓸 때',
+        caseBDesc: '미리 여유 시간을 확보해 안정적으로 한 해를 운영하는 경우',
+        caseBKey: '2027 4분기 처방전 아코디언에서 계절별 포인트 확인하기',
+        practice: `올해 남은 분기 중 가장 여유를 두고 싶은 달 하나를 메모하기`
+      }
+    ],
+    10: [
+      {
+        question: `‘${t}’을 가까운 사람과의 관계나 일상에 적용하면 어떤 대화가 더 편안해질까요?`,
+        qaQ: '궁합에서 부딪히는 글자가 많으면 무조건 안 맞는 관계인가요?',
+        qaA: '아닙니다. 닮은 글자는 편안함을 주고, 다른 글자는 서로 없는 시야를 보태 줍니다. 예민한 지점을 알고 대화 리듬을 맞추는 게 핵심입니다.',
+        caseATitle: '점수로만 판단할 때',
+        caseADesc: '단순 길흉 점수 하나에 매여 관계의 강점과 배려를 놓치는 경우',
+        caseAKey: '공통 글자와 보완해 주는 오행을 먼저 찾아보기',
+        caseBTitle: '이해의 도구로 쓸 때',
+        caseBDesc: '속도·휴식·표현 스타일 차이를 인정하고 생활 리듬을 조율하는 경우',
+        caseBKey: '‘둘의 궁합’ 탭에서 나란히 원국과 합·충 확인하기',
+        practice: `가까운 사람과 서로 보완해 주는 기운 하나를 떠올려 메모하기`
+      },
+      {
+        question: `사주와 이름·택일을 함께 볼 때 ‘${t}’에서 가장 현실적인 우선순위는 무엇일까요?`,
+        qaQ: '모든 성명학·택일 기준을 100% 만점으로 맞춰야 하나요?',
+        qaA: '학파마다 기준이 달라 모두 만점으로 맞추긴 어렵습니다. 부르기 좋은 어감·건강한 일정처럼 현실의 편안함을 1순위로 두고 핵심 균형만 챙기면 충분합니다.',
+        caseATitle: '완벽한 숫자만 쫓을 때',
+        caseADesc: '서로 충돌하는 학파 기준 때문에 결정 피로만 커지는 경우',
+        caseAKey: '가장 중요한 핵심 기준 2~3가지만 명확히 고정하기',
+        caseBTitle: '균형 있게 고를 때',
+        caseBDesc: '현실적 여건과 명리적 보완을 기분 좋게 조율하는 경우',
+        caseBKey: '복잡한 기준은 용어 사전과 단계별 체크리스트로 정리하기',
+        practice: `내가 가장 중요하게 생각하는 기준 한 가지를 한 줄로 적어 보기`
+      },
+      {
+        question: `지금까지 익힌 명리 개념을 ‘${t}’에 모아 보니 어떤 큰 그림이 보이나요?`,
+        qaQ: '사주 공부는 어디까지 하면 스스로 읽을 수 있게 되나요?',
+        qaA: '완벽히 외우지 않아도 일간·월령·오행 균형·십성 묶음·합충·2027 세운의 큰 흐름만 짚으면 나와 가족 사주는 충분히 읽힙니다.',
+        caseATitle: '모든 이론을 한 번에 보려 할 때',
+        caseADesc: '디테일한 신살·공식에 지쳐 흥미를 잃는 경우',
+        caseAKey: '큰 뼈대 3가지(일간·계절·균형)로 돌아와 단순하게 보기',
+        caseBTitle: '내 언어로 정리할 때',
+        caseBDesc: '복잡한 한자를 일상 표현으로 바꿔 편하게 설명할 수 있는 상태',
+        caseBKey: '중요한 강의에 한 줄 메모를 남겨 나만의 요약 노트 만들기',
+        practice: `오늘 배운 내용을 한 문장으로 쉽게 바꿔 한 줄 메모에 남기기`
+      }
+    ]
+  };
+  const list = banks[lv] || banks[1];
+  return list[v % list.length];
+}
+
+function buildV34TenMinRoutineHTML(lesson) {
+  const r = getV34StageRoutine(lesson);
+  const fam = getActiveFamilyData();
+  const active = fam.self;
+  const dInfo = active ? CHAR_INFO[active.dayStem] : null;
+  const mInfo = active ? CHAR_INFO[active.monthBranch] : null;
+  const strength = active ? calcStrengthEstimate(active) : null;
+  const elKo = { wood:'목(木)', fire:'화(火)', earth:'토(土)', metal:'금(金)', water:'수(水)' };
+  const topElEntry = (active && active.elements) ? Object.entries(active.elements).sort((a,b) => b[1]-a[1])[0] : null;
+
+  if (!state.lessonNotes || typeof state.lessonNotes !== 'object') state.lessonNotes = {};
+  if (!state.lessonPractice || typeof state.lessonPractice !== 'object') state.lessonPractice = {};
+  const savedNote = state.lessonNotes[lesson.id] || '';
+  const practiced = !!state.lessonPractice[lesson.id];
+
+  // Pick up to 2 valid related lessons (neighbors)
+  const idx = LESSONS.findIndex(x => x.id === lesson.id);
+  const related = [];
+  for (const delta of [-1, 1, 2, -2]) {
+    const cand = LESSONS[idx + delta];
+    if (cand && cand.id !== lesson.id && !related.some(x => x.id === cand.id)) {
+      related.push(cand);
+    }
+    if (related.length >= 2) break;
+  }
+
+  return `
+  <section id="v34-tenmin-routine" class="mt-4 space-y-3">
+    <div class="rounded-2xl bg-[#EEF4EC] border border-[#CFE0CC] px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-extrabold text-[#2A5934]">오늘의 10분 학습 루틴</span>
+        <span class="text-[10px] font-bold text-[#2D6A4F] bg-white/80 px-2 py-0.5 rounded-full">10분 코스</span>
+      </div>
+      <p class="text-[11px] text-[#4C554F] mt-1 leading-relaxed">질문(1분) → 개념·오해(3분) → 사례 비교(2분) → 내 사주 체크(1.5분) → 퀴즈(2분) → 메모(0.5분)</p>
+    </div>
+
+    <div class="rounded-2xl bg-white border border-[#E8E2D8] p-4 shadow-sm space-y-2">
+      <div class="text-[11px] font-bold text-[#2D6A4F]">질문 열기 · 1분</div>
+      <p class="text-sm font-semibold text-[#2C332E] leading-relaxed">${escapeAttr(r.question)}</p>
+    </div>
+
+    <div class="rounded-2xl bg-[#FAF8F3] border border-[#E8E2D8] p-4 space-y-1.5">
+      <div class="text-[11px] font-bold text-[#8A5E19]">흔한 오해 Q&amp;A · 1.5분</div>
+      <div class="text-xs font-bold text-[#2C332E] leading-relaxed">Q. ${escapeAttr(r.qaQ)}</div>
+      <p class="text-xs text-[#4C554F] leading-relaxed">A. ${escapeAttr(r.qaA)}</p>
+    </div>
+
+    <div class="rounded-2xl bg-white border border-[#E8E2D8] p-4 shadow-sm space-y-2.5">
+      <div class="text-[11px] font-bold text-[#2D6A4F]">두 가지 사례 비교 · 2분</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="rounded-xl bg-[#FDECEA] border border-[#F2D3CF] p-3 space-y-1">
+          <div class="text-[11px] font-extrabold text-[#9E3F24]">${escapeAttr(r.caseATitle)}</div>
+          <p class="text-xs text-[#4C554F] leading-relaxed">${escapeAttr(r.caseADesc)}</p>
+          <div class="text-[11px] font-bold text-[#9E3F24] pt-1">핵심: ${escapeAttr(r.caseAKey)}</div>
+        </div>
+        <div class="rounded-xl bg-[#EEF4EC] border border-[#CFE0CC] p-3 space-y-1">
+          <div class="text-[11px] font-extrabold text-[#2A5934]">${escapeAttr(r.caseBTitle)}</div>
+          <p class="text-xs text-[#4C554F] leading-relaxed">${escapeAttr(r.caseBDesc)}</p>
+          <div class="text-[11px] font-bold text-[#2A5934] pt-1">핵심: ${escapeAttr(r.caseBKey)}</div>
+        </div>
+      </div>
+    </div>
+
+    ${active ? `
+    <div class="rounded-2xl bg-white border border-[#E8E2D8] p-4 shadow-sm space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-bold text-[#2D6A4F]">내 사주 1분 체크 · 실시간 연동</span>
+        <button type="button" id="btn-v34-go-report" class="text-[11px] font-bold text-[#2D6A4F] bg-[#E8F3EE] px-2.5 py-1 rounded-full cursor-pointer">내 사주 열기 →</button>
+      </div>
+      <div class="text-xs text-[#2C332E] leading-relaxed space-y-1">
+        <div>· <strong>${escapeAttr(active.name)}님</strong> 일간 <strong>${active.dayStem}(${dInfo ? dInfo.ko : ''})</strong> · 월령 <strong>${active.monthBranch}월(${mInfo ? mInfo.ko : ''})</strong></div>
+        <div>· 가장 많은 기운: <strong>${topElEntry ? (elKo[topElEntry[0]] || topElEntry[0]) + ' ' + topElEntry[1] + '개' : '균형'}</strong> · 보완 1순위: <strong>${strength ? escapeAttr(strength.primaryLabel) : '균형'}</strong></div>
+      </div>
+    </div>` : ''}
+
+    <div class="rounded-2xl bg-[#FAF8F3] border border-[#E8E2D8] p-4 space-y-2.5">
+      <div class="text-[11px] font-bold text-[#2D6A4F]">오늘의 실천 &amp; 한 줄 메모 · 0.5분</div>
+      <label class="flex items-start gap-2 text-xs text-[#2C332E] cursor-pointer leading-relaxed">
+        <input type="checkbox" id="chk-v34-practice" class="mt-0.5 accent-[#2D6A4F]" ${practiced ? 'checked' : ''} />
+        <span>${escapeAttr(r.practice)}</span>
+      </label>
+      <textarea id="txt-v34-note" rows="2" placeholder="오늘 배운 내용 중 내 사주에서 가장 와닿은 한 줄을 적어 두세요 (기기 내 자동 저장)" class="w-full rounded-xl border border-[#DDD5C7] bg-white px-3 py-2 text-xs text-[#2C332E] focus:outline-none focus:border-[#2D6A4F]">${escapeAttr(savedNote)}</textarea>
+      <div id="v34-note-saved" class="text-[10px] text-[#666E68]">${savedNote ? '기기에 저장되어 있습니다.' : '입력하면 기기에 자동으로 저장됩니다.'}</div>
+    </div>
+
+    <div class="rounded-2xl bg-white border border-[#E8E2D8] p-4 shadow-sm space-y-2">
+      <div class="text-[11px] font-bold text-[#666E68]">이어서 함께 보기</div>
+      <div class="flex flex-wrap gap-1.5">
+        ${related.map(rel => `<button type="button" data-v34-goto="${escapeAttr(rel.id)}" class="text-[11px] font-bold text-[#2D6A4F] bg-[#E8F3EE] px-2.5 py-1.5 rounded-xl cursor-pointer">${escapeAttr(cleanV35Topic(rel.title))} →</button>`).join('')}
+        <button type="button" id="btn-v34-open-glossary" class="text-[11px] font-bold text-[#666E68] bg-[#FAF8F3] border border-[#E8E2D8] px-2.5 py-1.5 rounded-xl cursor-pointer">용어 사전 열기</button>
+      </div>
+    </div>
+  </section>`;
+}
+
 // Inject Switcher into Today tab
 const _origRenderToday = renderToday;
 renderToday = function() {
@@ -4211,6 +4776,48 @@ renderToday = function() {
       target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 80);
   });
+
+  // v34: Append 10-minute deep study routine for the active lesson
+  try {
+    const activeLesson = LESSONS.find(l => l.id === state.selectedLessonId) || LESSONS[0];
+    if (activeLesson && !sec.querySelector('#v34-tenmin-routine')) {
+      sec.insertAdjacentHTML('beforeend', buildV34TenMinRoutineHTML(activeLesson));
+      sec.querySelector('#btn-v34-go-report')?.addEventListener('click', () => {
+        state.activeTab = 'report';
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      sec.querySelector('#btn-v34-open-glossary')?.addEventListener('click', () => {
+        if (typeof openGlossaryModal === 'function') openGlossaryModal();
+      });
+      sec.querySelectorAll('[data-v34-goto]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedLessonId = btn.getAttribute('data-v34-goto');
+          state.activeTab = 'today';
+          saveState();
+          renderToday();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+      const chk = sec.querySelector('#chk-v34-practice');
+      chk?.addEventListener('change', () => {
+        if (!state.lessonPractice || typeof state.lessonPractice !== 'object') state.lessonPractice = {};
+        state.lessonPractice[activeLesson.id] = !!chk.checked;
+        saveState();
+      });
+      const txt = sec.querySelector('#txt-v34-note');
+      const savedMsg = sec.querySelector('#v34-note-saved');
+      txt?.addEventListener('input', () => {
+        if (!state.lessonNotes || typeof state.lessonNotes !== 'object') state.lessonNotes = {};
+        state.lessonNotes[activeLesson.id] = txt.value;
+        saveState();
+        if (savedMsg) savedMsg.textContent = txt.value ? '기기에 저장됨 ✓' : '입력하면 기기에 자동으로 저장됩니다.';
+      });
+    }
+  } catch (e) {
+    console.warn('v34 routine render warning', e);
+  }
 };
 
 // Merge Manseoryeok (renderPersonCard) + v28 4-tab Myeongli-ordered Quick Nav into Report tab!
