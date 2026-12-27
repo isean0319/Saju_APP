@@ -600,13 +600,16 @@
         const fd = computeTodayFortuneData(ij, ds);
         const isToday = ds === todayStr;
         const isSel = ds === selDate;
-        const dotColor = fd.isGwiin || fd.isYukhap || fd.isBanhap ? '#2D6A4F' : (fd.isChung || fd.isWonjin ? '#C84B31' : (fd.hasLowEl ? '#C6922B' : ''));
+        const dots = [];
+        if (fd.isGwiin || fd.isYukhap || fd.isBanhap) dots.push('#2D6A4F');
+        if (fd.hasLowEl) dots.push('#C6922B');
+        if (fd.isChung || fd.isWonjin) dots.push('#C84B31');
         cells.push(`
-          <button type="button" data-cal-date="${ds}" class="rounded-lg border px-0.5 py-1.5 text-center cursor-pointer ${isSel ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]' : (isToday ? 'bg-[#E8F3EE] text-[#1E563E] border-[#2D6A4F]' : 'bg-white text-[#1F2421] border-[#E8E2D8]')}">
+          <button type="button" data-cal-date="${ds}" class="rounded-lg border px-0.5 py-1 text-center cursor-pointer ${isSel ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]' : (isToday ? 'bg-[#E8F3EE] text-[#1E563E] border-[#2D6A4F]' : 'bg-white text-[#1F2421] border-[#E8E2D8]')}">
             <div class="text-[11px] font-bold leading-tight">${day}</div>
             <div class="hanja text-[10px] leading-tight ${isSel ? 'text-white' : 'text-[#4A524C]'}">${ij.stem}${ij.branch}</div>
-            <div style="height:6px;display:flex;justify-content:center;align-items:center;margin-top:2px;">
-              ${dotColor ? `<span style="width:5px;height:5px;border-radius:999px;background:${isSel ? '#FAF8F3' : dotColor};display:inline-block;"></span>` : ''}
+            <div style="height:7px;display:flex;justify-content:center;align-items:center;gap:2px;margin-top:2px;">
+              ${dots.map(dc => `<span data-cal-dot="1" style="width:5px;height:5px;border-radius:999px;background:${isSel ? '#FAF8F3' : dc};display:inline-block;"></span>`).join('')}
             </div>
           </button>
         `);
@@ -632,10 +635,11 @@
               <div class="text-sm font-bold text-[#1F2421]">${y}년 ${m}월</div>
               <button type="button" id="cal-next-m" class="px-2.5 py-1 rounded-lg bg-white border border-[#E8E2D8] text-xs font-bold text-[#1F2421] cursor-pointer">다음 달</button>
             </div>
-            <div class="flex items-center gap-3 text-[10px] text-[#666E68] justify-center">
+            <div class="flex items-center gap-2.5 flex-wrap text-[10px] text-[#666E68] justify-center">
               <span class="inline-flex items-center gap-1"><span style="width:7px;height:7px;border-radius:999px;background:#2D6A4F;display:inline-block;"></span>귀인·합</span>
               <span class="inline-flex items-center gap-1"><span style="width:7px;height:7px;border-radius:999px;background:#C6922B;display:inline-block;"></span>보완 오행</span>
               <span class="inline-flex items-center gap-1"><span style="width:7px;height:7px;border-radius:999px;background:#C84B31;display:inline-block;"></span>충·원진 유의</span>
+              <span class="inline-flex items-center gap-1"><span style="width:7px;height:7px;border-radius:999px;border:1px solid #CFC9BE;display:inline-block;"></span>점 없음: 평온·무난</span>
             </div>
             <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;">
               ${['일','월','화','수','목','금','토'].map(w => `<div class="text-center text-[10px] font-bold text-[#666E68] pb-1">${w}</div>`).join('')}
