@@ -2999,7 +2999,7 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
 
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-[#2D6A4F]">① 타고난 기질과 큰 그림</h3>
+            <h3 class="text-sm font-bold text-[#2D6A4F]">타고난 기질과 큰 그림</h3>
             <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#2D6A4F] font-semibold">${strength.label}</span>
           </div>
           <div class="grid grid-cols-4 gap-2 text-center">
@@ -3041,7 +3041,7 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
         <!-- ② 십성 에너지 -->
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-[#2D6A4F]">② 십성(十星) 성향과 일상 에너지</h3>
+            <h3 class="text-sm font-bold text-[#2D6A4F]">십성(十星) 성향과 일상 에너지</h3>
             <span class="text-[11px] text-[#666E68]">강함: ${topGrp[0]}(${topGrp[1]})</span>
           </div>
           <div class="grid grid-cols-5 gap-1.5 text-center">
@@ -3057,7 +3057,7 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
         </article>
 
         <!-- ③ 합·충·형·파·해·원진 & 신살 -->
-        <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>③ 합·충·원진 (기둥 간 연결) · 귀인·신살</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3 border-t border-[#E8E2D8] mt-2">
+        <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>합·충·원진 (기둥 간 연결) · 귀인·신살</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3 border-t border-[#E8E2D8] mt-2">
           <div class="space-y-2">
             <div class="text-[11px] font-bold text-[#666E68]">합·충·형·파·해·원진 (한눈에 연결도)</div>
             ${buildRelationMapHtml(orderedPillars, relations)}
@@ -3109,7 +3109,7 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
         <!-- ④ 연운 & 12개월 월운 -->
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-[#2D6A4F]">④ ${activeYr.year}년(${activeYr.yg.stem}${activeYr.yg.branch}년) 흐름과 12개월 월운</h3>
+            <h3 class="text-sm font-bold text-[#2D6A4F]">${activeYr.year}년(${activeYr.yg.stem}${activeYr.yg.branch}년) 흐름과 12개월 월운</h3>
             <div class="flex gap-1.5">
               <button type="button" data-ryear="${curYear}" class="ryear-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${reportSelectedYear === curYear ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]' : 'bg-white text-[#48504B] border-[#E8E2D8]'}">${curYear}년</button>
               <button type="button" data-ryear="${curYear + 1}" class="ryear-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${reportSelectedYear === curYear + 1 ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]' : 'bg-white text-[#48504B] border-[#E8E2D8]'}">${curYear + 1}년</button>
@@ -3144,12 +3144,12 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
         </div></details>` : ''}
 
         <!-- ⑤ 이름 × 사주 통합 -->
-        <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>⑤ 한자 이름 × 사주 균형</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3 border-t border-[#E8E2D8] mt-2">
+        <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>한자 이름 × 사주 균형</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3 border-t border-[#E8E2D8] mt-2">
           ${nameBlock}
         </div></details>
 
         <!-- ⑥ 실전 개운법 -->
-        <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>⑥ 나만을 위한 일상 균형 개운법</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3 border-t border-[#E8E2D8] mt-2">
+        <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>나만을 위한 일상 균형 개운법</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3 border-t border-[#E8E2D8] mt-2">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs leading-relaxed">
             <div class="rounded-xl bg-[#E8F3EE] border border-[#B7DEC9] p-3.5 space-y-1 text-[#1E563E]">
               <div class="font-bold text-sm">1순위 · ${habitMain.title}</div>
@@ -4295,10 +4295,7 @@ renderReport = function() {
     barEl.className = 'bg-white/95 rounded-2xl border border-[#E8E2D8] p-1.5 shadow-sm grid grid-cols-4 gap-1 sticky top-2 z-20';
     barEl.innerHTML = subTabs.map(t => {
       const on = t.id === activeSub;
-      return `<button type="button" data-rsub-btn="${t.id}" class="rsub-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition cursor-pointer leading-tight ${on ? 'bg-[#2D6A4F] text-white shadow-sm' : 'bg-[#FAF8F3] text-[#48504B] hover:bg-[#E8F3EE] hover:text-[#2D6A4F]'}">
-        <span class="text-[9px] font-semibold ${on ? 'text-white/80' : 'text-[#666E68]'}">0${t.num}</span>
-        <span class="mt-0.5">${t.label}</span>
-      </button>`;
+      return `<button type="button" data-rsub-btn="${t.id}" class="rsub-btn flex items-center justify-center py-2.5 px-1 rounded-xl text-[11px] font-bold transition cursor-pointer leading-tight ${on ? 'bg-[#2D6A4F] text-white shadow-sm' : 'bg-[#FAF8F3] text-[#48504B] hover:bg-[#E8F3EE] hover:text-[#2D6A4F]'}">${t.label}</button>`;
     }).join('');
     sec.appendChild(barEl);
 
@@ -4332,13 +4329,13 @@ renderReport = function() {
         accBarEl = el;
         return;
       }
-      if (txt.includes('④ ') || txt.includes('12개월 월운') || txt.includes('대운(大運)')) {
+      if (txt.includes('12개월 월운') || txt.includes('대운(大運)')) {
         seunSlots.push(el);
-      } else if (txt.includes('② 십성') || txt.includes('③ 합·충') || txt.includes('궁합') || txt.includes('상호 보완')) {
+      } else if (txt.includes('십성(十星) 성향과 일상 에너지') || txt.includes('합·충·원진 (기둥 간 연결)') || txt.includes('궁합') || txt.includes('상호 보완')) {
         natureSlots.push(el);
-      } else if (txt.includes('⑥ 나만을 위한') || txt.includes('실생활') || txt.includes('일상 균형 개운법')) {
+      } else if (txt.includes('나만을 위한 일상 균형 개운법') || txt.includes('실생활') || txt.includes('일상 균형 개운법')) {
         studySlots.push(el);
-      } else if (txt.includes('① 타고난 기질') || txt.includes('⑤ 한자 이름')) {
+      } else if (txt.includes('타고난 기질과 큰 그림') || txt.includes('한자 이름 × 사주 균형')) {
         chartCardSlots.push(el);
       } else {
         // Story essay or intro cards go with innate chart
@@ -4384,18 +4381,50 @@ renderReport = function() {
         window.__reportSubTab = target;
         barEl.querySelectorAll('[data-rsub-btn]').forEach(b => {
           const on = b.getAttribute('data-rsub-btn') === target;
-          b.className = 'rsub-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition cursor-pointer leading-tight ' +
+          b.className = 'rsub-btn flex items-center justify-center py-2.5 px-1 rounded-xl text-[11px] font-bold transition cursor-pointer leading-tight ' +
             (on ? 'bg-[#2D6A4F] text-white shadow-sm' : 'bg-[#FAF8F3] text-[#48504B] hover:bg-[#E8F3EE] hover:text-[#2D6A4F]');
-          const numSpan = b.querySelector('span:first-child');
-          if (numSpan) numSpan.className = 'text-[9px] font-semibold ' + (on ? 'text-white/80' : 'text-[#666E68]');
         });
         Object.entries(panels).forEach(([id, panel]) => {
           panel.classList.toggle('hidden', id !== target);
         });
       });
     });
+  } else if (reportSelectedPerson === 'duo' && fam.selfChart && fam.spouseChart) {
+    // v30: Dedicated 4-tab Duo Compatibility view (no single-person v27/v29 card leakage!)
+    sec.innerHTML = '';
+    const swWrap = document.createElement('div');
+    swWrap.className = 'bg-white/90 rounded-2xl border border-[#E8E2D8] px-3.5 py-2.5 shadow-sm';
+    swWrap.innerHTML = renderActiveProfileSwitcher('보기 명식');
+    sec.appendChild(swWrap);
+
+    const headerBanner = origChildren.find((el, idx) => idx === 0 && (el.querySelector('.rperson-btn') || el.className.includes('bg-gradient')));
+    if (headerBanner) sec.appendChild(headerBanner);
+
+    const duoWrap = document.createElement('div');
+    duoWrap.id = 'v30-duo-root';
+    duoWrap.className = 'space-y-4';
+    duoWrap.innerHTML = buildV30DuoSectionHTML(fam.selfChart, fam.spouseChart, fam.commonBranches);
+    sec.appendChild(duoWrap);
+
+    const duoBar = duoWrap.querySelector('#duo-subtab-bar');
+    if (duoBar) {
+      duoBar.querySelectorAll('[data-duosub-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-duosub-btn');
+          window.__duoSubTab = target;
+          duoBar.querySelectorAll('[data-duosub-btn]').forEach(b => {
+            const on = b.getAttribute('data-duosub-btn') === target;
+            b.className = 'duosub-btn flex items-center justify-center py-2.5 px-1 rounded-xl text-[11px] font-bold transition cursor-pointer leading-tight ' +
+              (on ? 'bg-[#2D6A4F] text-white shadow-sm' : 'bg-[#FAF8F3] text-[#48504B] hover:bg-[#E8F3EE] hover:text-[#2D6A4F]');
+          });
+          duoWrap.querySelectorAll('[data-duosub-panel]').forEach(p => {
+            p.classList.toggle('hidden', p.getAttribute('data-duosub-panel') !== target);
+          });
+        });
+      });
+    }
   } else {
-    // Compare mode (duo / tri): keep full stacked view cleanly
+    // Compare mode (tri): keep full stacked view cleanly
     if (mergedChartEl) sec.insertBefore(mergedChartEl, origChildren[0] || null);
     extraNodes.forEach(el => sec.appendChild(el));
     sec.appendChild(tmpLinks);
@@ -5508,4 +5537,226 @@ function buildV29SeunAccordionHTML(chart) {
       ${htmlCards}
     </div>
   `;
+}
+
+
+// === v30 Duo (둘의 궁합) 4-Tab Organized View ===
+function buildV30DuoSectionHTML(selfChart, spouseChart, commonBranches) {
+  if (!selfChart || !spouseChart) return '';
+  if (!window.__duoSubTab) window.__duoSubTab = 'duo-chart';
+  const validDuo = ['duo-chart', 'duo-chem', 'duo-2027', 'duo-life'];
+  if (!validDuo.includes(window.__duoSubTab)) window.__duoSubTab = 'duo-chart';
+  const curSub = window.__duoSubTab;
+
+  const nA = escapeAttr(selfChart.name || '나');
+  const nB = escapeAttr(spouseChart.name || '상대');
+  const dA = CHAR_INFO[selfChart.dayStem] || {};
+  const dB = CHAR_INFO[spouseChart.dayStem] || {};
+  const bal = buildElementBalanceBars([selfChart, spouseChart]);
+  const cross = analyzePairCross(selfChart, spouseChart);
+  const aGives = selfChart.elements[spouseChart.lowEl] || 0;
+  const bGives = spouseChart.elements[selfChart.lowEl] || 0;
+
+  const getP = (c, lbl) => (c.pillars || []).find(p => p.label === lbl) || { stem: '', branch: '' };
+  const pillStr = (c, lbl) => {
+    const p = getP(c, lbl);
+    return p.stem ? `<span class="hanja font-bold">${p.stem}${p.branch}</span>` : '미상';
+  };
+
+  // 2027 (丁未) comparison for both charts
+  const yrRel = (c) => {
+    const tS = getTenGod(c.dayStem, '丁');
+    const tB = getTenGod(c.dayStem, BRANCH_MAIN_STEM['未']);
+    const isGwi = (CHEON_EUL_MAP[c.dayStem] || []).includes('未');
+    const isChung = inPairList(c.dayBranch, '未', BRANCH_CHUNG);
+    const isYuk = !!pairKey(c.dayBranch, '未', BRANCH_YUKHAP);
+    const isWon = inPairList(c.dayBranch, '未', BRANCH_WONJIN);
+    const badges = [];
+    if (isGwi) badges.push('<span class="px-1.5 py-0.5 rounded bg-[#E8F3EE] text-[#2D6A4F] text-[10px] font-bold">천을귀인</span>');
+    if (isYuk) badges.push('<span class="px-1.5 py-0.5 rounded bg-[#E8F3EE] text-[#2D6A4F] text-[10px] font-bold">일지 합</span>');
+    if (isChung) badges.push('<span class="px-1.5 py-0.5 rounded bg-[#FEF3C7] text-[#92400E] text-[10px] font-bold">일지 충</span>');
+    if (isWon) badges.push('<span class="px-1.5 py-0.5 rounded bg-[#FDECEA] text-[#9E3F24] text-[10px] font-bold">일지 원진</span>');
+    if (!badges.length) badges.push('<span class="px-1.5 py-0.5 rounded bg-[#FAF8F3] border border-[#E8E2D8] text-[#666E68] text-[10px] font-semibold">무난한 흐름</span>');
+    const tip = isChung || isWon
+      ? '피로가 쌓이는 날엔 말의 속도를 반 박자 늦추고 휴식부터 챙겨 보세요.'
+      : isYuk || isGwi
+        ? '서로의 응원과 협력이 좋은 흐름으로 이어지는 해입니다.'
+        : '각자 생활 리듬을 존중하며 차분하게 쌓아 가기 좋은 해입니다.';
+    return { tS, tB, badges: badges.join(' '), tip, warn: isChung || isWon };
+  };
+  const rA = yrRel(selfChart);
+  const rB = yrRel(spouseChart);
+
+  const tabs = [
+    { id: 'duo-chart', label: '나란히 원국' },
+    { id: 'duo-chem',  label: '케미·합충' },
+    { id: 'duo-2027',  label: '2027·함께운' },
+    { id: 'duo-life',  label: '생활·처방' },
+  ];
+
+  const barHtml = `
+    <div id="duo-subtab-bar" class="bg-white/95 rounded-2xl border border-[#E8E2D8] p-1.5 shadow-sm grid grid-cols-4 gap-1 sticky top-2 z-20">
+      ${tabs.map(t => {
+        const on = t.id === curSub;
+        return `<button type="button" data-duosub-btn="${t.id}" class="duosub-btn flex items-center justify-center py-2.5 px-1 rounded-xl text-[11px] font-bold transition cursor-pointer leading-tight ${on ? 'bg-[#2D6A4F] text-white shadow-sm' : 'bg-[#FAF8F3] text-[#48504B] hover:bg-[#E8F3EE] hover:text-[#2D6A4F]'}">${t.label}</button>`;
+      }).join('')}
+    </div>
+  `;
+
+  // Panel 1: 나란히 원국
+  const panelChart = `
+    <div data-duosub-panel="duo-chart" class="space-y-4 ${curSub === 'duo-chart' ? '' : 'hidden'}">
+      <div class="bg-white rounded-2xl border border-[#E8E2D8] overflow-hidden shadow-sm">
+        <div class="bg-[#2D6A4F] text-white px-4 py-2.5 flex items-center justify-between gap-2">
+          <span class="text-xs sm:text-sm font-bold">${nA} × ${nB} 나란히 원국 비교</span>
+          <span class="text-[10px] bg-white/15 px-2 py-0.5 rounded-full">공통 지지 ${commonBranches.length ? commonBranches.join('·') : '없음'}</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-center border-collapse text-xs">
+            <thead class="bg-[#FAF8F3]">
+              <tr>
+                <th class="py-2 px-2 text-[11px] font-bold text-[#666E68] border-b border-[#E8E2D8]">구분</th>
+                <th class="py-2 px-2 text-[11px] font-bold text-[#1F2421] border-b border-[#E8E2D8]">${nA}님</th>
+                <th class="py-2 px-2 text-[11px] font-bold text-[#1F2421] border-b border-[#E8E2D8]">${nB}님</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th class="py-2 px-2 text-[11px] bg-[#FAF8F3] text-[#666E68] border-b border-[#E8E2D8]">일간(나)</th><td class="py-2 border-b border-[#E8E2D8]"><span class="hanja font-bold text-sm">${selfChart.dayStem}</span> · ${dA.ko || ''}</td><td class="py-2 border-b border-[#E8E2D8]"><span class="hanja font-bold text-sm">${spouseChart.dayStem}</span> · ${dB.ko || ''}</td></tr>
+              <tr><th class="py-2 px-2 text-[11px] bg-[#FAF8F3] text-[#666E68] border-b border-[#E8E2D8]">시주·일주</th><td class="py-2 border-b border-[#E8E2D8]">${pillStr(selfChart,'시주')} · ${pillStr(selfChart,'일주')}</td><td class="py-2 border-b border-[#E8E2D8]">${pillStr(spouseChart,'시주')} · ${pillStr(spouseChart,'일주')}</td></tr>
+              <tr><th class="py-2 px-2 text-[11px] bg-[#FAF8F3] text-[#666E68] border-b border-[#E8E2D8]">월주·연주</th><td class="py-2 border-b border-[#E8E2D8]">${pillStr(selfChart,'월주')} · ${pillStr(selfChart,'연주')}</td><td class="py-2 border-b border-[#E8E2D8]">${pillStr(spouseChart,'월주')} · ${pillStr(spouseChart,'연주')}</td></tr>
+              <tr><th class="py-2 px-2 text-[11px] bg-[#FAF8F3] text-[#666E68]">보완 오행</th><td class="py-2 font-bold text-[#2D6A4F]">${EL_NAME[selfChart.lowEl] || '-'}</td><td class="py-2 font-bold text-[#2D6A4F]">${EL_NAME[spouseChart.lowEl] || '-'}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-[#E8E2D8] p-4 space-y-3 shadow-sm">
+        <div class="text-xs sm:text-sm font-bold text-[#1F2421]">두 사람 합산 오행 균형</div>
+        ${bal.html || ''}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+          <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3">
+            <div class="text-[11px] font-bold text-[#2D6A4F]">${nB}님 → ${nA}님에게</div>
+            <div class="text-[#343B37] mt-1">${nA}님에게 부족한 <b>${EL_NAME[selfChart.lowEl]}</b> 기운을 <b>${bGives}개</b> 품고 있어 ${bGives >= 2 ? '든든한 보완재가 됩니다.' : bGives === 1 ? '잔잔하게 채워 줍니다.' : '함께 생활 습관으로 보태면 좋습니다.'}</div>
+          </div>
+          <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3">
+            <div class="text-[11px] font-bold text-[#2D6A4F]">${nA}님 → ${nB}님에게</div>
+            <div class="text-[#343B37] mt-1">${nB}님에게 부족한 <b>${EL_NAME[spouseChart.lowEl]}</b> 기운을 <b>${aGives}개</b> 품고 있어 ${aGives >= 2 ? '든든한 보완재가 됩니다.' : aGives === 1 ? '잔잔하게 채워 줍니다.' : '함께 생활 습관으로 보태면 좋습니다.'}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Panel 2: 케미·합충
+  const panelChem = `
+    <div data-duosub-panel="duo-chem" class="space-y-4 ${curSub === 'duo-chem' ? '' : 'hidden'}">
+      ${buildDuoReportHtml(selfChart, spouseChart, commonBranches)}
+    </div>
+  `;
+
+  // Panel 3: 2027·함께운
+  const sharedAlert = (rA.warn && rB.warn)
+    ? '두 사람 모두 2027년에 일지가 자극받기 쉬운 해입니다. 중요한 결정과 대화는 컨디션이 맑은 낮 시간대로 옮기면 훨씬 부드럽게 풀립니다.'
+    : (rA.warn || rB.warn)
+      ? '한 분이 조금 더 예민해지거나 바빠지기 쉬운 해입니다. 다른 한 분이 한 박자 먼저 숨을 고르며 완충재 역할을 해 주면 가정의 리듬이 편안합니다.'
+      : '두 사람 모두 큰 충돌 없이 호흡을 맞추기 좋은 2027년입니다. 함께 작은 목표 하나를 세워 차근차근 채워 보세요.';
+
+  const panel2027 = `
+    <div data-duosub-panel="duo-2027" class="space-y-4 ${curSub === 'duo-2027' ? '' : 'hidden'}">
+      <div class="bg-white rounded-2xl border border-[#E8E2D8] overflow-hidden shadow-sm">
+        <div class="bg-[#2D6A4F] text-white px-4 py-3 space-y-0.5">
+          <div class="text-[10px] text-white/80 font-semibold">2027년 丁未(정미)년 · 두 사람 동시 보기</div>
+          <div class="text-sm font-bold">올해 우리 둘에게 들어오는 기운</div>
+        </div>
+        <div class="p-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 space-y-1.5">
+              <div class="flex items-center justify-between gap-1 flex-wrap">
+                <span class="text-xs font-bold text-[#1F2421]">${nA}님 (${selfChart.dayStem}일간)</span>
+                <div class="flex gap-1">${rA.badges}</div>
+              </div>
+              <div class="text-[11px] text-[#343B37]">천간 <b>${rA.tS}</b> · 지지 <b>${rA.tB}</b></div>
+              <div class="text-[11px] text-[#48504B] leading-relaxed">${rA.tip}</div>
+            </div>
+            <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 space-y-1.5">
+              <div class="flex items-center justify-between gap-1 flex-wrap">
+                <span class="text-xs font-bold text-[#1F2421]">${nB}님 (${spouseChart.dayStem}일간)</span>
+                <div class="flex gap-1">${rB.badges}</div>
+              </div>
+              <div class="text-[11px] text-[#343B37]">천간 <b>${rB.tS}</b> · 지지 <b>${rB.tB}</b></div>
+              <div class="text-[11px] text-[#48504B] leading-relaxed">${rB.tip}</div>
+            </div>
+          </div>
+          <div class="rounded-xl bg-[#E8F3EE] border border-[#B7DEC9] p-3 text-xs text-[#1E563E] leading-relaxed">
+            <b>2027년 둘의 호흡 포인트:</b> ${sharedAlert}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Panel 4: 생활·처방 (accordion cards + learning deep links)
+  const duoAccCards = [
+    {
+      icon: '💬',
+      sub: '말투 · 갈등',
+      title: '서운함이 길어지지 않게 하는 대화 리듬',
+      hook: '두 사람은 각자 다른 오행의 온도를 품고 있어, 같은 말도 다르게 들릴 수 있습니다.',
+      basis: `${nA}님은 <b>${dA.ko || selfChart.dayStem}</b> 기질, ${nB}님은 <b>${dB.ko || spouseChart.dayStem}</b> 기질로 반응 속도와 표현 방식에 차이가 있습니다.`,
+      tip: '중요한 이야기는 “왜 그랬어?”보다 “나는 이 부분이 조심스러웠어”로 시작하고, 밤늦은 시간엔 10분만 이야기한 뒤 다음 날 낮에 마무리해 보세요.'
+    },
+    {
+      icon: '🤝',
+      sub: '일정 · 살림',
+      title: '각자 잘하는 쪽으로 나누는 현실 역할',
+      hook: '모든 일을 반반 똑같이 나누려 하기보다, 지치지 않는 쪽이 맡아 주는 편이 훨씬 오래 편안합니다.',
+      basis: `공통 지지(${commonBranches.length ? commonBranches.join('·') : '서로 다른 시야'})를 기준으로 닮은 감각과 보완해야 할 영역이 나뉩니다.`,
+      tip: '매달 초 10분만 같이 앉아 고정 지출·가사·휴식 시간을 한 번씩만 조율해도 불필요한 오해가 절반 이상 줄어듭니다.'
+    },
+    {
+      icon: '🌿',
+      sub: '함께 개운',
+      title: `함께 채우는 부족 오행 (${EL_NAME[selfChart.lowEl]} · ${EL_NAME[spouseChart.lowEl]})`,
+      hook: '혼자 억지로 균형을 맞추기보다 둘이 함께 가벼운 습관 하나를 만들면 훨씬 자연스럽습니다.',
+      basis: `${nA}님의 보완 오행은 <b>${EL_NAME[selfChart.lowEl]}</b>, ${nB}님의 보완 오행은 <b>${EL_NAME[spouseChart.lowEl]}</b>입니다.`,
+      tip: '주말 산책, 따뜻한 차 한 잔, 집 안 조명·소품 색깔 바꾸기처럼 부담 없는 루틴부터 하나만 골라 같이 해 보세요.'
+    }
+  ].map(c => `
+    <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] overflow-hidden shadow-sm">
+      <summary class="px-4 py-3.5 cursor-pointer flex items-center justify-between gap-2 hover:bg-[#FAF8F3] transition">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-lg shrink-0">${c.icon}</span>
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold text-[#2D6A4F]">${c.sub}</div>
+            <div class="text-xs sm:text-sm font-bold text-[#1F2421] leading-snug">${c.title}</div>
+          </div>
+        </div>
+        <span class="acc-chev text-xs text-[#666E68] shrink-0">▾</span>
+      </summary>
+      <div class="px-4 pb-4 pt-2 border-t border-[#E8E2D8] space-y-2 text-xs text-[#343B37] leading-relaxed">
+        <p class="font-medium text-[#1F2421]">${c.hook}</p>
+        <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-2.5 text-[11px] text-[#48504B]">${c.basis}</div>
+        <div class="rounded-xl bg-[#E8F3EE] border border-[#B7DEC9] px-3 py-2 text-[11px] text-[#1E563E]"><b>실전 한 줄 처방:</b> ${c.tip}</div>
+      </div>
+    </details>
+  `).join('');
+
+  const panelLife = `
+    <div data-duosub-panel="duo-life" class="space-y-3 ${curSub === 'duo-life' ? '' : 'hidden'}">
+      ${duoAccCards}
+      <div class="bg-white rounded-2xl border border-[#E8E2D8] p-4 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs sm:text-sm font-bold text-[#1F2421]">궁합 원리, 직접 배워 볼까요?</h3>
+          <span class="text-[10px] text-[#666E68]">수업 연결</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" data-jump-lesson="lv1-1" class="text-left px-3 py-2 rounded-xl bg-[#FAF8F3] hover:bg-[#E8F3EE] border border-[#E8E2D8] text-[11px] font-bold text-[#2D6A4F] cursor-pointer">오행 균형 배우기 →</button>
+          <button type="button" data-jump-lesson="lv1-4" class="text-left px-3 py-2 rounded-xl bg-[#FAF8F3] hover:bg-[#E8F3EE] border border-[#E8E2D8] text-[11px] font-bold text-[#2D6A4F] cursor-pointer">십성 관계 배우기 →</button>
+          <button type="button" data-jump-lesson="lv1-5" class="text-left px-3 py-2 rounded-xl bg-[#FAF8F3] hover:bg-[#E8F3EE] border border-[#E8E2D8] text-[11px] font-bold text-[#2D6A4F] cursor-pointer">합·충·원진 배우기 →</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  return barHtml + panelChart + panelChem + panel2027 + panelLife;
 }
