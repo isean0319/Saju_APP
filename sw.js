@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saju-study-cache-v40';
+const CACHE_NAME = 'saju-study-cache-v41';
 const ASSETS = [
   './',
   './index.html',
