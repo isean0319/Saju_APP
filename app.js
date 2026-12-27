@@ -4201,16 +4201,18 @@ renderToday = function() {
   sec.insertAdjacentHTML('afterbegin', barHtml);
   bindProfileSwitcherEvents(sec);
   sec.querySelector('#btn-jump-2027-fortune')?.addEventListener('click', () => {
+    window.__reportSubTab = 'seun';
     state.activeTab = 'report';
     saveState();
     renderAll();
     setTimeout(() => {
-      document.getElementById('v27-fortune-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const target = document.getElementById('v27-fortune-card') || document.getElementById('report-subtab-bar');
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 80);
   });
 };
 
-// Merge Manseoryeok (renderPersonCard) + Deep Links into Report tab!
+// Merge Manseoryeok (renderPersonCard) + v28 4-tab Myeongli-ordered Quick Nav into Report tab!
 const _origRenderReport = renderReport;
 renderReport = function() {
   _origRenderReport();
@@ -4218,23 +4220,43 @@ renderReport = function() {
   if (!sec) return;
   const fam = getActiveFamilyData();
   const active = fam.self;
+  const isCompareMode = (reportSelectedPerson === 'duo' || reportSelectedPerson === 'tri');
 
-  // Top switcher bar + unified 4-pillar Manseoryeok card (replacing retired '명식 보기' tab!)
+  if (!window.__reportSubTab) window.__reportSubTab = 'chart';
+  const validSubs = ['chart', 'nature', 'seun', 'study'];
+  if (!validSubs.includes(window.__reportSubTab)) window.__reportSubTab = 'chart';
+  const activeSub = window.__reportSubTab;
+
+  // Snapshot original rendered children before injecting wrapper blocks
+  const origChildren = Array.from(sec.children);
+
+  // Top switcher bar
   let topBlock = `<div class="bg-white/90 rounded-2xl border border-[#E8E2D8] px-3.5 py-2.5 shadow-sm">${renderActiveProfileSwitcher('보기 명식')}</div>`;
-  if (active) {
-    topBlock += `<div id="report-merged-chart" class="space-y-2">${renderPersonCard('self', active, fam.commonBranches)}</div>`;
-  }
   sec.insertAdjacentHTML('afterbegin', topBlock);
 
-  // v23 Deep Reading: Climate/Strength/Yongshin + 3-Axis Ten-Gods + 2026-2028 Seun Timeline
+  // Append v23 deep reading, v27 2027 fortune card, v29 integrated chart & 2027 accordions
+  const extraNodes = [];
   if (active && active.dayStem) {
-    const deepHtml = buildV23DeepReadingHTML(active);
-    if (deepHtml) sec.insertAdjacentHTML('beforeend', deepHtml);
-    const fortuneHtml = buildV27NewYearFortuneHTML(active);
-    if (fortuneHtml) sec.insertAdjacentHTML('beforeend', fortuneHtml);
+    const tmp = document.createElement('div');
+    tmp.innerHTML =
+      (buildV29IntegratedManseoryeokHTML(active) || '') +
+      (buildV23DeepReadingHTML(active) || '') +
+      (buildV27NewYearFortuneHTML(active) || '') +
+      (buildV29SeunAccordionHTML(active) || '');
+    Array.from(tmp.children).forEach(el => extraNodes.push(el));
   }
 
-  // Report -> Learning Deep Link card at the end of Report
+  // Build merged Manseoryeok card
+  let mergedChartEl = null;
+  if (active) {
+    const tmpChart = document.createElement('div');
+    tmpChart.id = 'report-merged-chart';
+    tmpChart.className = 'space-y-2';
+    tmpChart.innerHTML = renderPersonCard('self', active, fam.commonBranches);
+    mergedChartEl = tmpChart;
+  }
+
+  // Build Report -> Learning Deep Link card
   const deepLinks = [
     { id: 'lv1-7', tag: '음양', title: '음양(陰陽)의 기본: 밝음과 고요함' },
     { id: 'lv1-1', tag: '오행', title: '오행의 기본 이미지: 목·화·토·금·수' },
@@ -4250,15 +4272,183 @@ renderReport = function() {
     </button>`;
   }).join('');
 
-  sec.insertAdjacentHTML('beforeend', `
-    <div class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 shadow-sm space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <h3 class="text-sm sm:text-base font-bold text-[#1F2421]">이 풀이, 직접 배워 볼까요?</h3>
-        <span class="text-[11px] text-[#666E68]">리포트 → 수업 연결</span>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${deepLinks}</div>
+  const tmpLinks = document.createElement('div');
+  tmpLinks.className = 'bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 shadow-sm space-y-3';
+  tmpLinks.innerHTML = `
+    <div class="flex items-center justify-between gap-2">
+      <h3 class="text-sm sm:text-base font-bold text-[#1F2421]">이 풀이, 직접 배워 볼까요?</h3>
+      <span class="text-[11px] text-[#666E68]">리포트 → 수업 연결</span>
     </div>
-  `);
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${deepLinks}</div>
+  `;
+
+  if (!isCompareMode) {
+    // 4-tab Myeongli-ordered Quick Navigation Bar
+    const subTabs = [
+      { id: 'chart',  num: '1', label: '원국·만세력' },
+      { id: 'nature', num: '2', label: '기질·십성' },
+      { id: 'seun',   num: '3', label: '2027·세운' },
+      { id: 'study',  num: '4', label: '개운·학습' },
+    ];
+    const barEl = document.createElement('div');
+    barEl.id = 'report-subtab-bar';
+    barEl.className = 'bg-white/95 rounded-2xl border border-[#E8E2D8] p-1.5 shadow-sm grid grid-cols-4 gap-1 sticky top-2 z-20';
+    barEl.innerHTML = subTabs.map(t => {
+      const on = t.id === activeSub;
+      return `<button type="button" data-rsub-btn="${t.id}" class="rsub-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition cursor-pointer leading-tight ${on ? 'bg-[#2D6A4F] text-white shadow-sm' : 'bg-[#FAF8F3] text-[#48504B] hover:bg-[#E8F3EE] hover:text-[#2D6A4F]'}">
+        <span class="text-[9px] font-semibold ${on ? 'text-white/80' : 'text-[#666E68]'}">0${t.num}</span>
+        <span class="mt-0.5">${t.label}</span>
+      </button>`;
+    }).join('');
+    sec.appendChild(barEl);
+
+    // 4 Panel Containers (classic Saju Myeongli reading order)
+    const panels = {};
+    subTabs.forEach(t => {
+      const p = document.createElement('div');
+      p.setAttribute('data-rsub-panel', t.id);
+      p.className = 'space-y-4' + (t.id === activeSub ? '' : ' hidden');
+      panels[t.id] = p;
+      sec.appendChild(p);
+    });
+
+    // Helper: classify original rendered nodes in Myeongli reading order
+    const chartCardSlots = [];
+    const natureSlots = [];
+    const seunSlots = [];
+    const studySlots = [];
+    let headerBannerEl = null;
+    let accBarEl = null;
+
+    origChildren.forEach((el, idx) => {
+      const txt = (el.textContent || '').trim();
+      // Keep top gradient summary banner (with .rperson-btn) above sub-tab bar
+      if (idx === 0 && (el.querySelector('.rperson-btn') || txt.includes('핵심') || el.className.includes('bg-gradient'))) {
+        headerBannerEl = el;
+        return;
+      }
+      // Keep '모두 펼치기 / 모두 접기' bar right above panels so v26 accordion control stays accessible
+      if (el.querySelector('#btn-acc-open-all')) {
+        accBarEl = el;
+        return;
+      }
+      if (txt.includes('④ ') || txt.includes('12개월 월운') || txt.includes('대운(大運)')) {
+        seunSlots.push(el);
+      } else if (txt.includes('② 십성') || txt.includes('③ 합·충') || txt.includes('궁합') || txt.includes('상호 보완')) {
+        natureSlots.push(el);
+      } else if (txt.includes('⑥ 나만을 위한') || txt.includes('실생활') || txt.includes('일상 균형 개운법')) {
+        studySlots.push(el);
+      } else if (txt.includes('① 타고난 기질') || txt.includes('⑤ 한자 이름')) {
+        chartCardSlots.push(el);
+      } else {
+        // Story essay or intro cards go with innate chart
+        chartCardSlots.push(el);
+      }
+    });
+
+    // Move headerBanner above barEl and accBar right below barEl
+    if (headerBannerEl) sec.insertBefore(headerBannerEl, barEl);
+    if (accBarEl) sec.insertBefore(accBarEl, panels.chart);
+
+    // 1. 원국·만세력 (chart): existing card + v29 PDF-style integrated table
+    const v29IntChart = extraNodes.find(el => el.id === 'v29-integrated-chart');
+    if (v29IntChart) panels.chart.appendChild(v29IntChart);
+    if (mergedChartEl) panels.chart.appendChild(mergedChartEl);
+    chartCardSlots.forEach(el => panels.chart.appendChild(el));
+
+    // 2. 기질·십성 (nature)
+    const v23Climate = extraNodes.find(el => el.getAttribute('data-v23-part') === 'climate');
+    const v23Axes = extraNodes.find(el => el.getAttribute('data-v23-part') === 'axes');
+    const v23Seun = extraNodes.find(el => el.getAttribute('data-v23-part') === 'seun');
+    const v27Fortune = extraNodes.find(el => el.id === 'v27-fortune-card');
+
+    if (v23Climate) panels.nature.appendChild(v23Climate);
+    natureSlots.forEach(el => panels.nature.appendChild(el));
+    if (v23Axes) panels.nature.appendChild(v23Axes);
+
+    // 3. 2027·세운 (seun): 2027 신년운세 -> v29 스토리 해설 아코디언 -> 3개년 세운 -> 12개월 월운 -> 대운
+    const v29SeunAcc = extraNodes.find(el => el.id === 'v29-seun-accordions');
+    if (v27Fortune) panels.seun.appendChild(v27Fortune);
+    if (v29SeunAcc) panels.seun.appendChild(v29SeunAcc);
+    if (v23Seun) panels.seun.appendChild(v23Seun);
+    seunSlots.forEach(el => panels.seun.appendChild(el));
+
+    // 4. 개운·학습 (study): 개운법 -> 실생활 가이드 -> 수업 연결
+    studySlots.forEach(el => panels.study.appendChild(el));
+    panels.study.appendChild(tmpLinks);
+
+    // Bind sub-tab switching (instant show/hide, keeps all listeners & v26 accordion state!)
+    barEl.querySelectorAll('[data-rsub-btn]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-rsub-btn');
+        window.__reportSubTab = target;
+        barEl.querySelectorAll('[data-rsub-btn]').forEach(b => {
+          const on = b.getAttribute('data-rsub-btn') === target;
+          b.className = 'rsub-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[11px] font-bold transition cursor-pointer leading-tight ' +
+            (on ? 'bg-[#2D6A4F] text-white shadow-sm' : 'bg-[#FAF8F3] text-[#48504B] hover:bg-[#E8F3EE] hover:text-[#2D6A4F]');
+          const numSpan = b.querySelector('span:first-child');
+          if (numSpan) numSpan.className = 'text-[9px] font-semibold ' + (on ? 'text-white/80' : 'text-[#666E68]');
+        });
+        Object.entries(panels).forEach(([id, panel]) => {
+          panel.classList.toggle('hidden', id !== target);
+        });
+      });
+    });
+  } else {
+    // Compare mode (duo / tri): keep full stacked view cleanly
+    if (mergedChartEl) sec.insertBefore(mergedChartEl, origChildren[0] || null);
+    extraNodes.forEach(el => sec.appendChild(el));
+    sec.appendChild(tmpLinks);
+  }
+
+  // v29: bind accordion open/close all + persistence across ALL details.report-acc using stable summary-key
+  {
+    const allAcc = Array.from(sec.querySelectorAll('details.report-acc'));
+    const accKey = (d) => (d.querySelector('summary')?.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!window.__reportAccOpenKeys) window.__reportAccOpenKeys = new Set();
+    allAcc.forEach(d => {
+      const k = accKey(d);
+      if (window.__reportAccOpenKeys.has(k)) {
+        d.open = true;
+        d.setAttribute('open', '');
+      }
+    });
+    const saveAllAcc = () => {
+      window.__reportAccOpenKeys.clear();
+      allAcc.forEach(d => { if (d.open) window.__reportAccOpenKeys.add(accKey(d)); });
+    };
+    const oBtn = sec.querySelector('#btn-acc-open-all');
+    const cBtn = sec.querySelector('#btn-acc-close-all');
+    let no = oBtn, nc = cBtn;
+    const syncBtns = () => {
+      saveAllAcc();
+      if (!no || !nc || !allAcc.length) return;
+      const allOpen = allAcc.every(d => d.open);
+      const allClosed = allAcc.every(d => !d.open);
+      no.className = 'px-3 py-1.5 rounded-lg border text-[11px] font-bold transition cursor-pointer ' +
+        (allOpen ? 'bg-[#2D6A4F] border-[#2D6A4F] text-white' : 'bg-white border-[#E8E2D8] text-[#2D6A4F]');
+      nc.className = 'px-3 py-1.5 rounded-lg border text-[11px] font-bold transition cursor-pointer ' +
+        (allClosed ? 'bg-[#2D6A4F] border-[#2D6A4F] text-white' : 'bg-white border-[#E8E2D8] text-[#48504B]');
+    };
+    if (oBtn) {
+      no = oBtn.cloneNode(true);
+      oBtn.replaceWith(no);
+      no.addEventListener('click', () => {
+        allAcc.forEach(d => { d.open = true; d.setAttribute('open', ''); });
+        syncBtns();
+      });
+    }
+    if (cBtn) {
+      nc = cBtn.cloneNode(true);
+      cBtn.replaceWith(nc);
+      nc.addEventListener('click', () => {
+        allAcc.forEach(d => { d.open = false; d.removeAttribute('open'); });
+        syncBtns();
+      });
+    }
+    allAcc.forEach(d => d.addEventListener('toggle', syncBtns));
+    syncBtns();
+  }
 
   bindProfileSwitcherEvents(sec);
   sec.querySelectorAll('[data-jump-lesson]').forEach(btn => {
@@ -4830,7 +5020,7 @@ function buildV23DeepReadingHTML(chart) {
   }).join('');
 
   return `
-    <div class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 shadow-sm space-y-3">
+    <div data-v23-part="climate" class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 shadow-sm space-y-3">
       <div class="flex items-center justify-between gap-2">
         <h3 class="text-sm sm:text-base font-bold text-[#1F2421]">조후 · 신강약 · 생활 개운법</h3>
         <span class="px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#2D6A4F] text-[11px] font-bold">${strengthLabel}</span>
@@ -4853,7 +5043,7 @@ function buildV23DeepReadingHTML(chart) {
       </div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 shadow-sm space-y-3">
+    <div data-v23-part="axes" class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 shadow-sm space-y-3">
       <div class="flex items-center justify-between gap-2">
         <h3 class="text-sm sm:text-base font-bold text-[#1F2421]">십성 기반 3축 심화 풀이</h3>
         <span class="text-[11px] text-[#666E68]">일상 · 생활 언어 기준</span>
@@ -4865,7 +5055,7 @@ function buildV23DeepReadingHTML(chart) {
       </div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 shadow-sm space-y-3">
+    <div data-v23-part="seun" class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 shadow-sm space-y-3">
       <div class="flex items-center justify-between gap-2">
         <h3 class="text-sm sm:text-base font-bold text-[#1F2421]">2026~2028년 3개년 세운 흐름</h3>
         <span class="text-[11px] text-[#666E68]">${escapeAttr(chart.name)}님 일간(${chart.dayStem}) 기준</span>
@@ -5048,6 +5238,274 @@ function buildV27NewYearFortuneHTML(chart) {
           <p class="text-[10px] text-[#666E68] pt-1">※ 전통 명리 풀이를 일상 리듬으로 풀어낸 참고 가이드입니다.</p>
         </div>
       </div>
+    </div>
+  `;
+}
+
+
+// === v29 Integrated Manseoryeok Summary Table (PDF 1p style) ===
+function buildV29IntegratedManseoryeokHTML(chart) {
+  if (!chart || !chart.pillars || !chart.dayStem) return '';
+  const ordered = (chart.pillars[0] && chart.pillars[0].label === '연주')
+    ? [...chart.pillars].reverse()
+    : [...chart.pillars];
+  while (ordered.length < 4) ordered.unshift({ label: '시주', stem: '', branch: '', tenStem: '-', tenBranch: '-' });
+
+  const EL_BG = {
+    wood:  'bg-[#E8F3EE] text-[#1E563E]',
+    fire:  'bg-[#FDF0ED] text-[#9E3F24]',
+    earth: 'bg-[#FAF3E0] text-[#7D5817]',
+    metal: 'bg-[#F2F4F5] text-[#3F484D]',
+    water: 'bg-[#EAF0F7] text-[#23486B]',
+  };
+  const EL_MAP = {
+    '甲':'wood','乙':'wood','寅':'wood','卯':'wood',
+    '丙':'fire','丁':'fire','巳':'fire','午':'fire',
+    '戊':'earth','己':'earth','辰':'earth','戌':'earth','丑':'earth','未':'earth',
+    '庚':'metal','辛':'metal','申':'metal','酉':'metal',
+    '壬':'water','癸':'water','亥':'water','子':'water'
+  };
+  const gwiinList = CHEON_EUL_MAP[chart.dayStem] || [];
+  // Day-branch Samhap basis for Dohwa / Yeokma / Hwagae (consistent with app standard)
+  const db = chart.dayBranch || '';
+  const samhapGroup = (br) => {
+    if ('寅午戌'.includes(br)) return { dohwa:'卯', yeokma:'申', hwagae:'戌' };
+    if ('申子辰'.includes(br)) return { dohwa:'酉', yeokma:'寅', hwagae:'辰' };
+    if ('亥卯未'.includes(br)) return { dohwa:'子', yeokma:'巳', hwagae:'未' };
+    if ('巳酉丑'.includes(br)) return { dohwa:'午', yeokma:'亥', hwagae:'丑' };
+    return {};
+  };
+  const shMap = samhapGroup(db);
+  const HYEONCHIM = new Set(['甲','申','卯','午','辛']);
+  const GWOEGANG = new Set(['庚辰','庚戌','壬辰','壬戌','戊戌','戊辰']);
+
+  const colSinsal = (p) => {
+    const tags = [];
+    if (p.branch && gwiinList.includes(p.branch)) tags.push('천을귀인');
+    if (p.branch && p.branch === shMap.dohwa) tags.push('도화');
+    if (p.branch && p.branch === shMap.yeokma) tags.push('역마');
+    if (p.branch && p.branch === shMap.hwagae) tags.push('화개');
+    if (p.stem && p.branch && GWOEGANG.has(p.stem + p.branch)) tags.push('괴강');
+    if (HYEONCHIM.has(p.stem) || HYEONCHIM.has(p.branch)) tags.push('현침');
+    return tags.length ? tags.map(t => `<span class="inline-block px-1.5 py-0.5 rounded bg-[#FAF8F3] border border-[#E8E2D8] text-[10px] font-semibold text-[#343B37] m-0.5">${t}</span>`).join('') : '<span class="text-[10px] text-[#9BA39D]">-</span>';
+  };
+
+  const branches = ordered.map(p => p.branch || '');
+  const colRelations = (idx) => {
+    const br = branches[idx];
+    if (!br) return '<span class="text-[10px] text-[#9BA39D]">-</span>';
+    const hits = [];
+    const seen = new Set();
+    branches.forEach((other, j) => {
+      if (j === idx || !other) return;
+      if (inPairList(br, other, BRANCH_CHUNG)) { const k = `충:${br}${other}`; if (!seen.has(k)) { seen.add(k); hits.push(`<span class="inline-block px-1 py-0.5 rounded bg-[#FEF3C7] text-[#92400E] text-[10px] font-bold m-0.5">${br}${other}충</span>`); } }
+      if (pairKey(br, other, BRANCH_YUKHAP)) { const k = `합:${br}${other}`; if (!seen.has(k)) { seen.add(k); hits.push(`<span class="inline-block px-1 py-0.5 rounded bg-[#E8F3EE] text-[#2D6A4F] text-[10px] font-bold m-0.5">${br}${other}합</span>`); } }
+      if (inPairList(br, other, BRANCH_WONJIN)) { const k = `원진:${br}${other}`; if (!seen.has(k)) { seen.add(k); hits.push(`<span class="inline-block px-1 py-0.5 rounded bg-[#FDECEA] text-[#9E3F24] text-[10px] font-bold m-0.5">${br}${other}원진</span>`); } }
+    });
+    return hits.length ? hits.join('') : '<span class="text-[10px] text-[#9BA39D]">-</span>';
+  };
+
+  const headerCols = ordered.map(p => `<th class="py-1.5 px-1 text-[11px] font-bold text-[#48504B] border-b border-[#E8E2D8]">${p.label}</th>`).join('');
+  const stemCols = ordered.map(p => {
+    if (!p.stem) return `<td class="py-2 px-1 border-b border-[#E8E2D8] text-xs text-[#9BA39D]">미상</td>`;
+    const cls = EL_BG[EL_MAP[p.stem]] || 'bg-[#FAF8F3] text-[#1F2421]';
+    const ko = (CHAR_INFO[p.stem] && CHAR_INFO[p.stem].ko) || '';
+    const tg = p.label === '일주' ? '일간(나)' : (p.tenStem || '-');
+    return `<td class="p-1 border-b border-[#E8E2D8]"><div class="rounded-lg py-2 px-1 ${cls}"><div class="hanja text-xl font-bold leading-none">${p.stem}</div><div class="text-[10px] mt-1 font-semibold opacity-90">${ko} · ${tg}</div></div></td>`;
+  }).join('');
+  const branchCols = ordered.map(p => {
+    if (!p.branch) return `<td class="py-2 px-1 border-b border-[#E8E2D8] text-xs text-[#9BA39D]">미상</td>`;
+    const cls = EL_BG[EL_MAP[p.branch]] || 'bg-[#FAF8F3] text-[#1F2421]';
+    const ko = (CHAR_INFO[p.branch] && CHAR_INFO[p.branch].ko) || '';
+    const tg = p.tenBranch || '-';
+    return `<td class="p-1 border-b border-[#E8E2D8]"><div class="rounded-lg py-2 px-1 ${cls}"><div class="hanja text-xl font-bold leading-none">${p.branch}</div><div class="text-[10px] mt-1 font-semibold opacity-90">${ko} · ${tg}</div></div></td>`;
+  }).join('');
+  const jjCols = ordered.map(p => {
+    const jj = p.branch ? (JIJANGGAN[p.branch] || '-') : '-';
+    return `<td class="py-1.5 px-1 border-b border-[#E8E2D8] text-[10px] hanja text-[#343B37]">${jj}</td>`;
+  }).join('');
+  const stCols = ordered.map(p => {
+    const st = (p.branch && typeof calcTwelveStage === 'function') ? calcTwelveStage(chart.dayStem, p.branch) : null;
+    return `<td class="py-1.5 px-1 border-b border-[#E8E2D8] text-[11px] font-bold text-[#2D6A4F]">${st ? st.name : '-'}</td>`;
+  }).join('');
+  const sinCols = ordered.map(p => `<td class="py-1.5 px-0.5 border-b border-[#E8E2D8] align-top">${colSinsal(p)}</td>`).join('');
+  const relCols = ordered.map((_, i) => `<td class="py-1.5 px-0.5 align-top">${colRelations(i)}</td>`).join('');
+
+  return `
+    <div id="v29-integrated-chart" class="bg-white rounded-2xl border border-[#E8E2D8] overflow-hidden shadow-sm">
+      <div class="bg-[#2D6A4F] text-white px-4 py-2.5 flex items-center justify-between gap-2">
+        <span class="text-xs sm:text-sm font-bold">한 장으로 보는 통합 만세력 표</span>
+        <span class="text-[10px] bg-white/15 px-2 py-0.5 rounded-full">시주 ← 연주</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-center border-collapse">
+          <thead class="bg-[#FAF8F3]">
+            <tr><th class="py-1.5 px-1.5 text-[10px] font-bold text-[#666E68] border-b border-[#E8E2D8] w-14">구분</th>${headerCols}</tr>
+          </thead>
+          <tbody>
+            <tr><th class="text-[10px] font-bold text-[#666E68] bg-[#FAF8F3] border-b border-[#E8E2D8]">천간</th>${stemCols}</tr>
+            <tr><th class="text-[10px] font-bold text-[#666E68] bg-[#FAF8F3] border-b border-[#E8E2D8]">지지</th>${branchCols}</tr>
+            <tr><th class="text-[10px] font-bold text-[#666E68] bg-[#FAF8F3] border-b border-[#E8E2D8]">지장간</th>${jjCols}</tr>
+            <tr><th class="text-[10px] font-bold text-[#666E68] bg-[#FAF8F3] border-b border-[#E8E2D8]">12운성</th>${stCols}</tr>
+            <tr><th class="text-[10px] font-bold text-[#666E68] bg-[#FAF8F3] border-b border-[#E8E2D8]">신살·귀인</th>${sinCols}</tr>
+            <tr><th class="text-[10px] font-bold text-[#666E68] bg-[#FAF8F3]">합·충·원진</th>${relCols}</tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="px-3.5 py-2 bg-[#FAF8F3] border-t border-[#E8E2D8] text-[10px] text-[#666E68] flex flex-wrap items-center justify-between gap-1">
+        <span>※ 도화·역마·화개는 일지(${db || '-'}) 삼합 기준으로 통일 표기했습니다.</span>
+        <button type="button" data-jump-lesson="lv1-5" class="text-[#2D6A4F] font-bold hover:underline cursor-pointer">합·충 원리 배우기 →</button>
+      </div>
+    </div>
+  `;
+}
+
+// === v29 2027 (丁未) Storytelling Accordion Cards (4-part warm teacher tone) ===
+function buildV29SeunAccordionHTML(chart) {
+  if (!chart || !chart.dayStem || !chart.dayBranch) return '';
+  const ds = chart.dayStem;
+  const db = chart.dayBranch;
+  const dEl = STEM_EL[ds] || 'wood';
+  const tS = getTenGod(ds, '丁');
+  const tB = getTenGod(ds, BRANCH_MAIN_STEM['未']);
+  const gwiinList = CHEON_EUL_MAP[ds] || [];
+  const hasGwiin = gwiinList.includes('未');
+  const hasChung = inPairList(db, '未', BRANCH_CHUNG);
+  const hasYuk = !!pairKey(db, '未', BRANCH_YUKHAP);
+  const hasWonjin = inPairList(db, '未', BRANCH_WONJIN);
+  const lowEl = chart.lowEl || 'water';
+
+  const metaphorByEl = {
+    wood:  { icon: '🕯️', title: '다듬어진 나무에 따뜻한 등불이 켜지는 해', story: '2027년 정미(丁未)년은 잘 자란 나무(木)가 은은한 등불(丁火)과 넓은 들판(未土)을 만나는 그림입니다. 그동안 안쪽에서 차분히 쌓아 온 실력과 경험이 눈에 보이는 결과로 드러나기 좋은 흐름이에요.' },
+    fire:  { icon: '☀️', title: '겹친 빛을 모아 한 방향으로 비추는 해', story: '같은 불(丁火) 기운이 더해지는 정미년은 여러 갈래로 흩어지던 에너지를 한곳에 모으기 좋은 해입니다. 의욕이 넘치는 만큼 속도를 살짝 조절하면 훨씬 단단한 성취로 이어집니다.' },
+    earth: { icon: '🌾', title: '따뜻한 햇볕 아래 터전을 다지는 해', story: '흙(土)의 기운을 지닌 명식에게 정미년은 단단한 대지 위에 따뜻한 볕이 내려앉는 모습입니다. 크게 벌이기보다 지금 가진 생활 기반과 루틴을 정돈하며 내실을 키우는 데 유리해요.' },
+    metal: { icon: '✨', title: '불빛에 다듬어져 제 빛을 찾는 보석의 해', story: '쇠와 보석(金) 기운이 丁화(등불)를 만나는 정미년은 원석이 정교하게 연마되어 선명한 빛을 내는 흐름입니다. 나의 기준과 전문성을 부드러운 표현으로 다듬으면 주변의 신뢰가 자연스럽게 따라옵니다.' },
+    water: { icon: '🌅', title: '잔잔한 물결 위로 따뜻한 온기가 스미는 해', story: '차분한 물(水) 기운을 품은 명식에게 정미년은 새벽 물안개 위로 따뜻한 해가 떠오르는 그림입니다. 머릿속 생각만 굴리기보다 현실적인 목표와 생활 감각을 하나씩 실천에 옮기기 좋은 해예요.' }
+  };
+  const m = metaphorByEl[dEl] || metaphorByEl.wood;
+
+  const relTag = hasGwiin
+    ? '천을귀인(未)이 세운으로 들어와 도움과 귀한 인연의 창이 열리는 시기입니다.'
+    : hasYuk
+      ? `일지(${db})와 未가 육합으로 이어져 가까운 협력과 연결이 부드럽게 맞물리는 해입니다.`
+      : hasChung
+        ? `일지(${db})와 未가 충으로 마주해 환경·리듬에 크고 작은 전환이 찾아오는 해입니다.`
+        : hasWonjin
+          ? `일지(${db})와 未가 원진으로 스쳐 피로할 때 예민함이 올라오기 쉬운 해입니다.`
+          : `원국의 일지(${db})와 큰 충돌 없이 무난하게 흘러가, 내 속도를 지키며 쌓아가기 좋은 해입니다.`;
+
+  const elAdvice = {
+    wood:  '초록 산책·식물 가꾸기·새로운 배움의 첫 줄 시작하기',
+    fire:  '낮 햇볕 쬐기·감정을 솔직하게 한 마디 표현하기',
+    earth: '규칙적인 식사·공간 비우고 정리하기·짧은 메모 습관',
+    metal: '불필요한 일정 줄이기·호흡 정리·단정한 우선순위 세우기',
+    water: '충분한 수면·수분 챙기기·저녁 20분 조용한 휴식'
+  };
+
+  const wealthHeadline = (tB.includes('재') || tS.includes('재'))
+    ? '새는 구멍을 막으면 알차게 쌓이는 해'
+    : (tB.includes('식') || tB.includes('상') || tS.includes('식') || tS.includes('상'))
+      ? '아이디어와 손재주가 실속으로 이어지는 해'
+      : '무리한 확장보다 고정 지출과 문서를 챙길 해';
+
+  const relHeadline = hasWonjin
+    ? '가까운 사이일수록 말의 온도를 반 박자 늦춰요'
+    : hasChung
+      ? '변화가 많은 해, 생활 리듬과 수면부터 지켜요'
+      : hasYuk
+        ? '함께 호흡을 맞출수록 마음이 편안해지는 해'
+        : '서로의 속도를 존중하며 잔잔한 신뢰를 쌓는 해';
+
+  const cards = [
+    {
+      icon: m.icon,
+      sub: '총운 · 물상',
+      title: m.title,
+      hook: m.story,
+      basis: `일간 <strong>${ds}</strong> 기준 2027년은 천간 <strong>丁(${tS})</strong> · 지지 <strong>未(${tB})</strong>의 해입니다. ${relTag}`,
+      reality: hasGwiin
+        ? '든든한 귀인 기운이 들어와도 체력이 방전되면 좋은 기회를 놓치기 쉽습니다. 잘되는 흐름일수록 일정을 80% 선으로 관리해 보세요.'
+        : '바깥 흐름이 빠를 때 억지로 따라가기보다, 내가 꾸준히 밀어붙일 수 있는 한 가지 주제를 정하면 만족도가 훨씬 높아집니다.',
+      tip: `오늘부터 ${EL_NAME[lowEl]} 기운 채우기 — ${elAdvice[lowEl] || elAdvice.water}`,
+      lessonId: 'lv1-4',
+      lessonLabel: '십성으로 한 해 흐름 읽기 →'
+    },
+    {
+      icon: '💰',
+      sub: '재물 · 문서',
+      title: wealthHeadline,
+      hook: '큰 한 방을 노리기보다 들어온 것을 차분히 지키고 정리할 때 가장 든든해지는 한 해입니다.',
+      basis: `세운 지지 <strong>未(${tB})</strong>는 현실적인 쓰임과 자리 잡기를 뜻하는 기운입니다. ${hasWonjin || hasChung ? '일지와의 긴장 신호가 있어 큰 금액의 계약·구두 약속은 꼼꼼한 재확인이 필수입니다.' : '크게 흔들리는 기운이 적어 본업과 꾸준한 저축 루틴이 빛을 발합니다.'}`,
+      reality: '기분 전환용 소비나 주변 분위기에 휩쓸린 지출이 늘기 쉬운 때이므로, 자동 이체와 비상금 분리가 마음을 편하게 해줍니다.',
+      tip: '중요한 결제·계약은 하루 묵혀 두고, 작은 조건까지 한 번 더 소리 내어 읽어 보세요.',
+      lessonId: 'lv1-5',
+      lessonLabel: '합·충으로 변화 포인트 배우기 →'
+    },
+    {
+      icon: '🌿',
+      sub: '관계 · 컨디션',
+      title: relHeadline,
+      hook: '2027년은 불과 마른 흙의 온기가 겹쳐, 체력과 감정이 쉽게 달아오르거나 건조해질 수 있는 해입니다.',
+      basis: `${hasWonjin ? '특히 일지와 원진 관계가 스치므로 피로가 쌓인 저녁 시간의 대화가 예민해지기 쉽습니다.' : hasChung ? '일지와의 충 작용으로 수면 패턴이나 생활 환경이 바뀔 수 있어 체력 안배가 중요합니다.' : '무리하지 않는 한 대인 관계와 컨디션이 안정적인 흐름을 유지합니다.'} 부족한 <strong>${EL_NAME[lowEl]}</strong> 기운이 방어막 역할을 합니다.`,
+      reality: '완벽하게 해내려 애쓰기보다 “이 정도면 충분하다”고 선을 그어 주는 태도가 나와 가까운 사람 모두를 지켜 줍니다.',
+      tip: '하루가 지친 날엔 긴 설명 대신 따뜻한 물 한 잔과 15분의 휴식으로 먼저 열을 식히세요.',
+      lessonId: 'lv1-1',
+      lessonLabel: '오행 균형·보완 원리 배우기 →'
+    },
+    {
+      icon: '🗓️',
+      sub: '4분기 처방전',
+      title: '2027년 계절별 흐름과 한 줄 가이드',
+      hook: '한 해의 에너지를 네 계절로 쪼개서 보면, 힘을 줄 시기와 쉬어 갈 시기가 또렷하게 보입니다.',
+      basis: '절기 기준으로 초봄부터 늦가을까지 기온과 오행의 결이 달라지며, 각 분기마다 <strong>정리·도전·조율·회복</strong>의 리듬이 바뀝니다.',
+      reality: `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-1">
+          <div class="rounded-lg bg-[#FAF8F3] border border-[#E8E2D8] p-2"><b>1~3월 (겨울~초봄)</b><br/>방향을 가다듬는 준비기. 큰 결정은 쪼개서 진행하세요.</div>
+          <div class="rounded-lg bg-[#FAF8F3] border border-[#E8E2D8] p-2"><b>4~6월 (늦봄~초여름)</b><br/>활동과 지출이 늘어나는 시기. 수면과 우선순위를 꼭 지키세요.</div>
+          <div class="rounded-lg bg-[#FAF8F3] border border-[#E8E2D8] p-2"><b>7~9월 (한여름~초가을)</b><br/>열기가 정점인 시기. 중요한 말·메시지는 한 박자 늦춰 보내세요.</div>
+          <div class="rounded-lg bg-[#FAF8F3] border border-[#E8E2D8] p-2"><b>10~12월 (늦가을~겨울)</b><br/>흐름을 정리하고 수확하는 시기. 문서·비상금을 단단히 챙기세요.</div>
+        </div>`,
+      tip: '매 계절이 바뀔 때(입춘·입하·입추·입동 무렵) 올해 목표를 1가지만 다시 골라 보세요.',
+      lessonId: 'lv1-3',
+      lessonLabel: '지지 12자와 계절 리듬 배우기 →'
+    }
+  ];
+
+  const htmlCards = cards.map(c => `
+    <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] overflow-hidden shadow-sm">
+      <summary class="px-4 py-3.5 cursor-pointer flex items-center justify-between gap-2 hover:bg-[#FAF8F3] transition">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-lg shrink-0">${c.icon}</span>
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold text-[#2D6A4F]">${c.sub}</div>
+            <div class="text-xs sm:text-sm font-bold text-[#1F2421] leading-snug">${c.title}</div>
+          </div>
+        </div>
+        <span class="acc-chev text-xs text-[#666E68] shrink-0">▾</span>
+      </summary>
+      <div class="px-4 pb-4 pt-2 border-t border-[#E8E2D8] space-y-2.5 text-xs text-[#343B37] leading-relaxed">
+        <p class="font-medium text-[#1F2421]">${c.hook}</p>
+        <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 text-[11px] text-[#48504B]">
+          <b class="text-[#2D6A4F]">명리 근거:</b> ${c.basis}
+        </div>
+        <div class="text-[11px] sm:text-xs text-[#343B37]">${c.reality}</div>
+        <div class="rounded-xl bg-[#E8F3EE] border border-[#B7DEC9] px-3 py-2 text-[11px] text-[#1E563E]">
+          <b>실전 한 줄 처방:</b> ${c.tip}
+        </div>
+        <div class="flex justify-end pt-0.5">
+          <button type="button" data-jump-lesson="${c.lessonId}" class="text-[11px] font-bold text-[#2D6A4F] hover:underline cursor-pointer">${c.lessonLabel}</button>
+        </div>
+      </div>
+    </details>
+  `).join('');
+
+  return `
+    <div id="v29-seun-accordions" class="space-y-2.5">
+      <div class="flex items-center justify-between px-1">
+        <div class="text-xs sm:text-sm font-bold text-[#1F2421]">2027년 스토리 해설 카드</div>
+        <span class="text-[10px] text-[#666E68]">제목을 눌러 펼쳐 보세요</span>
+      </div>
+      ${htmlCards}
     </div>
   `;
 }
