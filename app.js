@@ -1174,7 +1174,7 @@
           <p class="text-sm leading-relaxed text-[#2C332E] whitespace-pre-line">${lesson.concept}</p>
           ${lesson.analogy ? `
             <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3.5 text-sm leading-relaxed text-[#3A423C]">
-              <div class="text-[11px] font-bold text-[#8A5E19] mb-1">초보자용 비유 (정의와 구분)</div>
+              <div class="text-[11px] font-bold text-[#8A5E19] mb-1">쉬운 비유 (정의와 구분)</div>
               <div>${lesson.analogy}</div>
               ${(() => {
                 const _anMap = {
