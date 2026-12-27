@@ -2839,10 +2839,12 @@
       if (!container) return;
       const fam = getActiveFamilyData();
       const { profile, selfChart, spouseChart, childChart, commonBranches } = fam;
-      if (!spouseChart && (reportSelectedPerson === 'spouse' || reportSelectedPerson === 'duo' || reportSelectedPerson === 'tri')) reportSelectedPerson = 'self';
+      // v32: 보기 명식 드롭다운을 단일 인물 기준으로 고정 (배너 버튼은 보기 모드 전환 전용)
+      if (reportSelectedPerson === 'spouse') reportSelectedPerson = 'self';
+      if (!spouseChart && (reportSelectedPerson === 'duo' || reportSelectedPerson === 'tri')) reportSelectedPerson = 'self';
       if (!childChart && reportSelectedPerson === 'tri') reportSelectedPerson = spouseChart ? 'duo' : 'self';
-      const activeProfile = (reportSelectedPerson === 'spouse' && profile.spouse && profile.spouse.enabled) ? profile.spouse : profile.self;
-      const chart = (reportSelectedPerson === 'spouse' && spouseChart) ? spouseChart : selfChart;
+      const activeProfile = profile.self;
+      const chart = selfChart;
       const dInfo = CHAR_INFO[chart.dayStem];
       const mInfo = CHAR_INFO[chart.monthBranch];
       const climate = getSeasonClimateInfo(chart.monthBranch);
@@ -2979,8 +2981,7 @@
           </div>
           ${spouseChart ? `
             <div class="flex flex-wrap gap-2 mt-4">
-              <button type="button" data-rperson="self" class="rperson-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${reportSelectedPerson === 'self' ? 'bg-white text-[#2D6A4F]' : 'bg-white/15 text-white'}">${escapeAttr(selfChart.name)}님</button>
-              <button type="button" data-rperson="spouse" class="rperson-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${reportSelectedPerson === 'spouse' ? 'bg-white text-[#2D6A4F]' : 'bg-white/15 text-white'}">${escapeAttr(spouseChart.name)}님</button>
+              <button type="button" data-rperson="self" class="rperson-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${reportSelectedPerson === 'self' ? 'bg-white text-[#2D6A4F]' : 'bg-white/15 text-white'}">내 사주</button>
               <button type="button" data-rperson="duo" class="rperson-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${reportSelectedPerson === 'duo' ? 'bg-white text-[#2D6A4F]' : 'bg-white/15 text-white'}">둘의 궁합</button>
               ${childChart ? `<button type="button" data-rperson="tri" class="rperson-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${reportSelectedPerson === 'tri' ? 'bg-white text-[#2D6A4F]' : 'bg-white/15 text-white'}">세 가족 궁합</button>` : ''}
             </div>` : ''}
