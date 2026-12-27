@@ -3478,6 +3478,8 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
       const pf = state.profile || DEFAULT_PROFILE;
       document.getElementById('pf-self-name').value = pf.self.name || '';
       document.getElementById('pf-self-hanja').value = pf.self.hanjaName || '';
+      delete hpState['pf-self'];
+      if (typeof updateHanjaPreview === 'function') updateHanjaPreview('pf-self');
       document.getElementById('pf-self-gender').value = pf.self.gender || 'M';
       {
         const calEl = document.getElementById('pf-self-date-cal');
@@ -3497,6 +3499,8 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
       pfSpouseEnabled.checked = !!sp.enabled;
       document.getElementById('pf-spouse-name').value = sp.name || '';
       document.getElementById('pf-spouse-hanja').value = sp.hanjaName || '';
+      delete hpState['pf-spouse'];
+      if (typeof updateHanjaPreview === 'function') updateHanjaPreview('pf-spouse');
       document.getElementById('pf-spouse-gender').value = sp.gender || 'F';
       {
         const calEl = document.getElementById('pf-spouse-date-cal');
@@ -3764,12 +3768,50 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
     });
 
     syncOnboardingVisibility();
-    // Offline Syllable-by-Syllable Hanja Picker (성씨·인명용 자주 쓰는 한자)
-
+    // v36: Offline 1-Input Syllable-by-Syllable Hanja Picker (한자 · 뜻 · 획수 · 오행)
     const hpState = {};
+    const hpCustomOpen = {};
+    const HP_EL_KO = { wood: '목', fire: '화', earth: '토', metal: '금', water: '수' };
+    const HP_PREFIXES = ['ob-self', 'ob-spouse', 'pf-self', 'pf-spouse', 'ap'];
 
     function escapeAttr(s) {
       return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function getHanjaMeta(hj) {
+      const info = (typeof HANJA_STROKE_EL !== 'undefined') ? HANJA_STROKE_EL[hj] : null;
+      if (!info) return { stroke: '', el: '' };
+      return { stroke: info[0] ? `${info[0]}획` : '', el: HP_EL_KO[info[1]] || '' };
+    }
+
+    function updateHanjaPreview(prefix) {
+      const preview = document.getElementById('hp-preview-' + prefix);
+      const nameInput = document.getElementById(prefix + '-name');
+      const hanjaInput = document.getElementById(prefix + '-hanja');
+      const panel = document.getElementById('hp-' + prefix);
+      if (!preview || !nameInput || !hanjaInput) return;
+
+      const rawName = (nameInput.value || '').replace(/\s+/g, '');
+      const hasHangul = /[가-힣]/.test(rawName);
+      if (!rawName || !hasHangul) {
+        preview.classList.add('hidden');
+        if (panel) panel.classList.add('hidden');
+        return;
+      }
+
+      preview.classList.remove('hidden');
+      const hjVal = (hanjaInput.value || '').trim();
+      const hjChars = Array.from(hjVal);
+      const strokes = hjChars.map(c => getHanjaMeta(c).stroke).filter(Boolean);
+      const isOpen = panel && !panel.classList.contains('hidden');
+
+      const summaryHtml = hjVal
+        ? `<div class="min-w-0 truncate"><span class="text-[11px] text-[#666E68]">선택 한자:</span> <strong class="hanja text-sm text-[#1F2421]">${escapeAttr(hjVal)}</strong>${strokes.length === hjChars.length && strokes.length ? ` <span class="text-[10px] text-[#2D6A4F] font-semibold">(${strokes.join('·')})</span>` : ''}</div>`
+        : `<div class="min-w-0 truncate text-[11px] text-[#666E68]">한자 선택 <span class="text-[#8A948D]">(선택사항 · 비워 두면 한글만 저장)</span></div>`;
+
+      preview.innerHTML = `
+        ${summaryHtml}
+        <button type="button" data-hp-open="${prefix}" class="px-2.5 py-1 rounded-lg bg-[#EAF4EE] text-[#2D6A4F] border border-[#CBE0D4] text-[11px] font-bold hover:opacity-90 cursor-pointer shrink-0">${isOpen ? '접기' : (hjVal ? '한자 변경' : '한자 선택')}</button>`;
     }
 
     function renderHanjaPicker(prefix) {
@@ -3785,28 +3827,40 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
             <span class="text-[11px] text-[#A63621] font-semibold">먼저 위 ‘이름 / 호칭’에 한글 이름을 입력해 주세요.</span>
             <button type="button" data-hp-close="${prefix}" class="text-[11px] text-[#666E68] font-bold px-2 py-0.5 rounded hover:bg-[#F0ECE4] cursor-pointer">닫기</button>
           </div>`;
+        updateHanjaPreview(prefix);
         return;
       }
 
-      const chars = Array.from(rawName);
+      const chars = Array.from(rawName).filter(ch => /[가-힣]/.test(ch));
+      if (!chars.length) {
+        panel.classList.add('hidden');
+        updateHanjaPreview(prefix);
+        return;
+      }
+
       const curHanjaChars = Array.from((hanjaInput.value || '').trim());
-      if (!hpState[prefix] || hpState[prefix].name !== rawName) {
+      if (!hpState[prefix] || hpState[prefix].name !== chars.join('')) {
         hpState[prefix] = {
-          name: rawName,
+          name: chars.join(''),
           slots: chars.map((ch, i) => curHanjaChars[i] || '')
         };
       }
       const slots = hpState[prefix].slots;
 
       const rowsHtml = chars.map((ch, idx) => {
-        const cands = HANJA_BY_HANGUL[ch] || [];
+        const cands = (typeof HANJA_BY_HANGUL !== 'undefined' ? HANJA_BY_HANGUL[ch] : null) || [];
         const sel = slots[idx] || '';
+        const customKey = `${prefix}|${idx}`;
+        const showCustom = !cands.length || !!hpCustomOpen[customKey];
+
         const chips = cands.length
           ? cands.map(([hj, meaning]) => {
               const active = sel === hj;
-              return `<button type="button" data-hp-pick="${prefix}|${idx}|${escapeAttr(hj)}" class="px-2 py-1 rounded-lg border text-[11px] transition cursor-pointer ${active ? 'bg-[#2D6A4F] text-white border-[#2D6A4F] font-bold' : 'bg-[#FAF8F3] text-[#1F2421] border-[#E8E2D8] hover:border-[#2D6A4F]'}"><span class="hanja text-sm leading-none">${hj}</span>${meaning ? ` <span class="text-[10px] ${active ? 'text-[#E3F1EA]' : 'text-[#666E68]'}">${meaning}</span>` : ''}</button>`;
+              const meta = getHanjaMeta(hj);
+              const metaText = [meta.stroke, meta.el].filter(Boolean).join(' ');
+              return `<button type="button" data-hp-pick="${prefix}|${idx}|${escapeAttr(hj)}" class="px-2 py-1.5 rounded-lg border text-[11px] transition cursor-pointer inline-flex items-baseline gap-1 ${active ? 'bg-[#2D6A4F] text-white border-[#2D6A4F] font-bold' : 'bg-[#FAF8F3] text-[#1F2421] border-[#E8E2D8] hover:border-[#2D6A4F]'}"><span class="hanja text-sm leading-none">${hj}</span>${meaning ? `<span class="text-[10px] ${active ? 'text-[#E3F1EA]' : 'text-[#48504B]'}">${meaning}</span>` : ''}${metaText ? `<span class="text-[10px] ${active ? 'text-[#CBE8D8]' : 'text-[#7A827D]'}">${metaText}</span>` : ''}</button>`;
             }).join('')
-          : `<span class="text-[10px] text-[#666E68]">목록에 없는 글자입니다. 오른쪽 칸에 직접 입력하세요.</span>`;
+          : `<span class="text-[10px] text-[#666E68]">목록에 없는 글자예요. 아래 칸에 직접 입력할 수 있어요.</span>`;
 
         return `
           <div class="space-y-1.5 pb-2 border-b border-[#F0ECE4] last:border-b-0 last:pb-0">
@@ -3814,29 +3868,33 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
               <div class="flex items-center gap-1.5">
                 <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-[#F0ECE4] text-[#1F2421] font-bold text-xs">${escapeAttr(ch)}</span>
                 <span class="hanja text-sm font-bold text-[#2D6A4F]">${sel ? escapeAttr(sel) : '미선택'}</span>
+                ${sel ? `<span class="text-[10px] text-[#666E68]">${[getHanjaMeta(sel).stroke, getHanjaMeta(sel).el].filter(Boolean).join(' · ')}</span>` : ''}
               </div>
-              <input type="text" maxlength="2" value="${escapeAttr(sel)}" data-hp-custom="${prefix}|${idx}" placeholder="직접" class="w-16 px-2 py-1 rounded-lg bg-[#FAF8F3] border border-[#E8E2D8] text-center text-xs hanja outline-none focus:border-[#2D6A4F]" />
+              ${cands.length ? `<button type="button" data-hp-toggle-custom="${customKey}" class="text-[10px] font-semibold text-[#666E68] px-2 py-0.5 rounded hover:bg-[#F0ECE4] cursor-pointer">${showCustom ? '직접 입력 접기' : '직접 입력'}</button>` : ''}
             </div>
             <div class="flex flex-wrap gap-1.5">${chips}</div>
+            ${showCustom ? `<div class="pt-1 flex items-center gap-2"><input type="text" maxlength="2" value="${escapeAttr(sel)}" data-hp-custom="${customKey}" placeholder="한자 직접 입력" class="w-28 px-2.5 py-1.5 rounded-lg bg-[#FAF8F3] border border-[#E8E2D8] text-center hanja outline-none focus:border-[#2D6A4F]" /><span class="text-[10px] text-[#7A827D]">목록에 없는 한자 입력용</span></div>` : ''}
           </div>`;
       }).join('');
 
       panel.innerHTML = `
         <div class="flex items-center justify-between gap-2 pb-1">
-          <span class="text-[11px] font-bold text-[#2D6A4F]">음자별 한자 선택 · ${escapeAttr(rawName)}</span>
+          <span class="text-[11px] font-bold text-[#2D6A4F]">글자별 한자 선택 · ${escapeAttr(chars.join(''))}</span>
           <div class="flex items-center gap-1.5">
             <button type="button" data-hp-clear="${prefix}" class="text-[11px] text-[#666E68] px-2 py-0.5 rounded hover:bg-[#F0ECE4] cursor-pointer">초기화</button>
-            <button type="button" data-hp-close="${prefix}" class="text-[11px] text-[#1F2421] font-bold px-2 py-0.5 rounded bg-[#F0ECE4] hover:opacity-80 cursor-pointer">닫기</button>
+            <button type="button" data-hp-close="${prefix}" class="text-[11px] text-[#1F2421] font-bold px-2 py-0.5 rounded bg-[#F0ECE4] hover:opacity-80 cursor-pointer">접기</button>
           </div>
         </div>
         <div class="space-y-2">${rowsHtml}</div>
-        <p class="text-[10px] text-[#666E68]">자주 쓰이는 성씨·인명용 한자를 먼저 담았어요. 목록에 없으면 각 음자 오른쪽 ‘직접’ 칸에 넣으면 됩니다.</p>`;
+        <p class="text-[10px] text-[#666E68]">원하는 한자를 누르면 바로 적용돼요. 같은 글자를 다시 누르면 선택이 해제됩니다.</p>`;
+      updateHanjaPreview(prefix);
     }
 
     function syncHanjaFromSlots(prefix) {
       const hanjaInput = document.getElementById(prefix + '-hanja');
       if (!hanjaInput || !hpState[prefix]) return;
       hanjaInput.value = hpState[prefix].slots.join('');
+      updateHanjaPreview(prefix);
     }
 
     document.addEventListener('click', (e) => {
@@ -3848,6 +3906,7 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
         const willOpen = panel.classList.contains('hidden');
         panel.classList.toggle('hidden', !willOpen);
         if (willOpen) renderHanjaPicker(prefix);
+        else updateHanjaPreview(prefix);
         return;
       }
       const closeBtn = e.target.closest('[data-hp-close]');
@@ -3855,6 +3914,7 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
         const prefix = closeBtn.getAttribute('data-hp-close');
         const panel = document.getElementById('hp-' + prefix);
         if (panel) panel.classList.add('hidden');
+        updateHanjaPreview(prefix);
         return;
       }
       const clearBtn = e.target.closest('[data-hp-clear]');
@@ -3866,12 +3926,20 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
         renderHanjaPicker(prefix);
         return;
       }
+      const toggleCustom = e.target.closest('[data-hp-toggle-custom]');
+      if (toggleCustom) {
+        const key = toggleCustom.getAttribute('data-hp-toggle-custom');
+        hpCustomOpen[key] = !hpCustomOpen[key];
+        const prefix = key.split('|')[0];
+        renderHanjaPicker(prefix);
+        return;
+      }
       const pickBtn = e.target.closest('[data-hp-pick]');
       if (pickBtn) {
         const [prefix, idxStr, hj] = pickBtn.getAttribute('data-hp-pick').split('|');
         const idx = Number(idxStr);
         if (hpState[prefix] && Number.isInteger(idx)) {
-          hpState[prefix].slots[idx] = hj;
+          hpState[prefix].slots[idx] = (hpState[prefix].slots[idx] === hj) ? '' : hj;
           syncHanjaFromSlots(prefix);
           renderHanjaPicker(prefix);
         }
@@ -3887,9 +3955,32 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
           hpState[prefix].slots[idx] = custom.value.trim();
           syncHanjaFromSlots(prefix);
         }
+        return;
+      }
+      const targetId = e.target && e.target.id;
+      if (targetId && targetId.endsWith('-name')) {
+        const prefix = targetId.slice(0, -5);
+        if (HP_PREFIXES.includes(prefix)) {
+          const panel = document.getElementById('hp-' + prefix);
+          const rawName = (e.target.value || '').replace(/\s+/g, '');
+          const hanjaInput = document.getElementById(prefix + '-hanja');
+          if (!rawName && hanjaInput) {
+            hanjaInput.value = '';
+            delete hpState[prefix];
+          }
+          if (/[가-힣]/.test(rawName)) {
+            if (panel) panel.classList.remove('hidden');
+            renderHanjaPicker(prefix);
+          } else {
+            if (panel) panel.classList.add('hidden');
+            updateHanjaPreview(prefix);
+          }
+        }
       }
     });
 
+    // v36: Prevent iOS Safari pinch-zoom gestures
+    document.addEventListener('gesturestart', (e) => { e.preventDefault(); }, { passive: false });
 
     function buildBackupPayload() {
       return {
@@ -5336,7 +5427,7 @@ renderAll = function() {
     }
     const newId = 'p_' + Date.now();
     state.savedProfiles.push({
-      id: newId, role, name, hanjaName: '', gender, cal, date,
+      id: newId, role, name, hanjaName: (document.getElementById('ap-hanja')?.value || '').trim(), gender, cal, date,
       time: timeUnknown ? '' : time,
       timeUnknown,
       birthCity: cityInfo.key,
@@ -5348,6 +5439,10 @@ renderAll = function() {
     saveState();
     closeAddProfileModal();
     document.getElementById('ap-name').value = '';
+    const apHjEl = document.getElementById('ap-hanja'); if (apHjEl) apHjEl.value = '';
+    delete hpState['ap'];
+    const apPanel = document.getElementById('hp-ap'); if (apPanel) apPanel.classList.add('hidden');
+    if (typeof updateHanjaPreview === 'function') updateHanjaPreview('ap');
     renderAll();
     showToast(`'${name}' 명식을 추가하고 학습 기준으로 선택했어요!`);
   });
