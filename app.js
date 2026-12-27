@@ -35,10 +35,9 @@
       return note;
     }
 
-    function buildTodayFortuneHTML(iljin) {
+    function computeTodayFortuneData(iljin, dateStr) {
       const { profile, selfChart, spouseChart, childChart, commonBranches } = getActiveFamilyData();
-      const sInfo = CHAR_INFO[iljin.stem] || { img: iljin.stem, ko: iljin.stem, el: 'wood' };
-      const bInfo = CHAR_INFO[iljin.branch] || { img: iljin.branch, ko: iljin.branch, el: 'wood' };
+      const targetDate = dateStr || getTodayKST();
       const ds = selfChart.dayStem;
       const db = selfChart.dayBranch;
       const lowEl = selfChart.lowEl || 'water';
@@ -126,31 +125,11 @@
           : '큰 무리 없이 리듬을 지키기 좋은 날입니다. 식사 사이 물 한 잔과 짧은 스트레칭을 챙겨 보세요.';
 
       const luckyMap = {
-        wood: {
-          color: '올리브 · 세이지 그린',
-          time: '오전 7~9시 (아침 산책·환기)',
-          habit: '창문 열고 크게 숨 고른 뒤 오늘의 책갈피 문장 1줄 읽기'
-        },
-        fire: {
-          color: '웜 코랄 · 테라코타',
-          time: '오전 11시~오후 1시 (햇살 휴식)',
-          habit: '고마웠던 일이나 기분 좋은 기억을 짧게 한 줄 메모하기'
-        },
-        earth: {
-          color: '오트밀 · 베이지',
-          time: '오후 2~4시 (리듬 정돈)',
-          habit: '책상이나 가방 속 물건 하나만 제자리에 깔끔하게 두기'
-        },
-        metal: {
-          color: '아이보리 · 라이트 실버',
-          time: '오후 5~7시 (하루 마무리)',
-          habit: '안 보는 탭·알림을 가볍게 정리하고 머릿속 비우기'
-        },
-        water: {
-          color: '딥 네이비 · 슬레이트 블루',
-          time: '오후 9~11시 (조용한 이완)',
-          habit: '따뜻한 물이나 차 한 잔 마시며 화면에서 10분 떨어지기'
-        }
+        wood: { color: '올리브 · 세이지 그린', time: '오전 7~9시 (아침 산책·환기)', habit: '창문 열고 크게 숨 고른 뒤 오늘의 책갈피 문장 1줄 읽기' },
+        fire: { color: '웜 코랄 · 테라코타', time: '오전 11시~오후 1시 (햇살 휴식)', habit: '고마웠던 일이나 기분 좋은 기억을 짧게 한 줄 메모하기' },
+        earth: { color: '오트밀 · 베이지', time: '오후 2~4시 (리듬 정돈)', habit: '책상이나 가방 속 물건 하나만 제자리에 깔끔하게 두기' },
+        metal: { color: '아이보리 · 라이트 실버', time: '오후 5~7시 (하루 마무리)', habit: '안 보는 탭·알림을 가볍게 정리하고 머릿속 비우기' },
+        water: { color: '딥 네이비 · 슬레이트 블루', time: '오후 9~11시 (조용한 이완)', habit: '따뜻한 물이나 차 한 잔 마시며 화면에서 10분 떨어지기' }
       };
       const lucky = luckyMap[lowEl] || luckyMap.water;
 
@@ -158,15 +137,10 @@
       const checkMember = (label, ch) => {
         if (!ch || !ch.dayStem || !ch.dayBranch) return;
         const mg = CHEON_EUL_MAP[ch.dayStem] || [];
-        if (mg.includes(iljin.branch)) {
-          familyNotes.push(`${escapeAttr(label)}: 천을귀인 날이라 편안하고 든든한 흐름이에요.`);
-        } else if (pairKey(ch.dayBranch, iljin.branch, BRANCH_YUKHAP)) {
-          familyNotes.push(`${escapeAttr(label)}: 일지 육합으로 호흡이 잘 맞는 날이에요.`);
-        } else if (pairIn(ch.dayBranch, iljin.branch, BRANCH_CHUNG)) {
-          familyNotes.push(`${escapeAttr(label)}: 일정·컨디션에 여유를 조금 더 두면 좋아요.`);
-        } else if (STEM_EL[iljin.stem] === ch.lowEl || BRANCH_EL[iljin.branch] === ch.lowEl) {
-          familyNotes.push(`${escapeAttr(label)}: 적은 ${EL_NAME[ch.lowEl]} 기운이 자연스럽게 채워져요.`);
-        }
+        if (mg.includes(iljin.branch)) familyNotes.push(`${escapeAttr(label)}: 천을귀인 날이라 편안하고 든든한 흐름이에요.`);
+        else if (pairKey(ch.dayBranch, iljin.branch, BRANCH_YUKHAP)) familyNotes.push(`${escapeAttr(label)}: 일지 육합으로 호흡이 잘 맞는 날이에요.`);
+        else if (pairIn(ch.dayBranch, iljin.branch, BRANCH_CHUNG)) familyNotes.push(`${escapeAttr(label)}: 일정·컨디션에 여유를 조금 더 두면 좋아요.`);
+        else if (STEM_EL[iljin.stem] === ch.lowEl || BRANCH_EL[iljin.branch] === ch.lowEl) familyNotes.push(`${escapeAttr(label)}: 적은 ${EL_NAME[ch.lowEl]} 기운이 자연스럽게 채워져요.`);
       };
       if (spouseChart) checkMember(spouseChart.name || '배우자', spouseChart);
       const extraChildren = Array.isArray(profile.children) ? profile.children : [];
@@ -187,10 +161,6 @@
         checkMember(childChart.name || '자녀', childChart);
       }
 
-      const tagHtml = tags.slice(0, 4).map(t =>
-        `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.good ? 'bg-white/20 text-white' : 'bg-[#FFF0E6] text-[#9E3F24]'}">${t.label}</span>`
-      ).join('');
-
       const scoreCards = [
         { label: '총운 흐름', score: totalScore, bar: '#2D6A4F', desc: `일간 ${ds} 기준 ${sGod}·${bGod} 기운이 어우러지는 하루입니다.` },
         { label: '일 · 집중', score: workScore, bar: '#2E5B88', desc: workDesc },
@@ -198,31 +168,97 @@
         { label: '컨디션 · 휴식', score: restScore, bar: '#C85A32', desc: restDesc }
       ];
 
+      return {
+        dateStr: targetDate,
+        iljin,
+        selfName: selfChart.name || '나',
+        ds,
+        lowEl,
+        sGod,
+        bGod,
+        isGwiin,
+        isYukhap,
+        isBanhap,
+        isChung,
+        isWonjin,
+        hasLowEl,
+        tags,
+        headline,
+        totalScore,
+        workScore,
+        relScore,
+        restScore,
+        scoreCards,
+        lucky,
+        familyNotes,
+        tipText: buildIljinTip(iljin)
+      };
+    }
+
+    function getBookmarks() {
+      if (!Array.isArray(state.bookmarks)) state.bookmarks = [];
+      return state.bookmarks;
+    }
+
+    function isBookmarked(key) {
+      return getBookmarks().some(b => b.key === key);
+    }
+
+    function toggleBookmark(item) {
+      const list = getBookmarks();
+      const idx = list.findIndex(b => b.key === item.key);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        saveState();
+        return false;
+      }
+      list.unshift(Object.assign({}, item, { savedAt: getTodayKST() }));
+      state.bookmarks = list.slice(0, 120);
+      saveState();
+      return true;
+    }
+
+    function buildTodayFortuneHTML(iljin) {
+      const todayStr = getTodayKST();
+      const d = computeTodayFortuneData(iljin, todayStr);
+      const bmKey = `fortune:${todayStr}:${d.iljin.stem}${d.iljin.branch}`;
+      const bmActive = isBookmarked(bmKey);
+
+      const tagHtml = d.tags.slice(0, 4).map(t =>
+        `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.good ? 'bg-white/20 text-white' : 'bg-[#FFF0E6] text-[#9E3F24]'}">${t.label}</span>`
+      ).join('');
+
       return `
         <article id="today-fortune-card" class="bg-white rounded-2xl border border-[#E8E2D8] overflow-hidden shadow-sm">
           <div class="bg-[#2D6A4F] text-white p-4 sm:p-5 space-y-2">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="w-6 h-6 rounded-full bg-white/20 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
               <h3 class="text-sm sm:text-base font-bold">오늘의 운세</h3>
-              <span class="text-[11px] font-semibold bg-white/15 px-2 py-0.5 rounded-full ml-auto">${escapeAttr(iljin.full)}</span>
+              <span class="text-[11px] font-semibold bg-white/15 px-2 py-0.5 rounded-full ml-auto">${escapeAttr(d.iljin.full)}</span>
             </div>
             <div class="flex items-center gap-2 flex-wrap pt-0.5">
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#FAF8F3] text-[#1F2421] text-xs font-bold">
-                <span class="hanja">${iljin.stem}${iljin.branch}</span>
-                <span class="text-[10px] font-medium text-[#4A524C]">${sGod}${bGod ? '·' + bGod : ''}</span>
+                <span class="hanja">${d.iljin.stem}${d.iljin.branch}</span>
+                <span class="text-[10px] font-medium text-[#4A524C]">${d.sGod}${d.bGod ? '·' + d.bGod : ''}</span>
               </span>
               ${tagHtml}
             </div>
-            <div class="text-sm sm:text-base font-bold leading-snug pt-0.5">${escapeAttr(selfChart.name)}님의 오늘: ${headline}</div>
+            <div class="text-sm sm:text-base font-bold leading-snug pt-0.5">${escapeAttr(d.selfName)}님의 오늘: ${d.headline}</div>
           </div>
 
           <div class="p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" id="btn-open-iljin-cal" class="px-2.5 py-1.5 rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] text-[11px] font-bold text-[#1F2421] cursor-pointer">월간 일진 달력</button>
+              <button type="button" id="btn-save-fortune-card" class="px-2.5 py-1.5 rounded-xl bg-[#E8F3EE] border border-[#B7DEC9] text-[11px] font-bold text-[#1E563E] cursor-pointer">책갈피 카드 저장</button>
+              <button type="button" id="btn-bm-today-fortune" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-bold cursor-pointer ${bmActive ? 'bg-[#C6922B] text-white border-[#C6922B]' : 'bg-white text-[#666E68] border-[#E8E2D8]'}">${bmActive ? '책갈피됨 ✓' : '운세 책갈피'}</button>
+            </div>
+
             <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed text-[#2C332E]">
-              <span class="font-bold text-[#2D6A4F]">오늘 일진 포인트 · </span>${buildIljinTip(iljin)}
+              <span class="font-bold text-[#2D6A4F]">오늘 일진 포인트 · </span>${d.tipText}
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              ${scoreCards.map(sc => `
+              ${d.scoreCards.map(sc => `
                 <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 space-y-1.5">
                   <div class="flex items-center justify-between text-xs">
                     <span class="font-bold text-[#1F2421]">${sc.label}</span>
@@ -237,28 +273,28 @@
             </div>
 
             <div class="rounded-xl bg-[#E8F3EE] border border-[#B7DEC9] p-3.5 space-y-2">
-              <div class="text-xs font-bold text-[#1E563E]">오늘의 작은 행운 포인트 (${EL_NAME[lowEl]} 보완 중심)</div>
+              <div class="text-xs font-bold text-[#1E563E]">오늘의 작은 행운 포인트 (${EL_NAME[d.lowEl]} 보완 중심)</div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] leading-relaxed text-[#2C332E]">
                 <div class="rounded-lg bg-white border border-[#B7DEC9] px-2.5 py-2">
                   <div class="text-[10px] font-bold text-[#2D6A4F]">어울리는 색</div>
-                  <div class="font-medium mt-0.5">${lucky.color}</div>
+                  <div class="font-medium mt-0.5">${d.lucky.color}</div>
                 </div>
                 <div class="rounded-lg bg-white border border-[#B7DEC9] px-2.5 py-2">
                   <div class="text-[10px] font-bold text-[#2D6A4F]">추천 시간대</div>
-                  <div class="font-medium mt-0.5">${lucky.time}</div>
+                  <div class="font-medium mt-0.5">${d.lucky.time}</div>
                 </div>
                 <div class="rounded-lg bg-white border border-[#B7DEC9] px-2.5 py-2">
                   <div class="text-[10px] font-bold text-[#2D6A4F]">오늘의 10분 습관</div>
-                  <div class="font-medium mt-0.5">${lucky.habit}</div>
+                  <div class="font-medium mt-0.5">${d.lucky.habit}</div>
                 </div>
               </div>
             </div>
 
-            ${familyNotes.length ? `
+            ${d.familyNotes.length ? `
               <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] px-3.5 py-2.5 space-y-1">
                 <div class="text-[11px] font-bold text-[#666E68]">함께 보는 가족 한 줄</div>
                 <ul class="space-y-0.5 text-[11px] text-[#343B37] leading-relaxed">
-                  ${familyNotes.map(fn => `<li>· ${fn}</li>`).join('')}
+                  ${d.familyNotes.map(fn => `<li>· ${fn}</li>`).join('')}
                 </ul>
               </div>
             ` : ''}
@@ -267,6 +303,383 @@
           </div>
         </article>
       `;
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = String(text || '').split(' ');
+      const lines = [];
+      let line = '';
+      for (const word of words) {
+        const test = line ? line + ' ' + word : word;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function downloadFortuneBookmarkCard(iljin, dateStr) {
+      try {
+        const d = computeTodayFortuneData(iljin, dateStr);
+        const W = 1080, H = 1600;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Outer deep green background
+        ctx.fillStyle = '#2D6A4F';
+        ctx.fillRect(0, 0, W, H);
+
+        // Cream bookmark paper shape with bottom notch
+        const pad = 76;
+        const x = pad, y = 76, w = W - pad * 2, h = H - 152;
+        const notch = 68;
+        ctx.beginPath();
+        ctx.moveTo(x + 42, y);
+        ctx.lineTo(x + w - 42, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + 42);
+        ctx.lineTo(x + w, y + h);
+        ctx.lineTo(x + w / 2, y + h - notch);
+        ctx.lineTo(x, y + h);
+        ctx.lineTo(x, y + 42);
+        ctx.quadraticCurveTo(x, y, x + 42, y);
+        ctx.closePath();
+        ctx.fillStyle = '#FAF8F3';
+        ctx.fill();
+
+        // Top bookmark hole
+        ctx.beginPath();
+        ctx.arc(W / 2, y + 58, 18, 0, Math.PI * 2);
+        ctx.fillStyle = '#2D6A4F';
+        ctx.fill();
+
+        // Brand title
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#2D6A4F';
+        ctx.font = 'bold 34px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+        ctx.fillText('사주책갈피', W / 2, y + 135);
+
+        ctx.fillStyle = '#666E68';
+        ctx.font = '600 28px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+        ctx.fillText(`${d.dateStr} · ${d.iljin.full}`, W / 2, y + 185);
+
+        // Pillar box
+        ctx.fillStyle = '#E8F3EE';
+        ctx.fillRect(W / 2 - 210, y + 225, 420, 150);
+        ctx.strokeStyle = '#B7DEC9';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(W / 2 - 210, y + 225, 420, 150);
+
+        ctx.fillStyle = '#1E563E';
+        ctx.font = 'bold 84px "Noto Serif CJK KR", "Batang", serif';
+        ctx.fillText(`${d.iljin.stem}${d.iljin.branch}`, W / 2, y + 318);
+        ctx.font = '600 26px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+        ctx.fillText(`${d.sGod}${d.bGod ? ' · ' + d.bGod : ''}`, W / 2, y + 358);
+
+        // Relation tag strip
+        const tagLine = d.tags.slice(0, 3).map(t => `#${t.label}`).join('   ') || '#오늘의일진';
+        ctx.fillStyle = '#C85A32';
+        ctx.font = 'bold 26px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+        ctx.fillText(tagLine, W / 2, y + 430);
+
+        // Headline
+        ctx.fillStyle = '#1F2421';
+        ctx.font = 'bold 40px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+        const headLines = wrapCanvasText(ctx, `${d.selfName}님의 오늘`, w - 120);
+        let cy = y + 510;
+        headLines.forEach(ln => { ctx.fillText(ln, W / 2, cy); cy += 52; });
+        ctx.font = 'bold 34px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+        ctx.fillStyle = '#2D6A4F';
+        const subLines = wrapCanvasText(ctx, d.headline, w - 120);
+        subLines.forEach(ln => { ctx.fillText(ln, W / 2, cy); cy += 48; });
+
+        // Tip paragraph
+        cy += 20;
+        ctx.fillStyle = '#343B37';
+        ctx.font = '500 26px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+        const tipPlain = String(d.tipText || '').replace(/<[^>]+>/g, '');
+        wrapCanvasText(ctx, tipPlain, w - 140).slice(0, 4).forEach(ln => {
+          ctx.fillText(ln, W / 2, cy);
+          cy += 40;
+        });
+
+        // Divider
+        cy += 24;
+        ctx.strokeStyle = '#E8E2D8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x + 80, cy);
+        ctx.lineTo(x + w - 80, cy);
+        ctx.stroke();
+
+        // Score bars
+        cy += 54;
+        const barX = x + 90;
+        const barW = w - 180;
+        ctx.textAlign = 'left';
+        d.scoreCards.forEach(sc => {
+          ctx.fillStyle = '#1F2421';
+          ctx.font = 'bold 28px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+          ctx.fillText(sc.label, barX, cy);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = sc.bar;
+          ctx.fillText(`${sc.score}점`, barX + barW, cy);
+          ctx.textAlign = 'left';
+
+          ctx.fillStyle = '#E8E2D8';
+          ctx.fillRect(barX, cy + 16, barW, 18);
+          ctx.fillStyle = sc.bar;
+          ctx.fillRect(barX, cy + 16, barW * (sc.score / 100), 18);
+          cy += 78;
+        });
+
+        // Lucky box
+        cy += 18;
+        ctx.fillStyle = '#E8F3EE';
+        ctx.fillRect(barX, cy, barW, 195);
+        ctx.fillStyle = '#1E563E';
+        ctx.font = 'bold 26px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+        ctx.fillText(`오늘의 작은 행운 (${EL_NAME[d.lowEl]} 보완)`, barX + 30, cy + 48);
+        ctx.fillStyle = '#2C332E';
+        ctx.font = '500 24px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+        ctx.fillText(`색: ${d.lucky.color}`, barX + 30, cy + 94);
+        ctx.fillText(`시간: ${d.lucky.time}`, barX + 30, cy + 132);
+        const habitShort = d.lucky.habit.length > 26 ? d.lucky.habit.slice(0, 26) + '…' : d.lucky.habit;
+        ctx.fillText(`습관: ${habitShort}`, barX + 30, cy + 170);
+
+        // Five elements dots at bottom
+        const dots = ['#2D6A4F', '#C85A32', '#C6922B', '#9AA5A0', '#2E5B88'];
+        dots.forEach((col, i) => {
+          ctx.beginPath();
+          ctx.arc(W / 2 - 72 + i * 36, y + h - notch - 46, 8, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+        });
+
+        const filename = `사주책갈피_오늘의운세_${d.dateStr}.png`;
+        canvas.toBlob(async (blob) => {
+          if (!blob) return showToast('카드 이미지를 만들지 못했어요.');
+          try {
+            const file = new File([blob], filename, { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: '사주책갈피 · 오늘의 운세' });
+              return;
+            }
+          } catch (shareErr) {
+            if (shareErr && shareErr.name === 'AbortError') return;
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast('오늘의 운세 책갈피 카드를 저장했어요!');
+        }, 'image/png');
+      } catch (e) {
+        console.warn('bookmark card error', e);
+        showToast('카드 저장 중 문제가 생겼어요.');
+      }
+    }
+
+    function openBookmarksModal(filterType) {
+      let modal = document.getElementById('bookmarks-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'bookmarks-modal';
+        modal.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(24,30,27,0.5);display:flex;align-items:flex-end;justify-content:center;padding:12px;';
+        document.body.appendChild(modal);
+      }
+      const activeFilter = filterType || 'all';
+      const all = getBookmarks();
+      const filtered = activeFilter === 'all' ? all : all.filter(b => b.type === activeFilter);
+      const counts = {
+        all: all.length,
+        fortune: all.filter(b => b.type === 'fortune').length,
+        lesson: all.filter(b => b.type === 'lesson').length
+      };
+      const typeLabel = { fortune: '운세', lesson: '강의' };
+
+      modal.innerHTML = `
+        <div class="bg-[#FAF8F3] rounded-2xl border border-[#E8E2D8] shadow-sm w-full max-w-lg overflow-hidden" style="max-height:85vh;display:flex;flex-direction:column;">
+          <div class="bg-[#2D6A4F] text-white px-4 py-3.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-sm font-bold">내 책갈피 함</div>
+              <div class="text-[11px] opacity-90">모아 둔 오늘의 운세와 강의를 언제든 다시 꺼내 보세요.</div>
+            </div>
+            <button type="button" id="bm-modal-close" class="px-2.5 py-1 rounded-lg bg-white/20 text-white text-xs font-bold cursor-pointer">닫기</button>
+          </div>
+          <div class="px-4 py-2.5 bg-white border-b border-[#E8E2D8] flex items-center gap-1.5 flex-wrap">
+            ${[['all', '전체'], ['fortune', '운세'], ['lesson', '강의']].map(([k, lbl]) => `
+              <button type="button" data-bm-filter="${k}" class="px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer ${activeFilter === k ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]' : 'bg-[#FAF8F3] text-[#4A524C] border-[#E8E2D8]'}">${lbl} ${counts[k]}</button>
+            `).join('')}
+          </div>
+          <div class="p-4 space-y-2.5" style="overflow-y:auto;">
+            ${filtered.length ? filtered.map(b => `
+              <div class="rounded-xl bg-white border border-[#E8E2D8] p-3 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${b.type === 'fortune' ? 'bg-[#E8F3EE] text-[#1E563E]' : 'bg-[#FAF0E8] text-[#8A5A1A]'}">${typeLabel[b.type] || '기록'}</span>
+                    <span class="text-xs font-bold text-[#1F2421] truncate">${escapeAttr(b.title || '')}</span>
+                  </div>
+                  <button type="button" data-bm-del="${escapeAttr(b.key)}" class="text-[10px] font-bold text-[#C84B31] cursor-pointer shrink-0">삭제</button>
+                </div>
+                ${b.summary ? `<p class="text-[11px] text-[#48504B] leading-relaxed">${escapeAttr(b.summary)}</p>` : ''}
+                <div class="flex items-center justify-between text-[10px] text-[#666E68]">
+                  <span>저장일: ${escapeAttr(b.savedAt || '')}</span>
+                  ${b.lessonId ? `<button type="button" data-bm-goto="${escapeAttr(b.lessonId)}" class="font-bold text-[#2D6A4F] cursor-pointer">강의 열기 →</button>` : ''}
+                </div>
+              </div>
+            `).join('') : `
+              <div class="rounded-xl bg-white border border-[#E8E2D8] p-5 text-center space-y-1">
+                <div class="text-xs font-bold text-[#1F2421]">아직 꽂아 둔 책갈피가 없어요.</div>
+                <p class="text-[11px] text-[#666E68]">오늘의 운세나 마음에 드는 강의에서 <strong>책갈피</strong> 버튼을 눌러 보세요.</p>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+      modal.style.display = 'flex';
+      modal.querySelector('#bm-modal-close')?.addEventListener('click', () => { modal.style.display = 'none'; });
+      modal.addEventListener('click', (ev) => { if (ev.target === modal) modal.style.display = 'none'; }, { once: true });
+      modal.querySelectorAll('[data-bm-filter]').forEach(btn => {
+        btn.addEventListener('click', () => openBookmarksModal(btn.getAttribute('data-bm-filter')));
+      });
+      modal.querySelectorAll('[data-bm-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-bm-del');
+          state.bookmarks = getBookmarks().filter(b => b.key !== key);
+          saveState();
+          renderToday();
+          openBookmarksModal(activeFilter);
+        });
+      });
+      modal.querySelectorAll('[data-bm-goto]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedLessonId = btn.getAttribute('data-bm-goto');
+          state.activeTab = 'today';
+          modal.style.display = 'none';
+          saveState();
+          renderToday();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function openIljinCalendarModal(year, month, selectedDateStr) {
+      const todayStr = getTodayKST();
+      const [ty, tm] = todayStr.split('-').map(Number);
+      const y = year || ty;
+      const m = month || tm;
+      const selDate = selectedDateStr || todayStr;
+
+      let modal = document.getElementById('iljin-calendar-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'iljin-calendar-modal';
+        modal.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(24,30,27,0.5);display:flex;align-items:flex-end;justify-content:center;padding:12px;';
+        document.body.appendChild(modal);
+      }
+
+      const firstDow = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+      const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const pad2 = (n) => String(n).padStart(2, '0');
+
+      const cells = [];
+      for (let i = 0; i < firstDow; i++) cells.push(`<div></div>`);
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ds = `${y}-${pad2(m)}-${pad2(day)}`;
+        const ij = getIljin(ds);
+        const fd = computeTodayFortuneData(ij, ds);
+        const isToday = ds === todayStr;
+        const isSel = ds === selDate;
+        const dotColor = fd.isGwiin || fd.isYukhap || fd.isBanhap ? '#2D6A4F' : (fd.isChung || fd.isWonjin ? '#C84B31' : (fd.hasLowEl ? '#C6922B' : ''));
+        cells.push(`
+          <button type="button" data-cal-date="${ds}" class="rounded-lg border px-0.5 py-1.5 text-center cursor-pointer ${isSel ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]' : (isToday ? 'bg-[#E8F3EE] text-[#1E563E] border-[#2D6A4F]' : 'bg-white text-[#1F2421] border-[#E8E2D8]')}">
+            <div class="text-[11px] font-bold leading-tight">${day}</div>
+            <div class="hanja text-[10px] leading-tight ${isSel ? 'text-white' : 'text-[#4A524C]'}">${ij.stem}${ij.branch}</div>
+            <div style="height:6px;display:flex;justify-content:center;align-items:center;margin-top:2px;">
+              ${dotColor ? `<span style="width:5px;height:5px;border-radius:999px;background:${isSel ? '#FAF8F3' : dotColor};display:inline-block;"></span>` : ''}
+            </div>
+          </button>
+        `);
+      }
+
+      const selIljin = getIljin(selDate);
+      const selData = computeTodayFortuneData(selIljin, selDate);
+      const selBmKey = `fortune:${selDate}:${selIljin.stem}${selIljin.branch}`;
+      const selBmActive = isBookmarked(selBmKey);
+
+      const prevM = m === 1 ? { y: y - 1, m: 12 } : { y, m: m - 1 };
+      const nextM = m === 12 ? { y: y + 1, m: 1 } : { y, m: m + 1 };
+
+      modal.innerHTML = `
+        <div class="bg-[#FAF8F3] rounded-2xl border border-[#E8E2D8] shadow-sm w-full max-w-lg overflow-hidden" style="max-height:90vh;display:flex;flex-direction:column;">
+          <div class="bg-[#2D6A4F] text-white px-4 py-3 flex items-center justify-between gap-2">
+            <div class="text-sm font-bold">월간 일진 달력 · ${escapeAttr(selData.selfName)}님 기준</div>
+            <button type="button" id="cal-modal-close" class="px-2.5 py-1 rounded-lg bg-white/20 text-white text-xs font-bold cursor-pointer">닫기</button>
+          </div>
+          <div class="p-3.5 space-y-3" style="overflow-y:auto;">
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" id="cal-prev-m" class="px-2.5 py-1 rounded-lg bg-white border border-[#E8E2D8] text-xs font-bold text-[#1F2421] cursor-pointer">이전 달</button>
+              <div class="text-sm font-bold text-[#1F2421]">${y}년 ${m}월</div>
+              <button type="button" id="cal-next-m" class="px-2.5 py-1 rounded-lg bg-white border border-[#E8E2D8] text-xs font-bold text-[#1F2421] cursor-pointer">다음 달</button>
+            </div>
+            <div class="flex items-center gap-3 text-[10px] text-[#666E68] justify-center">
+              <span class="inline-flex items-center gap-1"><span style="width:7px;height:7px;border-radius:999px;background:#2D6A4F;display:inline-block;"></span>귀인·합</span>
+              <span class="inline-flex items-center gap-1"><span style="width:7px;height:7px;border-radius:999px;background:#C6922B;display:inline-block;"></span>보완 오행</span>
+              <span class="inline-flex items-center gap-1"><span style="width:7px;height:7px;border-radius:999px;background:#C84B31;display:inline-block;"></span>충·원진 유의</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;">
+              ${['일','월','화','수','목','금','토'].map(w => `<div class="text-center text-[10px] font-bold text-[#666E68] pb-1">${w}</div>`).join('')}
+              ${cells.join('')}
+            </div>
+
+            <div class="rounded-xl bg-white border border-[#E8E2D8] p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="text-xs font-bold text-[#1F2421]">${selDate} · <span class="hanja">${selIljin.stem}${selIljin.branch}</span> (${selData.sGod}${selData.bGod ? '·' + selData.bGod : ''})</div>
+                <span class="text-xs font-bold text-[#2D6A4F]">총운 ${selData.totalScore}점</span>
+              </div>
+              <div class="text-xs font-bold text-[#2D6A4F]">${selData.headline}</div>
+              <p class="text-[11px] text-[#48504B] leading-relaxed">${selData.tipText}</p>
+              <div class="flex items-center gap-1.5 flex-wrap pt-1">
+                ${selData.tags.map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.good ? 'bg-[#E8F3EE] text-[#1E563E]' : 'bg-[#FFF0E6] text-[#9E3F24]'}">${t.label}</span>`).join('')}
+              </div>
+              <div class="flex items-center gap-2 pt-1 flex-wrap">
+                <button type="button" id="cal-save-card" class="px-2.5 py-1.5 rounded-lg bg-[#E8F3EE] border border-[#B7DEC9] text-[11px] font-bold text-[#1E563E] cursor-pointer">이 날 카드 저장</button>
+                <button type="button" id="cal-bm-toggle" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer ${selBmActive ? 'bg-[#C6922B] text-white border-[#C6922B]' : 'bg-white text-[#666E68] border-[#E8E2D8]'}">${selBmActive ? '책갈피됨 ✓' : '책갈피'}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      modal.style.display = 'flex';
+      modal.querySelector('#cal-modal-close')?.addEventListener('click', () => { modal.style.display = 'none'; });
+      modal.addEventListener('click', (ev) => { if (ev.target === modal) modal.style.display = 'none'; }, { once: true });
+      modal.querySelector('#cal-prev-m')?.addEventListener('click', () => openIljinCalendarModal(prevM.y, prevM.m, `${prevM.y}-${pad2(prevM.m)}-01`));
+      modal.querySelector('#cal-next-m')?.addEventListener('click', () => openIljinCalendarModal(nextM.y, nextM.m, `${nextM.y}-${pad2(nextM.m)}-01`));
+      modal.querySelectorAll('[data-cal-date]').forEach(btn => {
+        btn.addEventListener('click', () => openIljinCalendarModal(y, m, btn.getAttribute('data-cal-date')));
+      });
+      modal.querySelector('#cal-save-card')?.addEventListener('click', () => downloadFortuneBookmarkCard(selIljin, selDate));
+      modal.querySelector('#cal-bm-toggle')?.addEventListener('click', () => {
+        const added = toggleBookmark({
+          key: selBmKey,
+          type: 'fortune',
+          title: `${selDate} ${selIljin.stem}${selIljin.branch}일 (${selData.sGod})`,
+          summary: `${selData.headline} · 총운 ${selData.totalScore}점`
+        });
+        showToast(added ? '이 날의 운세를 책갈피에 꽂았어요!' : '책갈피에서 뺐어요.');
+        renderToday();
+        openIljinCalendarModal(y, m, selDate);
+      });
     }
 
     function buildPersonalizedLesson(lesson, familyData) {
@@ -5511,9 +5924,45 @@ renderToday = function() {
   _origRenderToday();
   const sec = document.getElementById('tab-today');
   if (!sec) return;
-  const barHtml = `<div class="bg-white/90 rounded-2xl border border-[#E8E2D8] px-3.5 py-2.5 shadow-sm space-y-2">${renderActiveProfileSwitcher('학습 명식')}<div class="flex justify-end"><button type="button" id="btn-jump-2027-fortune" class="text-[11px] font-bold text-[#2D6A4F] bg-[#E8F3EE] hover:bg-[#D5EBE0] px-2.5 py-1 rounded-full transition cursor-pointer">2027 신년운세 보기 →</button></div></div>`;
+  const activeLessonForBm = LESSONS.find(l => l.id === state.selectedLessonId) || LESSONS[0];
+  const lessonBmKey = activeLessonForBm ? `lesson:${activeLessonForBm.id}` : '';
+  const lessonBmOn = lessonBmKey ? isBookmarked(lessonBmKey) : false;
+  const bmCount = getBookmarks().length;
+  const barHtml = `<div class="bg-white/90 rounded-2xl border border-[#E8E2D8] px-3.5 py-2.5 shadow-sm space-y-2">${renderActiveProfileSwitcher('학습 명식')}<div class="flex items-center justify-between gap-2 flex-wrap"><div class="flex items-center gap-1.5 flex-wrap"><button type="button" id="btn-open-bookmarks" class="text-[11px] font-bold text-[#1F2421] bg-[#FAF8F3] border border-[#E8E2D8] px-2.5 py-1 rounded-full cursor-pointer">내 책갈피 ${bmCount ? '(' + bmCount + ')' : ''}</button>${activeLessonForBm ? `<button type="button" id="btn-bm-active-lesson" class="text-[11px] font-bold px-2.5 py-1 rounded-full border cursor-pointer ${lessonBmOn ? 'bg-[#C6922B] text-white border-[#C6922B]' : 'bg-white text-[#666E68] border-[#E8E2D8]'}">${lessonBmOn ? '강의 책갈피됨 ✓' : '강의 책갈피'}</button>` : ''}</div><button type="button" id="btn-jump-2027-fortune" class="text-[11px] font-bold text-[#2D6A4F] bg-[#E8F3EE] hover:bg-[#D5EBE0] px-2.5 py-1 rounded-full transition cursor-pointer">2027 신년운세 보기 →</button></div></div>`;
   sec.insertAdjacentHTML('afterbegin', barHtml);
   bindProfileSwitcherEvents(sec);
+  sec.querySelector('#btn-open-bookmarks')?.addEventListener('click', () => openBookmarksModal('all'));
+  sec.querySelector('#btn-bm-active-lesson')?.addEventListener('click', () => {
+    const al = LESSONS.find(l => l.id === state.selectedLessonId) || LESSONS[0];
+    if (!al) return;
+    const added = toggleBookmark({
+      key: `lesson:${al.id}`,
+      type: 'lesson',
+      lessonId: al.id,
+      title: `${al.tag} · ${al.title}`,
+      summary: (al.tip || al.concept || '').slice(0, 90)
+    });
+    showToast(added ? '강의를 책갈피에 꽂았어요!' : '책갈피에서 뺐어요.');
+    renderToday();
+  });
+  sec.querySelector('#btn-open-iljin-cal')?.addEventListener('click', () => openIljinCalendarModal());
+  sec.querySelector('#btn-save-fortune-card')?.addEventListener('click', () => {
+    const ts = getTodayKST();
+    downloadFortuneBookmarkCard(getIljin(ts), ts);
+  });
+  sec.querySelector('#btn-bm-today-fortune')?.addEventListener('click', () => {
+    const ts = getTodayKST();
+    const ij = getIljin(ts);
+    const fd = computeTodayFortuneData(ij, ts);
+    const added = toggleBookmark({
+      key: `fortune:${ts}:${ij.stem}${ij.branch}`,
+      type: 'fortune',
+      title: `${ts} ${ij.stem}${ij.branch}일 (${fd.sGod})`,
+      summary: `${fd.headline} · 총운 ${fd.totalScore}점`
+    });
+    showToast(added ? '오늘의 운세를 책갈피에 꽂았어요!' : '책갈피에서 뺐어요.');
+    renderToday();
+  });
   sec.querySelector('#btn-jump-2027-fortune')?.addEventListener('click', () => {
     window.__reportSubTab = 'seun';
     state.activeTab = 'report';
