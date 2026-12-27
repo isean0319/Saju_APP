@@ -1747,7 +1747,7 @@
             <p class="text-xs text-[#666E68]">아무 글자나 눌러 뜻을 확인해 보세요.</p>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
-            ${spouseChart ? `
+            ${(spouseChart || childChart) ? `
               <button type="button" id="toggle-common-btn" class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${state.showCommon ? 'bg-[#FBECE9] border-[#C84B31] text-[#A63621]' : 'bg-white border-[#E8E2D8] text-[#666E68]'}">
                 ${state.showCommon ? `● 공통 지지(${commonLabel}) 강조 중` : `○ 공통 지지(${commonLabel}) 강조`}
               </button>
@@ -2629,6 +2629,94 @@
         </article>`;
     }
 
+
+    function buildMultiFamilyReportHtml(selfChart, spouseChart, childCharts, commonBranches) {
+      const allCharts = [selfChart, ...(spouseChart ? [spouseChart] : []), ...childCharts];
+      const bal = buildElementBalanceBars(allCharts);
+      const getBSet = c => new Set(c.pillars.filter(p => p.branch).map(p => p.branch));
+      const allShared = [...getBSet(selfChart)].filter(b => allCharts.every(c => getBSet(c).has(b)));
+      const famPack = getElementHabitPack(bal.minEl);
+
+      const pairRow = (label, a, b) => {
+        const data = analyzePairCross(a, b);
+        const dayPair = data.keyPairs[0];
+        return `
+          <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3.5 space-y-1.5 text-xs leading-relaxed">
+            <div class="flex flex-wrap items-center justify-between gap-1 font-bold text-[#1F2421]">
+              <span>${label}</span>
+              <span class="hanja text-[#2D6A4F]">${a.dayStem}${a.dayBranch || ''} ↔ ${b.dayStem}${b.dayBranch || ''}</span>
+            </div>
+            <div class="text-[#48504B]"><strong>공통 지지:</strong> ${data.sharedBranches.length ? `<span class="hanja font-bold text-[#2D6A4F]">${data.sharedBranches.join(' · ')}</span>` : '서로 다른 글자로 빈틈 보완'} &nbsp;|&nbsp; <strong>일주 호흡:</strong> ${dayPair ? dayPair.badge : '무난한 흐름'}</div>
+            <div class="text-[11px] text-[#666E68]">오행 보완: ${escapeAttr(a.name)} 부족(${EL_NAME[a.lowEl]}) ← ${escapeAttr(b.name)} <strong>${data.bGivesA}개</strong> · ${escapeAttr(b.name)} 부족(${EL_NAME[b.lowEl]}) ← ${escapeAttr(a.name)} <strong>${data.aGivesB}개</strong></div>
+          </div>`;
+      };
+
+      const childParentCards = childCharts.map((cc, idx) => {
+        const label = idx === 0 ? '첫째' : idx === 1 ? '둘째' : `${idx + 1}째`;
+        const aC = analyzePairCross(selfChart, cc);
+        const bC = spouseChart ? analyzePairCross(spouseChart, cc) : null;
+        const gwiinNotes = [];
+        if (aC.gwiinAFromB.length) gwiinNotes.push(`${escapeAttr(cc.name)} 원국에 ${escapeAttr(selfChart.name)}님의 천을귀인(${aC.gwiinAFromB.join('·')})`);
+        if (bC && bC.gwiinAFromB.length) gwiinNotes.push(`${escapeAttr(cc.name)} 원국에 ${escapeAttr(spouseChart.name)}님의 천을귀인(${bC.gwiinAFromB.join('·')})`);
+        if (aC.gwiinBFromA.length) gwiinNotes.push(`${escapeAttr(selfChart.name)}님 원국에 ${escapeAttr(cc.name)}의 천을귀인(${aC.gwiinBFromA.join('·')})`);
+        if (bC && bC.gwiinBFromA.length) gwiinNotes.push(`${escapeAttr(spouseChart.name)}님 원국에 ${escapeAttr(cc.name)}의 천을귀인(${bC.gwiinBFromA.join('·')})`);
+        return `
+          <div class="rounded-xl border border-[#E8E2D8] bg-white p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-bold text-xs text-[#1F2421]">${label} · ${escapeAttr(cc.name)}${cc.hanjaName ? ` <span class="hanja font-normal text-[#666E68]">(${escapeAttr(cc.hanjaName)})</span>` : ''}</div>
+              <button type="button" data-rchild-idx="${idx}" class="text-[11px] font-bold text-[#2D6A4F] bg-[#EAF4EE] px-2.5 py-0.5 rounded-lg border border-[#CBE0D4] cursor-pointer">자세히 보기</button>
+            </div>
+            ${pairRow(`${escapeAttr(selfChart.name)} ↔ ${escapeAttr(cc.name)}`, selfChart, cc)}
+            ${spouseChart ? pairRow(`${escapeAttr(spouseChart.name)} ↔ ${escapeAttr(cc.name)}`, spouseChart, cc) : ''}
+            ${gwiinNotes.length ? `<div class="rounded-lg bg-[#E8F3EE] px-3 py-2 text-[11px] text-[#1E563E]">· ${gwiinNotes.join(' / ')}</div>` : ''}
+          </div>`;
+      }).join('');
+
+      const siblingCards = [];
+      for (let i = 0; i < childCharts.length; i++) {
+        for (let j = i + 1; j < childCharts.length; j++) {
+          siblingCards.push(pairRow(`${escapeAttr(childCharts[i].name)} ↔ ${escapeAttr(childCharts[j].name)}`, childCharts[i], childCharts[j]));
+        }
+      }
+
+      return `
+        <article class="rounded-2xl bg-[#FFFDF9] border border-[#E8E2D8] p-4 sm:p-6 space-y-3.5 shadow-sm">
+          <div class="flex flex-wrap items-start justify-between gap-2 border-b border-[#E8E2D8] pb-3">
+            <div>
+              <div class="text-[11px] font-bold text-[#2D6A4F] tracking-wide">우리 가족 인연 이야기 · ${allCharts.length}명 통합 리포트</div>
+              <h3 class="text-base sm:text-lg font-bold text-[#1F2421] mt-1 leading-snug">${allCharts.map(c => escapeAttr(c.name)).join(' · ')} 가족의 하모니</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-[#E8F3EE] text-[#2D6A4F] text-[10px] font-bold">자녀 ${childCharts.length}명 반영</span>
+          </div>
+          <p class="text-xs sm:text-sm leading-relaxed text-[#2C332E]">
+            온 가족 ${allCharts.length}명의 명식을 함께 놓으면 ${bal.zeroEls.length === 0 ? '<strong>목·화·토·금·수 오행이 모두 채워져</strong> 서로의 빈틈을 자연스럽게 감싸는 균형 잡힌 구도입니다.' : `합산했을 때 <strong>${bal.zeroEls.map(e => EL_NAME[e]).join('·')}</strong> 기운이 비교적 조용하니, 함께 즐기는 취미와 일상 루틴으로 살짝 보태 주면 편안해요.`} ${allShared.length ? `특히 <strong class="hanja">${allShared.join(' · ')}</strong> 글자가 모든 가족에게 공통으로 들어 있어요.` : '각자 다른 결을 타고나서 대화가 풍성해지고 시야가 넓어지는 가족입니다.'}
+          </p>
+        </article>
+
+        <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-[#2D6A4F]">우리 가족 오행 합산 밸런스</h3>
+            <span class="text-[11px] text-[#666E68]">총 ${bal.grand}글자 · ${bal.zeroEls.length === 0 ? '오행 완비' : `${bal.zeroEls.length}개 여백`}</span>
+          </div>
+          <div class="space-y-2">${bal.barsHtml}</div>
+          <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 text-xs text-[#48504B]">
+            <strong>가족 공통 개운 루틴 (${EL_NAME[bal.minEl]}):</strong> ${famPack.routine} · 공간: ${famPack.space}
+          </div>
+        </article>
+
+        <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-bold text-[#2D6A4F]">자녀별 부모 궁합 요약</h3>
+          <div class="space-y-3">${childParentCards}</div>
+        </article>
+
+        ${siblingCards.length ? `
+        <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-bold text-[#2D6A4F]">형제 · 자매 궁합 비교</h3>
+          <div class="space-y-2.5">${siblingCards.join('')}</div>
+        </article>` : ''}
+      `;
+    }
+
     function buildTriFamilyReportHtml(selfChart, spouseChart, childChart, commonBranches) {
       const bal = buildElementBalanceBars([selfChart, spouseChart, childChart]);
       const pairAB = analyzePairCross(selfChart, spouseChart);
@@ -2839,9 +2927,12 @@
       if (!container) return;
       const fam = getActiveFamilyData();
       const { profile, selfChart, spouseChart, childChart, commonBranches } = fam;
+      const childCharts = Array.isArray(fam.childCharts) && fam.childCharts.length ? fam.childCharts : (childChart ? [childChart] : []);
+      const isMultiChild = childCharts.length >= 2;
       // v32: 보기 명식 드롭다운을 단일 인물 기준으로 고정 (배너 버튼은 보기 모드 전환 전용)
       if (reportSelectedPerson === 'spouse') reportSelectedPerson = 'self';
-      if (!spouseChart && (reportSelectedPerson === 'duo' || reportSelectedPerson === 'tri')) reportSelectedPerson = 'self';
+      if (!spouseChart && reportSelectedPerson === 'duo') reportSelectedPerson = 'self';
+      if (!spouseChart && !childChart && reportSelectedPerson === 'tri') reportSelectedPerson = 'self';
       if (!childChart && reportSelectedPerson === 'tri') reportSelectedPerson = spouseChart ? 'duo' : 'self';
       const activeProfile = profile.self;
       const chart = selfChart;
@@ -2946,7 +3037,7 @@
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div class="text-[11px] font-semibold text-white/80 tracking-wide">내 명식 정밀 리포트 · 오프라인 계산</div>
-              <h2 class="text-xl sm:text-2xl font-bold mt-1">${reportSelectedPerson === 'tri' ? '세 가족 궁합 총람' : reportSelectedPerson === 'duo' ? '둘의 궁합 총람' : `${escapeAttr(chart.name)}님의 사주 총람`}</h2>
+              <h2 class="text-xl sm:text-2xl font-bold mt-1">${reportSelectedPerson === 'tri' ? (isMultiChild ? '우리 가족 궁합 총람' : '세 가족 궁합 총람') : reportSelectedPerson === 'duo' ? '둘의 궁합 총람' : `${escapeAttr(chart.name)}님의 사주 총람`}</h2>
               <p class="text-xs sm:text-sm text-white/90 mt-1.5 leading-relaxed">${reportSelectedPerson === 'tri' ? `${escapeAttr(selfChart.name)} · ${escapeAttr(spouseChart.name)} · ${escapeAttr(childChart.name)} 세 식구의 상호 조화 리포트` : reportSelectedPerson === 'duo' ? `${escapeAttr(selfChart.name)} · ${escapeAttr(spouseChart.name)} 두 사람의 상호 보완 리포트` : `${climate.season}(${chart.monthBranch}월)에 태어난 <strong>${dInfo.img}(${chart.dayStem})</strong>`}</p>
             </div>
             <div class="flex items-center gap-2">
@@ -2982,13 +3073,22 @@
           ${spouseChart ? `
             <div class="flex flex-wrap gap-2 mt-4">
               <button type="button" data-rperson="self" class="rperson-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${reportSelectedPerson === 'self' ? 'bg-white text-[#2D6A4F]' : 'bg-white/15 text-white'}">내 사주</button>
-              <button type="button" data-rperson="duo" class="rperson-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${reportSelectedPerson === 'duo' ? 'bg-white text-[#2D6A4F]' : 'bg-white/15 text-white'}">둘의 궁합</button>
-              ${childChart ? `<button type="button" data-rperson="tri" class="rperson-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${reportSelectedPerson === 'tri' ? 'bg-white text-[#2D6A4F]' : 'bg-white/15 text-white'}">세 가족 궁합</button>` : ''}
+              ${spouseChart ? `<button type="button" data-rperson="duo" class="rperson-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${reportSelectedPerson === 'duo' ? 'bg-white text-[#2D6A4F]' : 'bg-white/15 text-white'}">둘의 궁합</button>` : ''}
+              ${childChart ? `<button type="button" data-rperson="tri" class="rperson-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${reportSelectedPerson === 'tri' ? 'bg-white text-[#2D6A4F]' : 'bg-white/15 text-white'}">${isMultiChild ? '가족 궁합' : '세 가족 궁합'}</button>` : ''}
             </div>` : ''}
         </div>
 
         <!-- ① 총평 -->
-${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfChart, spouseChart, childChart, commonBranches) : reportSelectedPerson === 'duo' && spouseChart ? buildDuoReportHtml(selfChart, spouseChart, commonBranches) : `
+${reportSelectedPerson === 'tri' && childChart ? (
+  isMultiChild
+    ? `<div class="flex flex-wrap gap-1.5 bg-white rounded-2xl border border-[#E8E2D8] p-2.5">
+         <button type="button" data-rchild-idx="all" class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${reportMultiChildIdx === 'all' ? 'bg-[#2D6A4F] text-white' : 'bg-[#FAF8F3] text-[#48504B] border border-[#E8E2D8]'}">전체 가족 (${2 + childCharts.length}명)</button>
+         ${childCharts.map((cc, idx) => `<button type="button" data-rchild-idx="${idx}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${String(reportMultiChildIdx) === String(idx) ? 'bg-[#2D6A4F] text-white' : 'bg-[#FAF8F3] text-[#48504B] border border-[#E8E2D8]'}">${escapeAttr(cc.name)}</button>`).join('')}
+       </div>` + (reportMultiChildIdx === 'all' || !childCharts[Number(reportMultiChildIdx)]
+         ? buildMultiFamilyReportHtml(selfChart, spouseChart, childCharts, commonBranches)
+         : buildTriFamilyReportHtml(selfChart, spouseChart, childCharts[Number(reportMultiChildIdx)], commonBranches))
+    : buildTriFamilyReportHtml(selfChart, spouseChart, childChart, commonBranches)
+) : reportSelectedPerson === 'duo' && spouseChart ? buildDuoReportHtml(selfChart, spouseChart, commonBranches) : `
                 ${buildStoryEssayHtml(chart, dInfo, climate, strength, topGrp, lowGrp, shinsal, relations, activeYr)}
         <div class="flex items-center justify-between gap-2 px-1">
           <span class="text-[11px] font-bold text-[#666E68]">아래 상세 분석은 필요한 카드만 펼쳐 보세요</span>
@@ -3516,14 +3616,26 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
         if (cEl) cEl.value = sp.birthCity || (sp.seoulOffset === false ? 'none' : 'seoul');
       }
 
-      const ch = pf.child || {};
+      const allKids = Array.isArray(pf.children) && pf.children.length ? pf.children : (pf.child ? [pf.child] : [{}]);
+      const ch = allKids[0] || {};
       pfChildEnabled.checked = !!ch.enabled;
       document.getElementById('pf-child-name').value = ch.name || '';
+      const pfChHj = document.getElementById('pf-child-hanja');
+      if (pfChHj) pfChHj.value = ch.hanjaName || '';
+      delete hpState['pf-child'];
       document.getElementById('pf-child-sub').value = ch.sub || '';
       setYmdValue('pf-child-date', ch.date || '');
       if (pfChildTime) pfChildTime.value = ch.time || '12:00';
       if (pfChildTimeUnknown) pfChildTimeUnknown.checked = ch.timeUnknown !== undefined ? !!ch.timeUnknown : true;
       document.getElementById('pf-child-memo').value = ch.memo || '';
+      if (typeof updateHanjaPreview === 'function') updateHanjaPreview('pf-child');
+      pfExtraChildren = allKids.slice(1).map(x => ({
+        name: x.name || '', hanjaName: x.hanjaName || '', sub: x.sub || '',
+        date: x.date || '', time: x.time || '12:00',
+        timeUnknown: x.timeUnknown !== undefined ? !!x.timeUnknown : true,
+        memo: x.memo || ''
+      }));
+      renderExtraChildrenEditor('pf');
 
       const sdInput = document.getElementById('start-date-input');
       if (sdInput) sdInput.value = state.startDate || getTodayKST();
@@ -3538,6 +3650,63 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
     function applyProfileAndStart(nextProfile, fromModal) {
       state.profile = nextProfile;
       state.onboarded = true;
+      // v37: Sync self, spouse, and children[] into savedProfiles while keeping extra Vault profiles
+      if (Array.isArray(state.savedProfiles)) {
+        const extraVault = state.savedProfiles.filter(p => p && p.id !== 'self' && p.id !== 'spouse' && !String(p.id).startsWith('child'));
+        const synced = [];
+        if (nextProfile.self && nextProfile.self.date) {
+          synced.push({
+            id: 'self', role: '나',
+            name: nextProfile.self.name || '나',
+            hanjaName: nextProfile.self.hanjaName || '',
+            gender: nextProfile.self.gender || 'male',
+            cal: nextProfile.self.cal || 'solar',
+            date: nextProfile.self.date,
+            time: nextProfile.self.time || '',
+            timeUnknown: !!nextProfile.self.timeUnknown,
+            birthCity: nextProfile.self.birthCity || 'seoul',
+            birthLon: nextProfile.self.birthLon,
+            seoulOffset: nextProfile.self.seoulOffset !== false,
+            isPrimary: true
+          });
+        }
+        if (nextProfile.spouse && nextProfile.spouse.enabled && nextProfile.spouse.date) {
+          synced.push({
+            id: 'spouse', role: '가족·배우자',
+            name: nextProfile.spouse.name || '배우자',
+            hanjaName: nextProfile.spouse.hanjaName || '',
+            gender: nextProfile.spouse.gender || 'female',
+            cal: nextProfile.spouse.cal || 'solar',
+            date: nextProfile.spouse.date,
+            time: nextProfile.spouse.time || '',
+            timeUnknown: !!nextProfile.spouse.timeUnknown,
+            birthCity: nextProfile.spouse.birthCity || 'seoul',
+            birthLon: nextProfile.spouse.birthLon,
+            seoulOffset: nextProfile.spouse.seoulOffset !== false,
+            isPrimary: false
+          });
+        }
+        const kids = normalizeChildrenFromProfile(nextProfile);
+        kids.forEach((k, idx) => {
+          synced.push({
+            id: idx === 0 ? 'child' : `child_${idx}`,
+            role: '가족·자녀',
+            name: k.name || `자녀${idx + 1}`,
+            hanjaName: k.hanjaName || '',
+            gender: k.gender || 'female',
+            cal: k.cal || 'solar',
+            date: k.date,
+            time: k.time || '',
+            timeUnknown: !!k.timeUnknown,
+            seoulOffset: k.seoulOffset !== false,
+            isPrimary: false
+          });
+        });
+        state.savedProfiles = synced.concat(extraVault);
+        if (!state.savedProfiles.some(p => p.id === state.activeProfileId)) {
+          state.activeProfileId = synced[0]?.id || 'self';
+        }
+      }
       if (!state.startDate) state.startDate = getTodayKST();
       applyStartDateSchedule();
       state.quizAnswers = {};
@@ -3679,12 +3848,27 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
         child: {
           enabled: obChildEnabled.checked && !!document.getElementById('ob-child-date').value,
           name: document.getElementById('ob-child-name').value.trim() || '자녀',
+          hanjaName: (document.getElementById('ob-child-hanja')?.value || '').trim(),
           sub: document.getElementById('ob-child-sub').value.trim(),
           date: document.getElementById('ob-child-date').value,
           time: (obChildTime && obChildTime.value) || '12:00',
           timeUnknown: obChildTimeUnknown ? !!obChildTimeUnknown.checked : true,
           memo: document.getElementById('ob-child-memo').value.trim()
-        }
+        },
+        children: (() => {
+          const first = {
+            enabled: obChildEnabled.checked && !!document.getElementById('ob-child-date').value,
+            name: document.getElementById('ob-child-name').value.trim() || '첫째',
+            hanjaName: (document.getElementById('ob-child-hanja')?.value || '').trim(),
+            sub: document.getElementById('ob-child-sub').value.trim(),
+            date: document.getElementById('ob-child-date').value,
+            time: (obChildTime && obChildTime.value) || '12:00',
+            timeUnknown: obChildTimeUnknown ? !!obChildTimeUnknown.checked : true,
+            memo: document.getElementById('ob-child-memo').value.trim()
+          };
+          const arr = first.enabled ? [first] : [];
+          return arr.concat(obChildEnabled.checked ? collectExtraChildren('ob') : []);
+        })()
       }, false);
     });
 
@@ -3731,12 +3915,27 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
         child: {
           enabled: pfChildEnabled.checked && !!document.getElementById('pf-child-date').value,
           name: document.getElementById('pf-child-name').value.trim() || '자녀',
+          hanjaName: (document.getElementById('pf-child-hanja')?.value || '').trim(),
           sub: document.getElementById('pf-child-sub').value.trim(),
           date: document.getElementById('pf-child-date').value,
           time: (pfChildTime && pfChildTime.value) || '12:00',
           timeUnknown: pfChildTimeUnknown ? !!pfChildTimeUnknown.checked : true,
           memo: document.getElementById('pf-child-memo').value.trim()
-        }
+        },
+        children: (() => {
+          const first = {
+            enabled: pfChildEnabled.checked && !!document.getElementById('pf-child-date').value,
+            name: document.getElementById('pf-child-name').value.trim() || '첫째',
+            hanjaName: (document.getElementById('pf-child-hanja')?.value || '').trim(),
+            sub: document.getElementById('pf-child-sub').value.trim(),
+            date: document.getElementById('pf-child-date').value,
+            time: (pfChildTime && pfChildTime.value) || '12:00',
+            timeUnknown: pfChildTimeUnknown ? !!pfChildTimeUnknown.checked : true,
+            memo: document.getElementById('pf-child-memo').value.trim()
+          };
+          const arr = first.enabled ? [first] : [];
+          return arr.concat(pfChildEnabled.checked ? collectExtraChildren('pf') : []);
+        })()
       }, true);
     });
 
@@ -3772,7 +3971,8 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
     const hpState = {};
     const hpCustomOpen = {};
     const HP_EL_KO = { wood: '목', fire: '화', earth: '토', metal: '금', water: '수' };
-    const HP_PREFIXES = ['ob-self', 'ob-spouse', 'pf-self', 'pf-spouse', 'ap'];
+    const HP_PREFIXES = ['ob-self', 'ob-spouse', 'ob-child', 'pf-self', 'pf-spouse', 'pf-child', 'ap'];
+    function isHpPrefix(p) { return HP_PREFIXES.includes(p) || /^(ob|pf)-xc-\d+$/.test(p); }
 
     function escapeAttr(s) {
       return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3960,7 +4160,7 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
       const targetId = e.target && e.target.id;
       if (targetId && targetId.endsWith('-name')) {
         const prefix = targetId.slice(0, -5);
-        if (HP_PREFIXES.includes(prefix)) {
+        if (isHpPrefix(prefix)) {
           const panel = document.getElementById('hp-' + prefix);
           const rawName = (e.target.value || '').replace(/\s+/g, '');
           const hanjaInput = document.getElementById(prefix + '-hanja');
@@ -3981,6 +4181,159 @@ ${reportSelectedPerson === 'tri' && childChart ? buildTriFamilyReportHtml(selfCh
 
     // v36: Prevent iOS Safari pinch-zoom gestures
     document.addEventListener('gesturestart', (e) => { e.preventDefault(); }, { passive: false });
+
+
+    // v37: Multi-child helpers & Top Progress Pill → Curriculum Jump
+    let reportMultiChildIdx = 'all'; // 'all' | '0' | '1' | ...
+    let obExtraChildren = [];
+    let pfExtraChildren = [];
+
+    function escapeChildAttr(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function renderExtraChildrenEditor(mode) {
+      const container = document.getElementById(mode + '-extra-children-list');
+      if (!container) return;
+      const list = mode === 'ob' ? obExtraChildren : pfExtraChildren;
+      if (!list.length) {
+        container.innerHTML = '';
+        return;
+      }
+      const bg = mode === 'ob' ? 'bg-white' : 'bg-[#FAF8F3]';
+      container.innerHTML = list.map((ch, idx) => {
+        const pfx = `${mode}-xc-${idx}`;
+        const label = idx === 0 ? '둘째' : idx === 1 ? '셋째' : `${idx + 2}째`;
+        return `
+          <div class="rounded-xl border border-[#D8E5DD] bg-white p-3 space-y-2.5" data-xc-card="${mode}|${idx}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-[#2D6A4F]">${label} 자녀</span>
+              <button type="button" data-xc-remove="${mode}|${idx}" class="text-[11px] font-semibold text-[#A63621] px-2 py-0.5 rounded hover:bg-[#FDF2F0] cursor-pointer">삭제</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="block min-w-0 text-xs font-semibold text-[#48504B]">
+                이름 / 태명
+                <input type="text" id="${pfx}-name" data-xc-field="${mode}|${idx}|name" value="${escapeChildAttr(ch.name)}" placeholder="예: 한글 이름 한 번만 입력" class="mt-1 w-full px-3 py-2 rounded-xl ${bg} border border-[#E8E2D8] outline-none focus:border-[#2D6A4F]" />
+              </label>
+              <label class="block min-w-0 text-xs font-semibold text-[#48504B]">
+                영어 이름 · 별칭 (선택)
+                <input type="text" id="${pfx}-sub" data-xc-field="${mode}|${idx}|sub" value="${escapeChildAttr(ch.sub)}" placeholder="예: 영어 이름 또는 별칭" class="mt-1 w-full px-3 py-2 rounded-xl ${bg} border border-[#E8E2D8] outline-none focus:border-[#2D6A4F]" />
+              </label>
+            </div>
+            <div class="block min-w-0 text-xs font-semibold text-[#48504B]">
+              <input type="hidden" id="${pfx}-hanja" data-xc-field="${mode}|${idx}|hanjaName" value="${escapeChildAttr(ch.hanjaName)}" />
+              <div id="hp-preview-${pfx}" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F3F8F5] border border-[#D8E5DD]"></div>
+              <div id="hp-${pfx}" class="hidden mt-2 p-3 rounded-xl bg-white border border-[#D8E5DD] space-y-2.5"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="block min-w-0 text-xs font-semibold text-[#48504B]">
+                예정일 / 생년월일 (양력)
+                <input type="date" id="${pfx}-date" data-xc-field="${mode}|${idx}|date" value="${escapeChildAttr(ch.date)}" class="mt-1 w-full px-3 py-2 rounded-xl ${bg} border border-[#E8E2D8] outline-none focus:border-[#2D6A4F]" />
+              </label>
+              <label class="block min-w-0 text-xs font-semibold text-[#48504B]">
+                메모 (선택)
+                <input type="text" id="${pfx}-memo" data-xc-field="${mode}|${idx}|memo" value="${escapeChildAttr(ch.memo)}" placeholder="예: 출산 예정 / ${label}" class="mt-1 w-full px-3 py-2 rounded-xl ${bg} border border-[#E8E2D8] outline-none focus:border-[#2D6A4F]" />
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
+              <label class="block min-w-0 text-xs font-semibold text-[#48504B]">
+                출생 시각 (선택)
+                <input type="time" id="${pfx}-time" data-xc-field="${mode}|${idx}|time" value="${escapeChildAttr(ch.time || '12:00')}" class="mt-1 w-full px-3 py-2 rounded-xl ${bg} border border-[#E8E2D8] outline-none focus:border-[#2D6A4F]" />
+              </label>
+              <label class="inline-flex items-center gap-1.5 pb-2 text-xs text-[#48504B] cursor-pointer">
+                <input type="checkbox" id="${pfx}-time-unknown" data-xc-field="${mode}|${idx}|timeUnknown" ${ch.timeUnknown !== false ? 'checked' : ''} class="w-4 h-4 accent-[#2D6A4F]" />
+                <span>출생 시각 모름 / 예정일</span>
+              </label>
+            </div>
+          </div>`;
+      }).join('');
+      list.forEach((_, idx) => {
+        if (typeof updateHanjaPreview === 'function') updateHanjaPreview(`${mode}-xc-${idx}`);
+      });
+    }
+
+    function collectExtraChildren(mode) {
+      const list = mode === 'ob' ? obExtraChildren : pfExtraChildren;
+      return list.map((ch, idx) => {
+        const pfx = `${mode}-xc-${idx}`;
+        const name = (document.getElementById(pfx + '-name')?.value || ch.name || '').trim();
+        const sub = (document.getElementById(pfx + '-sub')?.value || ch.sub || '').trim();
+        const hanjaName = (document.getElementById(pfx + '-hanja')?.value || ch.hanjaName || '').trim();
+        const date = (document.getElementById(pfx + '-date')?.value || ch.date || '').trim();
+        const memo = (document.getElementById(pfx + '-memo')?.value || ch.memo || '').trim();
+        const time = (document.getElementById(pfx + '-time')?.value || ch.time || '12:00').trim();
+        const timeUnknownEl = document.getElementById(pfx + '-time-unknown');
+        const timeUnknown = timeUnknownEl ? !!timeUnknownEl.checked : (ch.timeUnknown !== false);
+        return { enabled: !!date, name: name || `${idx + 2}째`, hanjaName, sub, date, time, timeUnknown, memo };
+      }).filter(c => c.enabled);
+    }
+
+    function normalizeChildrenFromProfile(pf) {
+      if (!pf) return [];
+      if (Array.isArray(pf.children) && pf.children.length) {
+        return pf.children.filter(c => c && c.enabled && c.date);
+      }
+      if (pf.child && pf.child.enabled && pf.child.date) {
+        return [pf.child];
+      }
+      return [];
+    }
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('#streak-jump-btn')) {
+        state.activeTab = 'curriculum';
+        if (typeof renderAll === 'function') renderAll();
+        setTimeout(() => {
+          const nextUnfinished = LESSONS.find(l => !state.completed[l.id]) || LESSONS[0];
+          const target = nextUnfinished ? document.querySelector(`[data-lesson-id="${nextUnfinished.id}"]`) : null;
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          else window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 80);
+        return;
+      }
+      if (e.target.closest('#ob-add-child-btn')) {
+        obExtraChildren.push({ name: '', hanjaName: '', sub: '', date: '', time: '12:00', timeUnknown: true, memo: '' });
+        renderExtraChildrenEditor('ob');
+        return;
+      }
+      if (e.target.closest('#pf-add-child-btn')) {
+        pfExtraChildren.push({ name: '', hanjaName: '', sub: '', date: '', time: '12:00', timeUnknown: true, memo: '' });
+        renderExtraChildrenEditor('pf');
+        return;
+      }
+      const rmBtn = e.target.closest('[data-xc-remove]');
+      if (rmBtn) {
+        const [mode, idxStr] = rmBtn.getAttribute('data-xc-remove').split('|');
+        const idx = Number(idxStr);
+        if (mode === 'ob') obExtraChildren.splice(idx, 1);
+        else pfExtraChildren.splice(idx, 1);
+        renderExtraChildrenEditor(mode);
+        return;
+      }
+      const mcChip = e.target.closest('[data-rchild-idx]');
+      if (mcChip) {
+        reportMultiChildIdx = mcChip.getAttribute('data-rchild-idx') || 'all';
+        renderReport();
+        return;
+      }
+    });
+
+    document.addEventListener('input', (e) => {
+      const f = e.target && e.target.getAttribute && e.target.getAttribute('data-xc-field');
+      if (!f) return;
+      const [mode, idxStr, field] = f.split('|');
+      const idx = Number(idxStr);
+      const list = mode === 'ob' ? obExtraChildren : pfExtraChildren;
+      if (list[idx]) list[idx][field] = e.target.type === 'checkbox' ? !!e.target.checked : e.target.value;
+    });
+    document.addEventListener('change', (e) => {
+      const f = e.target && e.target.getAttribute && e.target.getAttribute('data-xc-field');
+      if (!f) return;
+      const [mode, idxStr, field] = f.split('|');
+      const idx = Number(idxStr);
+      const list = mode === 'ob' ? obExtraChildren : pfExtraChildren;
+      if (list[idx]) list[idx][field] = e.target.type === 'checkbox' ? !!e.target.checked : e.target.value;
+    });
 
     function buildBackupPayload() {
       return {
@@ -4195,21 +4548,48 @@ getActiveFamilyData = function() {
   if (!activeProf) return _origGetActiveFamilyData();
   const selfChart = getProfileChartData(activeProf);
   const others = state.savedProfiles.filter(p => p.id !== activeProf.id);
-  const secondProf = others[0] || null;
+  const secondProf = others.find(p => p.id === 'spouse' || String(p.role || '').includes('배우자')) || others.find(p => !String(p.role || '').includes('자녀') && !String(p.id || '').startsWith('child')) || null;
   const thirdProf = others[1] || null;
   const spouseChart = secondProf ? getProfileChartData(secondProf) : null;
-  const childChart = thirdProf ? getProfileChartData(thirdProf) : null;
+  const rawKids = normalizeChildrenFromProfile(state.profile);
+  const childCharts = [];
+  const seenKey = new Set();
+  const pushChildChart = (chObj) => {
+    if (!chObj || !chObj.date) return;
+    const key = `${(chObj.name || '').trim()}|${chObj.date}`;
+    if (seenKey.has(key)) return;
+    seenKey.add(key);
+    const cc = calculateSajuFromSolar({
+      name: chObj.name || '자녀',
+      date: chObj.date,
+      time: chObj.time || '12:00',
+      timeUnknown: !!chObj.timeUnknown,
+      seoulOffset: chObj.seoulOffset !== false,
+      cal: chObj.cal || 'solar'
+    });
+    cc.hanjaName = chObj.hanjaName || '';
+    cc.sub = chObj.sub || '';
+    cc.memo = chObj.memo || '';
+    childCharts.push(cc);
+  };
+  rawKids.forEach(pushChildChart);
+  if (childCharts.length === 0 && thirdProf) {
+    pushChildChart(thirdProf);
+  }
+  const childChart = childCharts[0] || null;
   const commonBranches = (selfChart && spouseChart) ? getCommonBranchesFromPair(selfChart, spouseChart) : [];
   const synthProfile = {
     self: activeProf,
     spouse: secondProf ? { ...secondProf, enabled: true } : { enabled: false },
-    child: thirdProf ? { ...thirdProf, enabled: true } : { enabled: false }
+    child: rawKids[0] || (thirdProf ? { ...thirdProf, enabled: true } : { enabled: false }),
+    children: rawKids
   };
   return {
     profile: synthProfile,
     selfChart,
     spouseChart,
     childChart,
+    childCharts,
     self: selfChart,
     spouse: spouseChart,
     child: childChart,
