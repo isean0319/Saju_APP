@@ -6031,8 +6031,8 @@ if (typeof renderAll === 'function') { ensureV19VaultState(); renderAll(); }
   shareBtn?.addEventListener('click', async () => {
     const shareUrl = getShareInstallUrl();
     const shareData = {
-      title: '매일 10분 사주 수업',
-      text: '사주 기초를 하루 10분씩 쉽고 재미있게 배워 보세요! 링크를 열면 홈 화면 추가 안내가 바로 뜹니다.',
+      title: '사주책갈피',
+      text: '사주책갈피로 하루 10분씩 쉽고 재미있게 사주를 배워 보세요! 링크를 열면 홈 화면 추가 안내가 바로 뜹니다.',
       url: shareUrl
     };
     try {

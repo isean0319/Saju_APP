@@ -1,7 +1,7 @@
 {
-  "name": "매일 10분 사주 수업",
-  "short_name": "사주 수업",
-  "description": "하루 10분, 내 명식으로 차근차근 배우는 사주·명리 학습 앱",
+  "name": "사주책갈피",
+  "short_name": "사주책갈피",
+  "description": "하루 10분, 책갈피처럼 펼쳐 배우는 오프라인 사주·명리 학습 앱",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

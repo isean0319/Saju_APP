@@ -1,3 +1,7 @@
+[v39] 2026-12-27
+- 브랜드 리뉴얼: 앱 이름을 `매일 10분 사주 수업` → `사주책갈피`로 변경 (`index.html` 타이틀·헤더·온보딩·홈 화면 추가 안내·`og:title`·`apple-mobile-web-app-title`, `manifest.json` `name`/`short_name`/`description`, `app.js` 공유 문구, `NOTICE.txt` 반영)
+- 서비스 워커 캐시 버전 갱신: saju-study-cache-v39
+
 [v38] 2026-12-27
 - 백업·복원 다자녀 완비: 백업 복원 시 `profile.children[]` 배열 및 `savedProfiles`를 함께 복원(기존 단일 `profile.child` 자동 호환)
 - `풀이 복사` 다자녀 대응: 2자녀 이상 `전체 가족` 모드에서 전체 구성원·합산 오행·형제/자매 궁합 요약까지 복사되도록 개선
@@ -174,7 +178,7 @@
 - 대운 순역행 강의(lv5-27) 학파·계산 기준 안내 추가
 - 오프라인 캐시 버전 갱신 (saju-study-cache-v13)
 
-매일 10분 사주 수업 - 변경 이력 (CHANGELOG)
+사주책갈피 - 변경 이력 (CHANGELOG)
 
 [v12] - 2026-12-25
 - '바쁜 날 3줄 요약' 제목을 빼고 상단 사주 총람(둘의 궁합·세 가족 궁합 총람) 카드 안으로 통합
