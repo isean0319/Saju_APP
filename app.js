@@ -6559,6 +6559,7 @@ renderAll = function() {
     const p = _origBuildBackup();
     p.savedProfiles = state.savedProfiles || [];
     p.activeProfileId = state.activeProfileId || 'self';
+    p.bookmarks = Array.isArray(state.bookmarks) ? state.bookmarks : [];
     return p;
   };
   const _origApplyBackup = applyBackupPayload;
@@ -6567,8 +6568,11 @@ renderAll = function() {
     if (payload && Array.isArray(payload.savedProfiles) && payload.savedProfiles.length) {
       state.savedProfiles = payload.savedProfiles;
       state.activeProfileId = payload.activeProfileId || payload.savedProfiles[0].id;
-      saveState();
     }
+    if (payload && Array.isArray(payload.bookmarks)) {
+      state.bookmarks = payload.bookmarks.slice(0, 120);
+    }
+    saveState();
   };
 })();
 
