@@ -1179,6 +1179,25 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
           </div>
         </div>
 
+        <div class="rounded-2xl bg-[#FAF8F3] border border-[#E8E2D8] p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-[#1F2421]">만세력 계산 기준</span>
+            <span class="text-[10px] text-[#666E68]">진태양시 · 자시 기준</span>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-[#1F2421] cursor-pointer">
+            <input type="checkbox" id="calc-dst-auto" checked class="w-4 h-4 accent-[#2D6A4F]" />
+            <span>한국 서머타임·옛 표준시 자동 보정</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <label for="calc-yajasi-mode" class="text-[11px] font-semibold text-[#48504B] shrink-0">23:00~23:59</label>
+            <select id="calc-yajasi-mode" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-[#E8E2D8] bg-white text-xs text-[#1F2421]">
+              <option value="joja">조자시 (다음 날 일주로 변경 · 기본)</option>
+              <option value="yaja">야자시 (당일 일주 유지)</option>
+            </select>
+          </div>
+          <p class="text-[10px] text-[#666E68] leading-relaxed">출생지 경도 차, 날짜별 균시차, 한국 서머타임(1948~1951 · 1955~1960 · 1987~1988)과 옛 표준시(1954~1961, 127.5°E)를 자동 반영하며, 만세력 상단에 보정 분수(±N분)를 그대로 표시합니다.</p>
+        </div>
+
         <div class="rounded-2xl bg-[#FAF8F3] border border-[#E8E2D8] p-3.5 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-[#1F2421]">학습 기록 백업 · 복원</span>
@@ -1189,13 +1208,13 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
             <button type="button" id="import-data-btn" class="px-3 py-2 rounded-xl border border-[#E8E2D8] bg-white text-xs font-bold text-[#48504B] hover:border-[#2D6A4F] cursor-pointer">기록 불러오기</button>
           </div>
           <input type="file" id="import-data-file" accept=".json,application/json" class="hidden" />
-          <p class="text-[10px] text-[#666E68] leading-relaxed">완료한 강의, 퀴즈 기록, 입력한 명식·한자 정보를 JSON 파일로 저장하고 다시 불러올 수 있어요. ※ 백업 파일에는 개인 생년월일·출생시각이 포함되므로 기기 내 안전한 곳에 보관해 주세요.</p>
+          <p class="text-[10px] text-[#666E68] leading-relaxed">완료한 강의, 퀴즈 기록, 책갈피, 마지막 학습 위치, 만세력 계산 설정, 입력한 명식·한자 정보를 JSON 파일로 저장하고 다시 불러올 수 있어요. ※ 백업 파일에는 개인 생년월일·출생시각이 포함되므로 기기 내 안전한 곳에 보관해 주세요.</p>
         </div>
 
         <div class="rounded-2xl bg-white border border-[#E8E2D8] p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-[#1F2421]">학습 시작일 · 앱 버전</span>
-            <span id="app-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#2D6A4F]">버전 v48</span>
+            <span id="app-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#2D6A4F]">버전 v49</span>
           </div>
           <div class="flex items-center gap-2 pt-0.5">
             <label for="start-date-input" class="text-[11px] font-semibold text-[#48504B] shrink-0">학습 시작일</label>
@@ -1208,8 +1227,8 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
             <summary class="font-bold text-[#1F2421] cursor-pointer">자주 묻는 질문 (FAQ) · 계산 기준 안내</summary>
             <div class="mt-2 space-y-1.5 leading-relaxed">
               <p><strong>Q. 기기를 바꾸면 기록이 사라지나요?</strong><br>모든 기록은 기기 브라우저에만 저장됩니다. 위 <strong>기록 내보내기</strong>로 JSON 백업 파일을 저장해 두셨다가 새 기기에서 불러오세요.</p>
-              <p><strong>Q. 새 업데이트가 바로 안 보여요.</strong><br>위 <strong>캐시 비우고 최신 버전 새로고침</strong> 버튼을 누르면 저장된 이전 화면 캐시를 비우고 최신 버전(v48)을 다시 받아옵니다.</p>
-              <p><strong>Q. 다른 만세력 앱과 시주·신살이 조금 달라요.</strong><br>본 앱은 서울 기준 진태양시 근사치(약 -30분 선택 가능)를 사용합니다. 실제 진태양시는 출생지 경도와 날짜별 균시차에 따라 달라질 수 있으며, 절입 시각 근사 기준 및 엄선 14종 신살 역시 학파별 차이가 있는 부분은 참고용으로 안내합니다.</p>
+              <p><strong>Q. 새 업데이트가 바로 안 보여요.</strong><br>위 <strong>캐시 비우고 최신 버전 새로고침</strong> 버튼을 누르면 저장된 이전 화면 캐시를 비우고 최신 버전(v49)을 다시 받아옵니다.</p>
+              <p><strong>Q. 다른 만세력 앱과 시주·신살이 조금 달라요.</strong><br>본 앱은 출생지 경도 차, 날짜별 균시차, 한국 서머타임(1948~1951 · 1955~1960 · 1987~1988) 및 옛 표준시(1954~1961, 127.5°E)를 반영한 진태양시를 계산하며, 위 설정에서 자동 보정 및 야자시·조자시 기준을 바꿀 수 있습니다. 절입 시각 및 신살 역시 학파별 차이가 있는 부분은 참고용으로 안내합니다.</p>
             </div>
           </details>
         </div>

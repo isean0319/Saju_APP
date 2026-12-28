@@ -101,6 +101,37 @@
       { key: 'none', label: '해외/보정 안 함', lon: 135.0 }
     ];
 
+    // v49: 한국 서머타임(1948~1951, 1955~1960, 1987~1988) 및 옛 표준시(1954.3.21~1961.8.9, UTC+8:30 / 127.5°E)
+    const KOREA_DST_PERIODS = [
+      [1948, 6, 1, 9, 13],
+      [1949, 4, 3, 9, 11],
+      [1950, 4, 1, 9, 10],
+      [1951, 5, 6, 9, 9],
+      [1955, 5, 5, 9, 9],
+      [1956, 5, 20, 9, 30],
+      [1957, 5, 5, 9, 22],
+      [1958, 5, 4, 9, 21],
+      [1959, 5, 3, 9, 20],
+      [1960, 5, 1, 9, 18],
+      [1987, 5, 10, 10, 11],
+      [1988, 5, 8, 10, 9]
+    ];
+
+    function isKoreaDST(y, m, d) {
+      const md = m * 100 + d;
+      for (let i = 0; i < KOREA_DST_PERIODS.length; i++) {
+        const [py, sm, sd, em, ed] = KOREA_DST_PERIODS[i];
+        if (y === py) return md >= (sm * 100 + sd) && md <= (em * 100 + ed);
+      }
+      return false;
+    }
+
+    function getKoreaStdMeridian(y, m, d) {
+      const ymd = y * 10000 + m * 100 + d;
+      if (ymd >= 19540321 && ymd <= 19610809) return 127.5;
+      return 135.0;
+    }
+
     function getBirthCityInfo(cityKey, fallbackLon) {
       if (cityKey) {
         const found = BIRTH_CITIES.find(c => c.key === cityKey);
@@ -117,7 +148,24 @@
       const [y, m, d] = person.date.split('-').map(Number);
       const timeStr = person.timeUnknown ? '12:00' : (person.time || '12:00');
       const [hh, mm] = timeStr.split(':').map(Number);
-      const jd = jdFromUTC(y, m, d, hh + mm / 60 - 9.0);
+
+      const cityInfo = getBirthCityInfo(person.birthCity, person.birthLon);
+      const applyOffset = person.seoulOffset !== false && cityInfo.key !== 'none';
+      const globalOpts = (typeof window !== 'undefined' && window.__sajuCalcOpts) ? window.__sajuCalcOpts : {};
+      const dstAuto = typeof person.dstAuto === 'boolean'
+        ? person.dstAuto
+        : (typeof globalOpts.dstAuto === 'boolean' ? globalOpts.dstAuto : true);
+      const yajasiMode = (person.yajasiMode === 'yaja' || person.yajasiMode === 'joja')
+        ? person.yajasiMode
+        : (globalOpts.yajasiMode === 'yaja' ? 'yaja' : 'joja');
+
+      const stdMeridian = getKoreaStdMeridian(y, m, d);
+      const isHistoricalKST = (stdMeridian === 127.5);
+      const stdUtcHours = isHistoricalKST ? 8.5 : 9.0;
+      const isKoreaDstDate = isKoreaDST(y, m, d);
+      const dstOffsetMin = (applyOffset && dstAuto && !person.timeUnknown && isKoreaDstDate) ? -60 : 0;
+
+      const jd = jdFromUTC(y, m, d, hh + mm / 60 - stdUtcHours + dstOffsetMin / 60);
       const lam = sunLongitude(jd);
 
       const solarYear = (m <= 2 && lam >= 270 && lam < 315) ? y - 1 : y;
@@ -129,13 +177,11 @@
       const mStemIdx = ((yIdx % 5) * 2 + 2 + mOffset) % 10;
       const mStem = STEMS[mStemIdx], mBranch = BRANCHES[mBranchIdx];
 
-      const cityInfo = getBirthCityInfo(person.birthCity, person.birthLon);
-      const applyOffset = person.seoulOffset !== false && cityInfo.key !== 'none';
       const lonDeg = cityInfo.lon;
       const eotMin = calculateEquationOfTime(jd);
-      const lonOffsetMin = applyOffset ? Math.round((lonDeg - 135) * 4) : 0;
+      const lonOffsetMin = applyOffset ? Math.round((lonDeg - stdMeridian) * 4) : 0;
       const eotRound = applyOffset ? Math.round(eotMin) : 0;
-      const tstDeltaMin = applyOffset ? Math.round((lonDeg - 135) * 4 + eotMin) : 0;
+      const tstDeltaMin = applyOffset ? (Math.round((lonDeg - stdMeridian) * 4 + eotMin) + dstOffsetMin) : 0;
       let adjMin = hh * 60 + mm + tstDeltaMin;
       let dayShift = 0;
       if (adjMin < 0) { adjMin += 1440; dayShift = -1; }
@@ -143,7 +189,8 @@
 
       const anchor = Date.UTC(1990, 3, 29);
       let targetMs = Date.UTC(y, m - 1, d) + dayShift * 86400000;
-      if (!person.timeUnknown && adjMin >= 1380) targetMs += 86400000;
+      const isNightRat = !person.timeUnknown && adjMin >= 1380;
+      if (isNightRat && yajasiMode !== 'yaja') targetMs += 86400000;
       const dIdx = ((Math.round((targetMs - anchor) / 86400000) % 60) + 60) % 60;
       const dStem = STEMS[dIdx % 10], dBranch = BRANCHES[dIdx % 12];
 
@@ -189,7 +236,13 @@
       const summary = `${mInfo.img.split(' ')[0]} 계절에 태어난 ${dInfo.img}(${dStem})입니다. 현재 ${EL_NAME[topEl]}(${elements[topEl]}개) 기운이 도드라지고 ${EL_NAME[lowEl]}(${elements[lowEl]}개) 기운이 적은 편이라, 일상에서 ${EL_NAME[lowEl]}의 결로 균형을 맞춰 주면 편안합니다.`;
 
       const birthTimeLabel = person.timeUnknown ? '시각 미상' : timeStr;
-      const offsetLabel = applyOffset ? ` · ${cityInfo.label}(${lonDeg.toFixed(1)}°E) 진태양시 ${tstDeltaMin >= 0 ? '+' : ''}${tstDeltaMin}분 (경도 ${lonOffsetMin >= 0 ? '+' : ''}${lonOffsetMin}분 + 균시차 ${eotRound >= 0 ? '+' : ''}${eotRound}분)` : ' · 진태양시 보정 안 함';
+      const offsetParts = [`경도 ${lonOffsetMin >= 0 ? '+' : ''}${lonOffsetMin}분`, `균시차 ${eotRound >= 0 ? '+' : ''}${eotRound}분`];
+      if (dstOffsetMin !== 0) offsetParts.push(`서머타임 ${dstOffsetMin}분`);
+      if (applyOffset && isHistoricalKST) offsetParts.push('옛 표준시 127.5°E');
+      const nightRatNote = isNightRat ? (yajasiMode === 'yaja' ? ' · 야자시(당일 일주)' : ' · 조자시(다음 날 일주)') : '';
+      const offsetLabel = applyOffset
+        ? ` · ${cityInfo.label}(${lonDeg.toFixed(1)}°E) 진태양시 ${tstDeltaMin >= 0 ? '+' : ''}${tstDeltaMin}분 (${offsetParts.join(' + ')})${nightRatNote}`
+        : ` · 진태양시 보정 안 함${nightRatNote}`;
       return {
         name: person.name || '나',
         hanjaName: (person.hanjaName || '').trim(),
@@ -215,6 +268,12 @@
         eotMin: eotRound,
         applyOffset,
         tstDeltaMin,
+        totalOffsetMin: tstDeltaMin,
+        dstOffsetMin,
+        stdMeridian,
+        isHistoricalKST,
+        isKoreaDstDate,
+        yajasiMode,
         daeyun: person.timeUnknown ? '3기둥(6글자) 기준' : '4기둥(8글자) 기준'
       };
     }

@@ -1573,7 +1573,10 @@
       glossaryQuery: '',
       studyDays: [],
       startDate: '',
-      reviewQueue: {}
+      reviewQueue: {},
+      dstAuto: true,
+      yajasiMode: 'joja',
+      bookmarks: []
     };
 
     try {
@@ -1588,6 +1591,10 @@
           if (typeof parsed.selectedLessonId === 'string' && parsed.selectedLessonId) {
             state.selectedLessonId = parsed.selectedLessonId;
           }
+          if (typeof parsed.dstAuto === 'boolean') state.dstAuto = parsed.dstAuto;
+          if (parsed.yajasiMode === 'yaja' || parsed.yajasiMode === 'joja') state.yajasiMode = parsed.yajasiMode;
+          if (Array.isArray(parsed.bookmarks)) state.bookmarks = parsed.bookmarks.slice(0, 120);
+          window.__sajuCalcOpts = { dstAuto: state.dstAuto !== false, yajasiMode: state.yajasiMode === 'yaja' ? 'yaja' : 'joja' };
           if (typeof parsed.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.startDate)) {
             state.startDate = parsed.startDate;
           }
@@ -1601,7 +1608,16 @@
       }
     } catch (e) {}
 
+    function syncCalcOpts() {
+      window.__sajuCalcOpts = {
+        dstAuto: state.dstAuto !== false,
+        yajasiMode: state.yajasiMode === 'yaja' ? 'yaja' : 'joja'
+      };
+    }
+    syncCalcOpts();
+
     function saveState() {
+      syncCalcOpts();
       try {
         localStorage.setItem(STORE_KEY, JSON.stringify({
           completed: state.completed,
@@ -1609,8 +1625,13 @@
           profile: state.profile,
           onboarded: state.onboarded,
           studyDays: state.studyDays || [],
-          startDate: state.startDate || ''
-        , reviewQueue: state.reviewQueue || {}, selectedLessonId: state.selectedLessonId || null}));
+          startDate: state.startDate || '',
+          reviewQueue: state.reviewQueue || {},
+          selectedLessonId: state.selectedLessonId || null,
+          dstAuto: state.dstAuto !== false,
+          yajasiMode: state.yajasiMode === 'yaja' ? 'yaja' : 'joja',
+          bookmarks: Array.isArray(state.bookmarks) ? state.bookmarks.slice(0, 120) : []
+        }));
       } catch (e) {}
     }
 
@@ -4256,6 +4277,12 @@ ${reportSelectedPerson === 'tri' && childChart ? (
       pfSelfTimeUnknown.checked = !!pf.self.timeUnknown;
       document.getElementById('pf-self-seoul').checked = pf.self.seoulOffset !== false;
       {
+        const dstEl = document.getElementById('calc-dst-auto');
+        if (dstEl) dstEl.checked = state.dstAuto !== false;
+        const yjEl = document.getElementById('calc-yajasi-mode');
+        if (yjEl) yjEl.value = state.yajasiMode === 'yaja' ? 'yaja' : 'joja';
+      }
+      {
         const cEl = document.getElementById('pf-self-city');
         if (cEl) cEl.value = pf.self.birthCity || (pf.self.seoulOffset === false ? 'none' : 'seoul');
       }
@@ -4554,6 +4581,13 @@ ${reportSelectedPerson === 'tri' && childChart ? (
         return;
       }
 
+      {
+        const dstEl = document.getElementById('calc-dst-auto');
+        if (dstEl) state.dstAuto = !!dstEl.checked;
+        const yjEl = document.getElementById('calc-yajasi-mode');
+        if (yjEl) state.yajasiMode = (yjEl.value === 'yaja') ? 'yaja' : 'joja';
+        syncCalcOpts();
+      }
       applyProfileAndStart({
         self: {
           name: selfName,
@@ -5046,8 +5080,11 @@ ${reportSelectedPerson === 'tri' && childChart ? (
 
     function buildBackupPayload() {
       return {
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
+        selectedLessonId: state.selectedLessonId || null,
+        dstAuto: state.dstAuto !== false,
+        yajasiMode: state.yajasiMode === 'yaja' ? 'yaja' : 'joja',
         completed: state.completed && typeof state.completed === 'object' ? state.completed : {},
         quizAnswers: state.quizAnswers && typeof state.quizAnswers === 'object' ? state.quizAnswers : {},
         profile: state.profile || DEFAULT_PROFILE,
@@ -5119,7 +5156,7 @@ ${reportSelectedPerson === 'tri' && childChart ? (
           const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
-          const d = getTodayKST().dateStr;
+          const d = (typeof getTodayKST === 'function' ? String(getTodayKST()) : new Date().toISOString().slice(0, 10));
           a.href = url;
           a.download = `saju_backup_${d}.json`;
           document.body.appendChild(a);
@@ -6590,6 +6627,12 @@ renderAll = function() {
   };
   const _origApplyBackup = applyBackupPayload;
   applyBackupPayload = function(payload) {
+    if (payload && typeof payload.selectedLessonId === 'string' && payload.selectedLessonId) {
+      state.selectedLessonId = payload.selectedLessonId;
+    }
+    if (payload && typeof payload.dstAuto === 'boolean') state.dstAuto = payload.dstAuto;
+    if (payload && (payload.yajasiMode === 'yaja' || payload.yajasiMode === 'joja')) state.yajasiMode = payload.yajasiMode;
+    syncCalcOpts();
     _origApplyBackup(payload);
     if (payload && Array.isArray(payload.savedProfiles) && payload.savedProfiles.length) {
       state.savedProfiles = payload.savedProfiles;
@@ -6599,6 +6642,7 @@ renderAll = function() {
       state.bookmarks = payload.bookmarks.slice(0, 120);
     }
     saveState();
+    renderAll();
   };
 })();
 
