@@ -1585,6 +1585,9 @@
           state.quizAnswers = parsed.quizAnswers || {};
           state.studyDays = Array.isArray(parsed.studyDays) ? parsed.studyDays : [];
           state.reviewQueue = (parsed.reviewQueue && typeof parsed.reviewQueue === 'object') ? parsed.reviewQueue : {};
+          if (typeof parsed.selectedLessonId === 'string' && parsed.selectedLessonId) {
+            state.selectedLessonId = parsed.selectedLessonId;
+          }
           if (typeof parsed.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.startDate)) {
             state.startDate = parsed.startDate;
           }
@@ -1607,7 +1610,7 @@
           onboarded: state.onboarded,
           studyDays: state.studyDays || [],
           startDate: state.startDate || ''
-        , reviewQueue: state.reviewQueue || {}}));
+        , reviewQueue: state.reviewQueue || {}, selectedLessonId: state.selectedLessonId || null}));
       } catch (e) {}
     }
 
@@ -1664,11 +1667,11 @@
     }
 
     function getDefaultLesson() {
+      const firstUnfinished = LESSONS.find(l => !state.completed[l.id]);
+      if (firstUnfinished) return firstUnfinished;
       const today = getTodayKST();
       const exact = LESSONS.find(l => l.date === today);
-      if (exact) return exact;
-      const firstUnfinished = LESSONS.find(l => !state.completed[l.id]);
-      return firstUnfinished || LESSONS[0];
+      return exact || LESSONS[0];
     }
 
     function getActiveLesson() {
@@ -1920,6 +1923,7 @@
       if (prevLesson) {
         const goPrev = () => {
           state.selectedLessonId = prevLesson.id;
+          saveState();
           renderToday();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         };
@@ -1930,6 +1934,7 @@
       if (nextLesson) {
         document.getElementById('next-lesson-btn').addEventListener('click', () => {
           state.selectedLessonId = nextLesson.id;
+          saveState();
           renderToday();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         });
@@ -2529,6 +2534,7 @@
         btn.addEventListener('click', () => {
           state.selectedLessonId = btn.dataset.open;
           state.activeTab = 'today';
+          saveState();
           renderAll();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         });
@@ -5944,7 +5950,7 @@ renderToday = function() {
   _origRenderToday();
   const sec = document.getElementById('tab-today');
   if (!sec) return;
-  const activeLessonForBm = LESSONS.find(l => l.id === state.selectedLessonId) || LESSONS[0];
+  const activeLessonForBm = getActiveLesson();
   const lessonBmKey = activeLessonForBm ? `lesson:${activeLessonForBm.id}` : '';
   const lessonBmOn = lessonBmKey ? isBookmarked(lessonBmKey) : false;
   const bmCount = getBookmarks().length;
@@ -5953,7 +5959,7 @@ renderToday = function() {
   bindProfileSwitcherEvents(sec);
   sec.querySelector('#btn-open-bookmarks')?.addEventListener('click', () => openBookmarksModal('all'));
   sec.querySelector('#btn-bm-active-lesson')?.addEventListener('click', () => {
-    const al = LESSONS.find(l => l.id === state.selectedLessonId) || LESSONS[0];
+    const al = getActiveLesson();
     if (!al) return;
     const added = toggleBookmark({
       key: `lesson:${al.id}`,
@@ -5996,7 +6002,7 @@ renderToday = function() {
 
   // v34: Append 10-minute deep study routine for the active lesson
   try {
-    const activeLesson = LESSONS.find(l => l.id === state.selectedLessonId) || LESSONS[0];
+    const activeLesson = getActiveLesson();
     if (activeLesson && !sec.querySelector('#v34-tenmin-routine')) {
       sec.insertAdjacentHTML('beforeend', buildV34TenMinRoutineHTML(activeLesson));
       sec.querySelector('#btn-v34-go-report')?.addEventListener('click', () => {
