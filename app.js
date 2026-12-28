@@ -265,7 +265,8 @@
     function buildTodayHourTableAndElFlowHTML(iljin, d) {
       const dayStemIdx = STEMS.indexOf(iljin.stem);
       const dayBranchIdx = BRANCHES.indexOf(iljin.branch);
-      const selfChart = (typeof getActiveChart === 'function') ? getActiveChart() : null;
+      const _famV52 = (typeof getActiveFamilyData === 'function') ? getActiveFamilyData() : null;
+      const selfChart = (_famV52 && _famV52.selfChart) ? _famV52.selfChart : null;
       const ds = (selfChart && selfChart.dayStem) ? selfChart.dayStem : iljin.stem;
       const nowBIdx = getCurrentKSTHourBranchIdx();
       const hourRanges = ['23~01','01~03','03~05','05~07','07~09','09~11','11~13','13~15','15~17','17~19','19~21','21~23'];

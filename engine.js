@@ -268,7 +268,11 @@
       const sortedEls = EL_ORDER.slice().sort((a, b) => elements[b] - elements[a]);
       const topEl = sortedEls[0];
       const lowEl = sortedEls[sortedEls.length - 1];
-      const summary = `${mInfo.img.split(' ')[0]} 계절에 태어난 ${dInfo.img}(${dStem})입니다. 현재 ${EL_NAME[topEl]}(${elements[topEl]}개) 기운이 도드라지고 ${EL_NAME[lowEl]}(${elements[lowEl]}개) 기운이 적은 편이라, 일상에서 ${EL_NAME[lowEl]}의 결로 균형을 맞춰 주면 편안합니다.`;
+      const zeroEls = EL_ORDER.filter(k => elements[k] === 0);
+      const lowDesc = zeroEls.length >= 2
+        ? `${zeroEls.map(k => EL_NAME[k]).join('·')} 기운이 모두 0개로 비어 있어, 일상에서 ${EL_NAME[lowEl]} 등 부족한 결로 균형을 맞춰 주면 편안합니다.`
+        : `${EL_NAME[lowEl]}(${elements[lowEl]}개) 기운이 적은 편이라, 일상에서 ${EL_NAME[lowEl]}의 결로 균형을 맞춰 주면 편안합니다.`;
+      const summary = `${mInfo.img.split(' ')[0]} 계절에 태어난 ${dInfo.img}(${dStem})입니다. 현재 ${EL_NAME[topEl]}(${elements[topEl]}개) 기운이 도드라지고 ${lowDesc}`;
 
       const birthTimeLabel = person.timeUnknown ? '시각 미상' : timeStr;
       const offsetParts = [`경도 ${lonOffsetMin >= 0 ? '+' : ''}${lonOffsetMin}분`, `균시차 ${eotRound >= 0 ? '+' : ''}${eotRound}분`];
