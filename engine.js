@@ -1,4 +1,38 @@
 // === saju-study v19 : engine.js (Unified Saju & Analysis Engine, Zero Duplicates) ===
+    // v51: 공망(空亡) 및 60갑자 납음오행(納音五行) 계산
+    const NAPEUM_30 = [
+      '해중금(海中金)', '노중화(爐中火)', '대림목(大林木)', '노방토(路傍土)', '검봉금(劍鋒金)',
+      '산두화(山頭火)', '간하수(澗下水)', '성두토(城頭土)', '백랍금(白蠟金)', '양류목(楊柳木)',
+      '천중수(泉中水)', '옥상토(屋上土)', '벽력화(霹靂火)', '송백목(松柏木)', '장류수(長流水)',
+      '사중금(砂中金)', '산하화(山下火)', '평지목(平地木)', '벽상토(壁上土)', '금박금(金箔金)',
+      '복등화(覆燈火)', '천하수(天河水)', '대역토(大驛土)', '차천금(釵釧金)', '상자목(桑柘木)',
+      '대계수(大溪水)', '사중토(沙中土)', '천상화(天上火)', '석류목(石榴木)', '대해수(大海水)'
+    ];
+
+    function getGapjaIndex(stem, branch) {
+      const sIdx = STEMS.indexOf(stem);
+      const bIdx = BRANCHES.indexOf(branch);
+      if (sIdx < 0 || bIdx < 0) return -1;
+      for (let i = 0; i < 60; i++) {
+        if (i % 10 === sIdx && i % 12 === bIdx) return i;
+      }
+      return -1;
+    }
+
+    function getNapeum(stem, branch) {
+      const idx = getGapjaIndex(stem, branch);
+      if (idx < 0) return '';
+      return NAPEUM_30[Math.floor(idx / 2)] || '';
+    }
+
+    function getGongmang(dayStem, dayBranch) {
+      const sIdx = STEMS.indexOf(dayStem);
+      const bIdx = BRANCHES.indexOf(dayBranch);
+      if (sIdx < 0 || bIdx < 0) return [];
+      const emptyStart = ((bIdx - sIdx + 12) % 12 + 10) % 12;
+      return [BRANCHES[emptyStart], BRANCHES[(emptyStart + 1) % 12]];
+    }
+
     function getTenGod(dayStem, targetStem) {
       const dEl = EL_ORDER.indexOf(STEM_EL[dayStem]);
       const tEl = EL_ORDER.indexOf(STEM_EL[targetStem]);
@@ -224,6 +258,7 @@
           ...pl,
           tenStem: pl.label === '일주' ? '일간(나)' : getTenGod(dStem, pl.stem),
           tenBranch: getTenGod(dStem, BRANCH_MAIN_STEM[pl.branch]),
+          napeum: getNapeum(pl.stem, pl.branch),
           badge: badges.join('·')
         };
       });
@@ -274,6 +309,7 @@
         isHistoricalKST,
         isKoreaDstDate,
         yajasiMode,
+        gongmang: getGongmang(dStem, dBranch),
         daeyun: person.timeUnknown ? '3기둥(6글자) 기준' : '4기둥(8글자) 기준'
       };
     }

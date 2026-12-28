@@ -218,6 +218,118 @@
       return true;
     }
 
+    // v50: 일진 용어 한 줄 행동 팁 + 관련 강의 자동 매칭 + 접이식 12간지 시간표/오행 흐름 표
+    const ILJIN_ACTION_TIPS = {
+      '천을귀인': '도움을 청하거나 중요한 대화를 꺼내기 좋은 날입니다.',
+      '일지 육합': '마음이 잘 맞는 흐름이라 약속·협업·화해에 유리합니다.',
+      '일지 반합': '작은 접점이 커지기 쉬우니 먼저 가볍게 안부를 건네 보세요.',
+      '일간 동주': '평소 내 색깔이 또렷해지는 날이라 주도적으로 정리하기 좋습니다.',
+      '공통 지지': '가까운 사람과 컨디션·리듬이 겹치기 쉬워 쉬어 가는 배려가 편합니다.',
+      '일지 충': '갑작스러운 변동이 생길 수 있으니 일정에 여유를 두고 천천히 답하세요.',
+      '일지 원진': '사소한 말투가 신경 쓰이기 쉬워 결론은 한 박자 미루는 편이 낫습니다.'
+    };
+
+    function getIljinTagTip(label) {
+      if (!label) return '';
+      if (ILJIN_ACTION_TIPS[label]) return ILJIN_ACTION_TIPS[label];
+      if (label.includes('보완')) return '내 원국에 적은 기운이 보태지는 날이라 몸과 마음이 덜 뻑뻑합니다.';
+      return '';
+    }
+
+    function findRelatedLessonForIljin(tags) {
+      if (typeof LESSONS === 'undefined' || !Array.isArray(LESSONS) || !LESSONS.length) return null;
+      const labels = (tags || []).map(t => t.label || '').join(' ');
+      const rules = [
+        { test: /천을귀인/, kw: ['천을귀인', '귀인'] },
+        { test: /일지 육합|일지 반합/, kw: ['육합', '삼합', '반합', '합('] },
+        { test: /일지 충|일지 원진/, kw: ['원진', '충(', '형·충'] },
+        { test: /일간 동주/, kw: ['일간', '천간'] },
+        { test: /보완/, kw: ['오행', '보완'] }
+      ];
+      for (const r of rules) {
+        if (r.test.test(labels)) {
+          const hit = LESSONS.find(l => r.kw.some(k => (l.title || '').includes(k) || (l.summary || '').includes(k)));
+          if (hit) return hit;
+        }
+      }
+      return LESSONS.find(l => (l.title || '').includes('오행')) || LESSONS[0];
+    }
+
+    function getCurrentKSTHourBranchIdx() {
+      const now = new Date();
+      const kst = new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+      const mins = kst.getHours() * 60 + kst.getMinutes();
+      return Math.floor((mins + 60) / 120) % 12;
+    }
+
+    function buildTodayHourTableAndElFlowHTML(iljin, d) {
+      const dayStemIdx = STEMS.indexOf(iljin.stem);
+      const dayBranchIdx = BRANCHES.indexOf(iljin.branch);
+      const selfChart = (typeof getActiveChart === 'function') ? getActiveChart() : null;
+      const ds = (selfChart && selfChart.dayStem) ? selfChart.dayStem : iljin.stem;
+      const nowBIdx = getCurrentKSTHourBranchIdx();
+      const hourRanges = ['23~01','01~03','03~05','05~07','07~09','09~11','11~13','13~15','15~17','17~19','19~21','21~23'];
+      const dayStemGroup = dayStemIdx >= 0 ? (dayStemIdx % 5) : 0;
+
+      const hourCells = BRANCHES.map((br, bIdx) => {
+        const sIdx = (dayStemGroup * 2 + bIdx) % 10;
+        const st = STEMS[sIdx];
+        const tGod = getTenGod(ds, st);
+        const hasLow = (STEM_EL[st] === d.lowEl || BRANCH_EL[br] === d.lowEl);
+        const isNow = (bIdx === nowBIdx);
+        const boxCls = isNow
+          ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+          : (hasLow ? 'bg-[#E8F3EE] text-[#1E563E] border-[#B7DEC9]' : 'bg-[#FAF8F3] text-[#1F2421] border-[#E8E2D8]');
+        const subCls = isNow ? 'text-white/80' : 'text-[#666E68]';
+        return `<div class="rounded-lg border px-1.5 py-1.5 text-center ${boxCls}" data-hour-cell="${bIdx}">
+          <div class="text-[9px] font-semibold ${subCls}">${hourRanges[bIdx]}${isNow ? ' · 지금' : ''}</div>
+          <div class="hanja text-xs font-bold leading-tight mt-0.5">${st}${br}</div>
+          <div class="text-[9px] font-medium mt-0.5 ${subCls}">${tGod}${hasLow && !isNow ? ' · 보완' : ''}</div>
+        </div>`;
+      }).join('');
+
+      const els = selfChart && selfChart.elements ? selfChart.elements : { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+      const todayAdd = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+      if (STEM_EL[iljin.stem]) todayAdd[STEM_EL[iljin.stem]]++;
+      if (BRANCH_EL[iljin.branch]) todayAdd[BRANCH_EL[iljin.branch]]++;
+      const elCols = EL_ORDER.map(k => {
+        const add = todayAdd[k];
+        const isLow = (k === d.lowEl);
+        return `<div class="rounded-lg border px-1 py-1.5 text-center ${isLow ? 'bg-[#E8F3EE] border-[#B7DEC9]' : 'bg-[#FAF8F3] border-[#E8E2D8]'}">
+          <div class="text-[10px] font-bold ${isLow ? 'text-[#1E563E]' : 'text-[#48504B]'}">${EL_NAME[k]}${isLow ? '★' : ''}</div>
+          <div class="text-xs font-bold text-[#1F2421] mt-0.5">${els[k] || 0}${add ? `<span class="text-[#2D6A4F]">+${add}</span>` : ''}</div>
+        </div>`;
+      }).join('');
+
+      return `
+        <details id="v50-hour-el-details" class="rounded-xl bg-white border border-[#E8E2D8] px-3.5 py-2.5">
+          <summary class="flex items-center justify-between gap-2 text-xs font-bold text-[#2D6A4F] cursor-pointer">
+            <span>12간지 시간표 · 오늘의 오행 흐름 표</span>
+            <span class="text-[10px] text-[#666E68]">펼쳐보기 ▾</span>
+          </summary>
+          <div class="pt-3 mt-2 border-t border-[#E8E2D8] space-y-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2 text-[10px] text-[#666E68]">
+                <span class="font-bold text-[#1F2421]">오늘의 오행 흐름 (내 원국 + 오늘 일진)</span>
+                <span>★ 보완 오행</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;">${elCols}</div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2 text-[10px] text-[#666E68]">
+                <span class="font-bold text-[#1F2421]">12간지 시간표 (오서둔법 · 한국 시각)</span>
+                <span>초록: 보완 오행 시간</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;">${hourCells}</div>
+            </div>
+            <div class="space-y-1 pt-1 border-t border-[#E8E2D8]">
+              <div class="text-[10px] font-bold text-[#1F2421]">오늘의 용어 한 줄 팁</div>
+              ${d.tags.length ? d.tags.map(t => `<div class="text-[10px] text-[#48504B] leading-relaxed">· <strong>${t.label}</strong>: ${getIljinTagTip(t.label)}</div>`).join('') : '<div class="text-[10px] text-[#666E68]">오늘은 크게 부딪히지 않는 무난한 평온일입니다.</div>'}
+            </div>
+          </div>
+        </details>`;
+    }
+
     function buildTodayFortuneHTML(iljin) {
       const todayStr = getTodayKST();
       const d = computeTodayFortuneData(iljin, todayStr);
@@ -257,17 +369,17 @@
               <span class="font-bold text-[#2D6A4F]">오늘 일진 포인트 · </span>${d.tipText}
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
               ${d.scoreCards.map(sc => `
-                <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3 space-y-1.5">
-                  <div class="flex items-center justify-between text-xs">
+                <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-2.5 space-y-1">
+                  <div class="flex items-center justify-between text-[11px] gap-1">
                     <span class="font-bold text-[#1F2421]">${sc.label}</span>
-                    <span class="font-bold" style="color:${sc.bar};">${sc.score}점</span>
+                    <span class="font-bold shrink-0" style="color:${sc.bar};">${sc.score}점</span>
                   </div>
                   <div class="w-full h-1.5 rounded-full bg-[#E8E2D8] overflow-hidden">
                     <div class="h-full rounded-full" style="width:${sc.score}%;background:${sc.bar};"></div>
                   </div>
-                  <p class="text-[11px] text-[#48504B] leading-relaxed">${sc.desc}</p>
+                  <p class="text-[10px] text-[#48504B] leading-snug">${sc.desc}</p>
                 </div>
               `).join('')}
             </div>
@@ -298,6 +410,8 @@
                 </ul>
               </div>
             ` : ''}
+
+            ${buildTodayHourTableAndElFlowHTML(d.iljin, d)}
 
             <p class="text-[10px] text-[#666E68] text-right">※ 전통 명리 일진 풀이를 일상 리듬으로 풀어낸 참고 가이드입니다.</p>
           </div>
@@ -619,6 +733,7 @@
       const selData = computeTodayFortuneData(selIljin, selDate);
       const selBmKey = `fortune:${selDate}:${selIljin.stem}${selIljin.branch}`;
       const selBmActive = isBookmarked(selBmKey);
+      const relLesson = findRelatedLessonForIljin(selData.tags);
 
       const prevM = m === 1 ? { y: y - 1, m: 12 } : { y, m: m - 1 };
       const nextM = m === 12 ? { y: y + 1, m: 1 } : { y, m: m + 1 };
@@ -654,12 +769,15 @@
               <div class="text-xs font-bold text-[#2D6A4F]">${selData.headline}</div>
               <p class="text-[11px] text-[#48504B] leading-relaxed">${selData.tipText}</p>
               <div class="flex items-center gap-1.5 flex-wrap pt-1">
-                ${selData.tags.map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.good ? 'bg-[#E8F3EE] text-[#1E563E]' : 'bg-[#FFF0E6] text-[#9E3F24]'}">${t.label}</span>`).join('')}
+                ${selData.tags.map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.good ? 'bg-[#E8F3EE] text-[#1E563E]' : 'bg-[#FFF0E6] text-[#9E3F24]'}" style="${t.good ? '' : 'background:#FFF0E6;color:#9E3F24;'}">${t.label}</span>`).join('')}
               </div>
+              ${selData.tags.length ? `<div class="rounded-lg bg-[#FAF8F3] border border-[#E8E2D8] px-2.5 py-2 space-y-0.5">${selData.tags.map(t => `<div class="text-[10px] text-[#48504B] leading-relaxed">· <strong>${t.label}</strong>: ${getIljinTagTip(t.label)}</div>`).join('')}</div>` : `<div class="text-[10px] text-[#666E68]">· 특별한 충돌 없는 평온한 날입니다. 밀린 공부를 가볍게 이어 가 보세요.</div>`}
               <div class="flex items-center gap-2 pt-1 flex-wrap">
                 <button type="button" id="cal-save-card" class="px-2.5 py-1.5 rounded-lg bg-[#E8F3EE] border border-[#B7DEC9] text-[11px] font-bold text-[#1E563E] cursor-pointer">이 날 카드 저장</button>
                 <button type="button" id="cal-bm-toggle" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer ${selBmActive ? 'bg-[#C6922B] text-white border-[#C6922B]' : 'bg-white text-[#666E68] border-[#E8E2D8]'}">${selBmActive ? '책갈피됨 ✓' : '책갈피'}</button>
+                ${relLesson ? `<button type="button" id="cal-goto-lesson" data-rel-lesson="${relLesson.id}" class="px-2.5 py-1.5 rounded-lg bg-[#FAF8F3] border border-[#E8E2D8] text-[11px] font-bold text-[#2D6A4F] cursor-pointer">관련 강의 →</button>` : ''}
               </div>
+              ${relLesson ? `<div class="text-[10px] text-[#666E68]">추천 복습: ${escapeAttr(formatLessonTag(relLesson.tag, 'short') ? formatLessonTag(relLesson.tag, 'short') + ' · ' : '')}${escapeAttr(relLesson.title)}</div>` : ''}
             </div>
           </div>
         </div>
@@ -683,6 +801,16 @@
         showToast(added ? '이 날의 운세를 책갈피에 꽂았어요!' : '책갈피에서 뺐어요.');
         renderToday();
         openIljinCalendarModal(y, m, selDate);
+      });
+      modal.querySelector('#cal-goto-lesson')?.addEventListener('click', (ev) => {
+        const lid = ev.currentTarget.getAttribute('data-rel-lesson');
+        if (!lid) return;
+        state.selectedLessonId = lid;
+        saveState();
+        modal.style.display = 'none';
+        if (typeof switchTab === 'function') switchTab('today');
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }
 
@@ -3896,6 +4024,41 @@ ${reportSelectedPerson === 'tri' && childChart ? (
                   ${yrNotes.length ? `<div class="rounded-xl bg-[#FFFBEB] border border-[#FDE68A] p-2.5 text-[11px] leading-relaxed text-[#78350F] space-y-0.5"><div class="font-bold">올해 핵심 체크 (원국·대운 연결)</div>${yrNotes.map(n => `<div>· ${n}</div>`).join('')}</div>` : ''}
           <p class="text-[10px] text-[#778079] leading-relaxed">※ 절기 경계일(입춘 등)이나 밤 23시 30분~0시 30분 사이 출생은 앱·만세력 학파(야자시/조자시)에 따라 연·월·일주가 달라질 수 있으니 참고용으로 확인해 주세요.</p>
         </article>
+
+        <details id="v51-advanced-details" class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5">
+          <summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]">
+            <span>공망(空亡) · 납음오행(納音) 상세 보기</span>
+            <span class="acc-chev text-xs text-[#666E68]">▾</span>
+          </summary>
+          <div class="pt-3 mt-2 border-t border-[#E8E2D8] space-y-3">
+            ${(() => {
+              const gm = Array.isArray(chart.gongmang) && chart.gongmang.length ? chart.gongmang : (typeof getGongmang === 'function' ? getGongmang(chart.dayStem, chart.dayBranch) : []);
+              const gmHits = chart.pillars.filter(p => p.branch && gm.includes(p.branch)).map(p => `${p.label}(${p.branch})`);
+              return `<div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] px-3 py-2.5 space-y-1">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-xs font-bold text-[#1F2421]">일주 공망(空亡)</span>
+                  <span class="hanja text-xs font-bold text-[#2D6A4F]">${gm.length ? gm.join(' · ') : '-'}</span>
+                </div>
+                <p class="text-[11px] text-[#48504B] leading-relaxed">${gmHits.length ? `원국 내 해당 글자: <strong>${gmHits.join(', ')}</strong>` : '원국 4기둥에는 일주 공망 글자가 직접 들어 있지 않습니다.'}</p>
+              </div>`;
+            })()}
+            <div class="space-y-1.5">
+              <div class="text-xs font-bold text-[#1F2421]">4기둥 납음오행(納音五行)</div>
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;">
+                ${chart.pillars.map(p => {
+                  const np = p.stem ? (p.napeum || (typeof getNapeum === 'function' ? getNapeum(p.stem, p.branch) : '-')) : '시각 미상';
+                  const npShort = np.includes('(') ? np.split('(')[0] : np;
+                  return `<div class="rounded-lg bg-[#FAF8F3] border border-[#E8E2D8] px-1.5 py-2 text-center">
+                    <div class="text-[10px] font-semibold text-[#666E68]">${p.label}</div>
+                    <div class="hanja text-xs font-bold text-[#1F2421] mt-0.5">${p.stem ? (p.stem + p.branch) : '??'}</div>
+                    <div class="text-[10px] font-bold text-[#2D6A4F] mt-0.5">${npShort}</div>
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>
+            <p class="text-[10px] text-[#666E68] leading-relaxed">※ 공망과 납음오행은 전통 명리에서 보조적으로 살펴보는 참고 지표입니다. 기본 해석은 오행·십성·일주 중심으로 보셔도 충분합니다.</p>
+          </div>
+        </details>
 
         ${daewun ? `
         <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>대운(大運) · 10년 단위 큰 흐름</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3 border-t border-[#E8E2D8] mt-2">
