@@ -225,7 +225,7 @@
       const bmActive = isBookmarked(bmKey);
 
       const tagHtml = d.tags.slice(0, 4).map(t =>
-        `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.good ? 'bg-white/20 text-white' : 'bg-[#FFF0E6] text-[#9E3F24]'}">${t.label}</span>`
+        `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.good ? 'bg-white/20 text-white' : 'bg-[#FFF0E6] text-[#9E3F24]'}" style="${t.good ? '' : 'background:#FFF0E6;color:#9E3F24;'}">${t.label}</span>`
       ).join('');
 
       return `
@@ -1759,7 +1759,7 @@
         <div class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-[#E8F3EE] text-[#1E563E]">
-              <span>${lesson.levelLabel}</span><span class="opacity-60">·</span><span>${lesson.tag}</span>
+              <span>${formatLessonLevelLabel(lesson.levelLabel)}</span> <span class="opacity-60">·</span> <span>${formatLessonTag(lesson.tag, 'short')}</span>
               <span class="opacity-60">·</span>
               <span>${lesson.date.slice(5).replace('-', '/')}</span>
             </span>
@@ -1808,7 +1808,7 @@
             <span class="text-[11px] font-medium text-[#666E68]">펼쳐보기</span>
           </summary>
           <div class="px-4 pb-3.5 pt-1 border-t border-[#E8E2D8] space-y-2 text-xs sm:text-sm text-[#3A423C]">
-            <div class="font-semibold text-[#1F2421]">${escapeAttr(prevLesson.tag)} · ${escapeAttr(prevLesson.title)}</div>
+            <div class="font-semibold text-[#1F2421]">${escapeAttr(formatLessonTag(prevLesson.tag, 'short'))} · ${escapeAttr(prevLesson.title)}</div>
             <p class="leading-relaxed">${escapeAttr(prevLesson.tip || prevLesson.concept.split('.')[0] + '.')}</p>
             <button type="button" id="review-prev-btn" class="text-[11px] font-bold text-[#2D6A4F] hover:underline">← 이전 수업 다시 보기</button>
           </div>
@@ -1902,7 +1902,7 @@
           <div class="space-y-3">${quizHtml}</div>
           <div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3.5 space-y-1.5 text-xs sm:text-sm">
             <div><strong class="text-[#2D6A4F]">오늘의 1줄 정리:</strong> ${escapeAttr(lesson.tip || lesson.concept.split('.')[0] + '.')}</div>
-            ${nextLesson ? `<div class="text-[#4A524C]"><strong class="text-[#1D4E89]">다음 수업 예고:</strong> ${escapeAttr(nextLesson.tag)} · ${escapeAttr(nextLesson.title)}</div>` : `<div class="text-[#4A524C]"><strong class="text-[#1D4E89]">전체 완주:</strong> 56주 · 140강을 모두 마쳤어요! 오늘의 일진과 미니 사전으로 가볍게 복습해 보세요.</div>`}
+            ${nextLesson ? `<div class="text-[#4A524C]"><strong class="text-[#1D4E89]">다음 수업 예고:</strong> ${escapeAttr(formatLessonTag(nextLesson.tag, 'short'))} · ${escapeAttr(nextLesson.title)}</div>` : `<div class="text-[#4A524C]"><strong class="text-[#1D4E89]">전체 완주:</strong> 56주 · 140강을 모두 마쳤어요! 오늘의 일진과 미니 사전으로 가볍게 복습해 보세요.</div>`}
           </div>
           <p class="text-xs text-center text-[#666E68] pt-1">완벽히 외우지 않고 60%만 이해해도 오늘 수업은 충분히 성공이에요. 편안한 하루 보내세요.</p>
         </article>
@@ -2507,7 +2507,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeCls}">${l.levelLabel}</span>
-                    <span class="text-[11px] font-semibold text-[#666E68]">${l.tag}</span>
+                    <span class="text-[11px] font-semibold text-[#666E68]">${formatLessonTag(l.tag, 'season')}</span>
                     <span class="text-[11px] text-[#9AA29C]">${l.date.replace(/-/g, '.')}</span>
                   </div>
                   <div class="text-sm font-bold truncate mt-1">${l.title}</div>
@@ -4636,6 +4636,22 @@ ${reportSelectedPerson === 'tri' && childChart ? (
     const HP_PREFIXES = ['ob-self', 'ob-spouse', 'ob-child', 'pf-self', 'pf-spouse', 'pf-child', 'ap'];
     function isHpPrefix(p) { return HP_PREFIXES.includes(p) || /^(ob|pf)-xc-\d+$/.test(p); }
 
+    // 중복 메타("1단계 · 음양·오행 · 9강 · 시즌 2 · 1단계 9번째") 정리용 헬퍼
+    function formatLessonTag(tag, mode = 'short') {
+      const raw = String(tag || '').trim();
+      const parts = raw.split(/\s*·\s*/).filter(Boolean);
+      if (mode === 'season') {
+        if (parts.length >= 2 && /^시즌\s*\d+/.test(parts[1])) {
+          return `${parts[0]} · ${parts[1]}`;
+        }
+        return parts[0] || raw;
+      }
+      return parts[0] || raw;
+    }
+    function formatLessonLevelLabel(levelLabel) {
+      return String(levelLabel || '').replace(/\s*·\s*/, ' ').trim();
+    }
+
     function escapeAttr(s) {
       return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
@@ -5943,7 +5959,7 @@ renderToday = function() {
       key: `lesson:${al.id}`,
       type: 'lesson',
       lessonId: al.id,
-      title: `${al.tag} · ${al.title}`,
+      title: `${formatLessonTag(al.tag, 'short')} · ${al.title}`,
       summary: (al.tip || al.concept || '').slice(0, 90)
     });
     showToast(added ? '강의를 책갈피에 꽂았어요!' : '책갈피에서 뺐어요.');
