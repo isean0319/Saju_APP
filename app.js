@@ -7809,7 +7809,7 @@ function buildV30DuoSectionHTML(selfChart, spouseChart, commonBranches) {
 }
 
 
-// === saju-study v54 : 1:9 Left Rail + Right Switching Pane (오늘 수업 · 내 사주) ===
+// === saju-study v55 : Option A 1.5:8.5 (~52px) Left Rail + Fixed Order & Labels ===
 let _v53TodayIdx = 0;
 let _v53LastLessonId = null;
 let _v53ReportIdx = 0;
@@ -7876,11 +7876,22 @@ function _v53BuildSplit(items, activeIdx, onSelect, splitId) {
   return wrap;
 }
 
+function _v55HideDuplicateStepBadge(articleEl) {
+  if (!articleEl) return;
+  const badges = articleEl.querySelectorAll('span.w-6.h-6.rounded-full, div.w-6.h-6.rounded-full');
+  badges.forEach(b => {
+    const t = (b.textContent || '').trim();
+    if (/^[1-4]$/.test(t)) {
+      b.style.display = 'none';
+    }
+  });
+}
+
 function applyV53SplitToToday() {
   const container = document.getElementById('tab-today');
   if (!container || container.querySelector('#v53-today-split')) return;
 
-  // v54: Reset to "1 개념" whenever the user switches to a different lesson
+  // Reset to "1 개념" whenever switching to a different lesson
   let curLessonId = null;
   try {
     if (typeof getCurrentLesson === 'function') {
@@ -7904,6 +7915,8 @@ function applyV53SplitToToday() {
   if (stepArticles.length < 4) return;
 
   const targetArticles = stepArticles.slice(-4);
+  targetArticles.forEach(_v55HideDuplicateStepBadge);
+
   const buckets = [
     { num: '1', label: '개념', nodes: [] },
     { num: '2', label: '대입', nodes: [] },
@@ -7911,41 +7924,55 @@ function applyV53SplitToToday() {
     { num: '4', label: '퀴즈', nodes: [] },
   ];
 
-  // v54: Group all #v34-tenmin-routine cards into the 4 left-rail panes
+  // v55: Keep "오늘의 10분 학습 루틴" banner above split so it's visible on all 4 tabs;
+  // distribute remaining cards in natural reading order AFTER each core article where appropriate.
   const tenMin = container.querySelector('#v34-tenmin-routine');
-  let afterConcept = [];
+  let routineBanner = null;
+  const openQ = [];
+  const qaCards = [];
+  const compareAndCheck = [];
+  const quizExtras = [];
+
   if (tenMin) {
-    const tmCards = Array.from(tenMin.children);
-    tmCards.forEach(card => {
+    Array.from(tenMin.children).forEach(card => {
       const txt = (card.textContent || '').replace(/\s+/g, ' ').trim();
-      if (/10분 학습 루틴|질문 열기/.test(txt)) {
-        buckets[0].nodes.push(card);
+      if (/10분 학습 루틴/.test(txt)) {
+        routineBanner = card;
+      } else if (/질문 열기/.test(txt)) {
+        openQ.push(card);
       } else if (/흔한 오해/.test(txt)) {
-        afterConcept.push(card);
+        qaCards.push(card);
       } else if (/두 가지 사례 비교|내 사주 1분 체크/.test(txt)) {
-        buckets[1].nodes.push(card);
+        compareAndCheck.push(card);
       } else if (/오늘의 실천|한 줄 메모|이어서 함께 보기/.test(txt)) {
-        afterConcept.push({ _bucket: 3, el: card });
+        quizExtras.push(card);
       } else {
-        afterConcept.push(card);
+        qaCards.push(card);
       }
     });
     tenMin.remove();
   }
 
-  // Place core step articles in their exact logical order
+  // 1 개념: 질문 열기 -> 핵심 개념 -> 흔한 오해 Q&A
+  openQ.forEach(c => buckets[0].nodes.push(c));
   buckets[0].nodes.push(targetArticles[0]);
-  afterConcept.forEach(item => {
-    if (item && item._bucket === 3) return;
-    buckets[0].nodes.push(item);
-  });
+  qaCards.forEach(c => buckets[0].nodes.push(c));
 
+  // 2 대입: 내 명식에 대입 -> 두 가지 사례 비교 -> 내 사주 1분 체크
   buckets[1].nodes.push(targetArticles[1]);
+  compareAndCheck.forEach(c => buckets[1].nodes.push(c));
+
+  // 3 운세: 오늘의 운세
   buckets[2].nodes.push(targetArticles[2]);
+
+  // 4 퀴즈: 가벼운 미니 퀴즈 -> 실천 & 한 줄 메모 -> 이어서 함께 보기
   buckets[3].nodes.push(targetArticles[3]);
-  afterConcept.forEach(item => {
-    if (item && item._bucket === 3) buckets[3].nodes.push(item.el);
-  });
+  quizExtras.forEach(c => buckets[3].nodes.push(c));
+
+  if (routineBanner) {
+    routineBanner.classList.add('v55-routine-banner');
+    container.appendChild(routineBanner);
+  }
 
   const splitEl = _v53BuildSplit(
     buckets,
@@ -7956,23 +7983,47 @@ function applyV53SplitToToday() {
   container.appendChild(splitEl);
 }
 
-function _v53ShortReportLabel(node, fallbackIdx) {
+function _v55FixReportPanelOrder(panel, isSingle) {
+  if (!panel) return;
+  const kids = Array.from(panel.children);
+  if (kids.length < 2) return;
+
+  // Pane 0 (1 원국): Bring "사주 총람 / 둘의 궁합 총람 / 세 가족 궁합 총람" hero card to the very top
+  const hero = kids.find(el => {
+    const h = el.querySelector && el.querySelector('h2');
+    return h && /총람/.test(h.textContent || '');
+  });
+  if (hero && panel.firstElementChild !== hero) {
+    panel.insertBefore(hero, panel.firstElementChild);
+  }
+
+  // Pane 2 (3 운세): Order chronologically (2026 -> 2027 -> 2027 스토리 -> 2026~2028 3개년 -> 대운)
+  const attrVal = panel.getAttribute('data-rsub-panel') || panel.getAttribute('data-duosub-panel') || '';
+  if (isSingle && /seun|202|year|luck/i.test(attrVal)) {
+    const score = (el) => {
+      const id = el.id || '';
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/12개월 월운/.test(t) || /2026년\(丙午년\)/.test(t)) return 10;
+      if (id === 'v27-fortune-card' || /2027년.*신년운세/.test(t)) return 20;
+      if (id === 'v29-seun-accordions' || /2027년 스토리 해설/.test(t)) return 30;
+      if (/3개년 세운 흐름/.test(t)) return 40;
+      if (/대운/.test(t)) return 50;
+      return 35;
+    };
+    const sorted = Array.from(panel.children).sort((a, b) => score(a) - score(b));
+    sorted.forEach(el => panel.appendChild(el));
+  }
+}
+
+function _v53ShortReportLabel(node) {
   const h = node.querySelector('h3, h2, summary');
   const txt = h ? (h.textContent || '').replace(/\s+/g, ' ').trim() : '';
   if (/총람/.test(txt)) return '원국';
   if (/오행.*밸런스|합산/.test(txt)) return '원국';
   if (/기둥|교차|1:1/.test(txt)) return '궁합';
-  if (/십성|일상 리듬/.test(txt)) return '궁합';
-  if (/자녀별|형제|자매/.test(txt)) return '궁합';
-  if (/균형 리듬|3각/.test(txt)) return '궁합';
-  if (/타고난 기질|큰 그림/.test(txt)) return '궁합';
-  if (/합·충|신살/.test(txt)) return '궁합';
-  if (/월운|흐름|세운|2027|2026/.test(txt)) return '운세';
-  if (/대운/.test(txt)) return '운세';
-  if (/공망|납음/.test(txt)) return '생활';
-  if (/이름/.test(txt)) return '생활';
-  if (/개운|실생활|적성/.test(txt)) return '생활';
-  if (/배워|학습/.test(txt)) return '생활';
+  if (/십성|일상 리듬|타고난 기질|큰 그림|합·충|신살|균형 리듬|3각|자녀별|형제|자매/.test(txt)) return '궁합';
+  if (/월운|흐름|세운|2027|2026|대운/.test(txt)) return '운세';
+  if (/공망|납음|이름|개운|실생활|적성|배워|학습/.test(txt)) return '생활';
   return '원국';
 }
 
@@ -7980,11 +8031,9 @@ function applyV53SplitToReport() {
   const container = document.getElementById('tab-report');
   if (!container || container.querySelector('#v53-report-split')) return;
 
-  // Always hide the duplicate horizontal sub-tab bar when left-rail split is active
   const subBar = container.querySelector('#report-subtab-bar');
   if (subBar) subBar.style.display = 'none';
 
-  // Prefer the app's native sub-panels (self / duo / tri)
   const subPanels = Array.from(container.querySelectorAll('[data-rsub-panel], [data-duosub-panel], [data-trisub-panel]'));
   if (subPanels.length >= 2) {
     container.querySelectorAll('[data-rsub-btn], [data-duosub-btn], [data-trisub-btn]').forEach(btn => {
@@ -7995,29 +8044,23 @@ function applyV53SplitToReport() {
     });
 
     const isSingle = (typeof reportSelectedPerson === 'undefined' || reportSelectedPerson === 'self');
-    const labels = isSingle
-      ? ['원국', '십성', '운세', '심화', '학습']
-      : ['원국', '궁합', '운세', '생활', '심화'];
+    const fixedLabels = isSingle
+      ? ['원국', '기질', '운세', '개운']
+      : ['원국', '궁합', '운세', '생활'];
 
     const items = subPanels.map((panel, i) => {
       panel.classList.remove('hidden');
-      const attrVal = panel.getAttribute('data-rsub-panel') || panel.getAttribute('data-duosub-panel') || panel.getAttribute('data-trisub-panel') || '';
-      let lbl = labels[i] || _v53ShortReportLabel(panel, i);
-      if (/chart/i.test(attrVal)) lbl = '원국';
-      else if (/char|trait|mind/i.test(attrVal)) lbl = '기질';
-      else if (/chem|rel/i.test(attrVal)) lbl = '궁합';
-      else if (/202|year|luck/i.test(attrVal)) lbl = '운세';
-      else if (/life|tip/i.test(attrVal)) lbl = isSingle ? '개운' : '생활';
+      _v55FixReportPanelOrder(panel, isSingle);
       return {
         num: String(i + 1),
-        label: lbl,
+        label: fixedLabels[i] || _v53ShortReportLabel(panel),
         nodes: [panel],
       };
     });
 
-    // v54: Ensure any top-level "사주 총람 / 궁합 총람" hero card is included inside pane 0 ("1 원국")
+    // Ensure any top-level "총람" card sits at the very top of pane 0 ("1 원국")
     Array.from(container.children).forEach(ch => {
-      if (ch === subBar || ch.contains && subPanels.some(p => ch === p || ch.contains(p))) return;
+      if (ch === subBar || (ch.contains && subPanels.some(p => ch === p || ch.contains(p)))) return;
       const h = ch.querySelector && ch.querySelector('h2');
       if (h && /총람/.test(h.textContent || '')) {
         items[0].nodes.unshift(ch);
@@ -8035,7 +8078,7 @@ function applyV53SplitToReport() {
     return;
   }
 
-  // v54: Fallback (e.g. 세 가족 / 우리 가족 궁합 tri mode) — group cleanly into 4 buckets
+  // Fallback for multi-member / tri mode: group into 4 clean buckets with 총람 first
   const children = Array.from(container.children);
   if (children.length < 3) return;
   const contentNodes = children.slice(1).filter(el => {
@@ -8051,11 +8094,21 @@ function applyV53SplitToReport() {
     { key: '운세', label: '운세', nodes: [] },
     { key: '생활', label: '생활', nodes: [] },
   ];
-  contentNodes.forEach((node, i) => {
-    const lbl = _v53ShortReportLabel(node, i);
+  contentNodes.forEach(node => {
+    const lbl = _v53ShortReportLabel(node);
     const b = bucketDefs.find(x => x.key === lbl) || bucketDefs[0];
     b.nodes.push(node);
   });
+
+  // Put "총람" card first inside 원국
+  const heroIdx = bucketDefs[0].nodes.findIndex(el => {
+    const h = el.querySelector && el.querySelector('h2');
+    return h && /총람/.test(h.textContent || '');
+  });
+  if (heroIdx > 0) {
+    const [heroEl] = bucketDefs[0].nodes.splice(heroIdx, 1);
+    bucketDefs[0].nodes.unshift(heroEl);
+  }
 
   const nonEmpty = bucketDefs.filter(b => b.nodes.length > 0).map((b, i) => ({
     num: String(i + 1),
@@ -8069,12 +8122,12 @@ function applyV53SplitToReport() {
   container.appendChild(splitEl);
 }
 
-// Wrap renderToday & renderReport so every re-render automatically applies v54 1:9 split
+// Wrap renderToday & renderReport so every re-render applies v55 Option A split
 if (typeof renderToday === 'function') {
   const _v53OrigRenderToday = renderToday;
   renderToday = function() {
     const res = _v53OrigRenderToday.apply(this, arguments);
-    try { applyV53SplitToToday(); } catch (e) { console.error('v54 today split err:', e); }
+    try { applyV53SplitToToday(); } catch (e) { console.error('v55 today split err:', e); }
     return res;
   };
 }
@@ -8082,11 +8135,10 @@ if (typeof renderReport === 'function') {
   const _v53OrigRenderReport = renderReport;
   renderReport = function() {
     const res = _v53OrigRenderReport.apply(this, arguments);
-    try { applyV53SplitToReport(); } catch (e) { console.error('v54 report split err:', e); }
+    try { applyV53SplitToReport(); } catch (e) { console.error('v55 report split err:', e); }
     return res;
   };
 }
-// Apply immediately on initial load if already rendered
 try {
   if (document.getElementById('tab-today') && document.getElementById('tab-today').children.length) applyV53SplitToToday();
   if (document.getElementById('tab-report') && document.getElementById('tab-report').children.length) applyV53SplitToReport();
