@@ -497,23 +497,23 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
     .text-\[\#CBE8D8\]{color:#CBE8D8}
   
 
-    /* v53: Option A 2:8 Left Sticky Rail + Right Switching Pane (오늘 수업 / 내 사주) */
+    /* v54: 1:9 Left Sticky Rail + Right Switching Pane (오늘 수업 / 내 사주) */
     .v53-split {
       display: grid;
-      grid-template-columns: minmax(62px, 2fr) minmax(0, 8fr);
-      gap: 8px;
+      grid-template-columns: minmax(34px, 1fr) minmax(0, 9fr);
+      gap: 6px;
       align-items: start;
       width: 100%;
       box-sizing: border-box;
     }
     .v53-rail {
       position: sticky;
-      top: 72px;
+      top: 70px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      padding: 5px;
-      border-radius: 14px;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 12px;
       background: #F3EEE4;
       border: 1px solid #E5DDD0;
       box-sizing: border-box;
@@ -526,32 +526,34 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
       justify-content: center;
       gap: 2px;
       width: 100%;
-      padding: 10px 3px;
-      border-radius: 10px;
+      min-height: 44px;
+      padding: 8px 1px;
+      border-radius: 9px;
       border: 1px solid transparent;
       background: transparent;
       color: #4A524C;
-      font-size: 11px;
-      font-weight: 600;
-      line-height: 1.2;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.15;
       text-align: center;
       cursor: pointer;
-      word-break: keep-all;
+      white-space: nowrap;
       transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     }
     .v53-rail-btn:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
     .v53-rail-num {
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       opacity: 0.72;
       line-height: 1;
     }
     .v53-rail-label {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      line-height: 1.2;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
     }
     .v53-rail-btn.active {
       background: #2D6A4F;
@@ -560,7 +562,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
       box-shadow: 0 2px 6px rgba(45, 106, 79, 0.22);
     }
     .v53-rail-btn.active .v53-rail-num {
-      opacity: 0.88;
+      opacity: 0.9;
     }
     .v53-pane {
       min-width: 0;
@@ -582,19 +584,21 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
     }
     @media (max-width: 639px) {
       .v53-split {
-        grid-template-columns: minmax(60px, 2fr) minmax(0, 8fr);
-        gap: 6px;
+        grid-template-columns: minmax(34px, 1fr) minmax(0, 9fr);
+        gap: 5px;
       }
       .v53-rail {
-        top: 66px;
-        padding: 4px;
-        gap: 4px;
+        top: 64px;
+        padding: 2px;
+        gap: 3px;
       }
       .v53-rail-btn {
-        padding: 9px 2px;
+        min-height: 44px;
+        padding: 7px 0px;
       }
       .v53-rail-btn .v53-rail-label {
-        font-size: 10.5px;
+        font-size: 9.5px;
+        letter-spacing: -0.03em;
       }
       .v53-pane article,
       .v53-pane details.report-acc {
@@ -613,7 +617,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
       }
     }
   
-  </style>
+    </style>
   <style>
     :root {
       --bg: #FAF8F3;
@@ -1333,7 +1337,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
         <div class="rounded-2xl bg-white border border-[#E8E2D8] p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-[#1F2421]">학습 시작일 · 앱 버전</span>
-            <span id="app-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#2D6A4F]">버전 v53</span>
+            <span id="app-version-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#2D6A4F]">버전 v54</span>
           </div>
           <div class="flex items-center gap-2 pt-0.5">
             <label for="start-date-input" class="text-[11px] font-semibold text-[#48504B] shrink-0">학습 시작일</label>
@@ -1346,7 +1350,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
             <summary class="font-bold text-[#1F2421] cursor-pointer">자주 묻는 질문 (FAQ) · 계산 기준 안내</summary>
             <div class="mt-2 space-y-1.5 leading-relaxed">
               <p><strong>Q. 기기를 바꾸면 기록이 사라지나요?</strong><br>모든 기록은 기기 브라우저에만 저장됩니다. 위 <strong>기록 내보내기</strong>로 JSON 백업 파일을 저장해 두셨다가 새 기기에서 불러오세요.</p>
-              <p><strong>Q. 새 업데이트가 바로 안 보여요.</strong><br>위 <strong>캐시 비우고 최신 버전 새로고침</strong> 버튼을 누르면 저장된 이전 화면 캐시를 비우고 최신 버전(v53)을 다시 받아옵니다.</p>
+              <p><strong>Q. 새 업데이트가 바로 안 보여요.</strong><br>위 <strong>캐시 비우고 최신 버전 새로고침</strong> 버튼을 누르면 저장된 이전 화면 캐시를 비우고 최신 버전(v54)을 다시 받아옵니다.</p>
               <p><strong>Q. 다른 만세력 앱과 시주·신살이 조금 달라요.</strong><br>본 앱은 출생지 경도 차, 날짜별 균시차, 한국 서머타임(1948~1951 · 1955~1960 · 1987~1988) 및 옛 표준시(1954~1961, 127.5°E)를 반영한 진태양시를 계산하며, 위 설정에서 자동 보정 및 야자시·조자시 기준을 바꿀 수 있습니다. 절입 시각 및 신살 역시 학파별 차이가 있는 부분은 참고용으로 안내합니다.</p>
             </div>
           </details>

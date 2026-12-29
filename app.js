@@ -3118,10 +3118,10 @@
       const sp = SPACE_BY_LOW_EL[lowEl];
 
       return `
-        <!-- ⑦ 실생활 접목 가이드 -->
+        <!-- 실생활 접목 가이드 -->
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-[#2D6A4F]">⑦ 실생활 접목 · 적성 · 활동 · 라이프스타일</h3>
+            <h3 class="text-sm font-bold text-[#2D6A4F]">실생활 접목 · 적성 · 활동 · 라이프스타일</h3>
             <span class="text-[11px] text-[#666E68]">${dInfo.elName ? dInfo.elName.split('(')[0] : EL_NAME[dayEl]} 일간 × ${topName} 중심 × ${seasonKey} 계절</span>
           </div>
 
@@ -3317,7 +3317,7 @@
       return `
         <article class="bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-[#2D6A4F]">⑧ 두 사람 인연 · 교차 리포트</h3>
+            <h3 class="text-sm font-bold text-[#2D6A4F]">두 사람 인연 · 교차 리포트</h3>
             <span class="text-[11px] text-[#666E68]">${escapeAttr(selfChart.name)} · ${escapeAttr(spouseChart.name)}</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs leading-relaxed">
@@ -4084,7 +4084,7 @@ ${reportSelectedPerson === 'tri' && childChart ? (
           ${nameBlock}
         </div></details>
 
-        <!-- ⑥ 실전 개운법 -->
+        <!-- 실전 개운법 -->
         <details class="report-acc bg-white rounded-2xl border border-[#E8E2D8] p-4 sm:p-5"><summary class="flex items-center justify-between gap-2 text-sm font-bold text-[#2D6A4F]"><span>나만을 위한 일상 균형 개운법</span><span class="acc-chev text-xs text-[#666E68]">▾</span></summary><div class="pt-3 space-y-3 border-t border-[#E8E2D8] mt-2">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs leading-relaxed">
             <div class="rounded-xl bg-[#E8F3EE] border border-[#B7DEC9] p-3.5 space-y-1 text-[#1E563E]">
@@ -5646,8 +5646,8 @@ const V34_BESPOKE_ROUTINE = {
 
 function cleanV35Topic(title) {
   let t = String(title || '').split(':')[0].trim();
-  // Strip leading stage/order tags like "천간 ① ", "지지 ⑤ ", "12운성 ④ "
-  t = t.replace(/^(천간|지지|십성|12운성|신살|합충|기초|심화)\s*[①-⑳\d]+\s*/g, '');
+  // Strip leading stage/order tags like "천간 1 ", "지지 5 ", "12운성 4 "
+  t = t.replace(/^(천간|지지|십성|12운성|신살|합충|기초|심화)\s*[\u2460-\u2473\d]+\s*/g, '');
   // Strip parenthetical Hanja/English notes
   t = t.replace(/\s*\([^)]*\)/g, '').trim();
   // Trim trailing verbose suffixes for smoother Korean phrasing
@@ -7809,8 +7809,9 @@ function buildV30DuoSectionHTML(selfChart, spouseChart, commonBranches) {
 }
 
 
-// === saju-study v53 : 2:8 Left Rail + Right Switching Pane (오늘 수업 · 내 사주) ===
+// === saju-study v54 : 1:9 Left Rail + Right Switching Pane (오늘 수업 · 내 사주) ===
 let _v53TodayIdx = 0;
+let _v53LastLessonId = null;
 let _v53ReportIdx = 0;
 
 function _v53BuildSplit(items, activeIdx, onSelect, splitId) {
@@ -7879,27 +7880,75 @@ function applyV53SplitToToday() {
   const container = document.getElementById('tab-today');
   if (!container || container.querySelector('#v53-today-split')) return;
 
+  // v54: Reset to "1 개념" whenever the user switches to a different lesson
+  let curLessonId = null;
+  try {
+    if (typeof getCurrentLesson === 'function') {
+      const l = getCurrentLesson();
+      if (l && l.id) curLessonId = l.id;
+    } else if (typeof state !== 'undefined' && state && state.selectedLessonId) {
+      curLessonId = state.selectedLessonId;
+    }
+  } catch (e) {}
+  if (!curLessonId) {
+    const hdr = container.querySelector('h2, h3');
+    if (hdr) curLessonId = (hdr.textContent || '').trim().slice(0, 40);
+  }
+  if (curLessonId && _v53LastLessonId !== null && curLessonId !== _v53LastLessonId) {
+    _v53TodayIdx = 0;
+  }
+  if (curLessonId) _v53LastLessonId = curLessonId;
+
   const children = Array.from(container.children);
   const stepArticles = children.filter(el => el.tagName === 'ARTICLE');
   if (stepArticles.length < 4) return;
 
-  const labels = [
-    { num: '1', label: '개념' },
-    { num: '2', label: '대입' },
-    { num: '3', label: '운세' },
-    { num: '4', label: '퀴즈' },
+  const targetArticles = stepArticles.slice(-4);
+  const buckets = [
+    { num: '1', label: '개념', nodes: [] },
+    { num: '2', label: '대입', nodes: [] },
+    { num: '3', label: '운세', nodes: [] },
+    { num: '4', label: '퀴즈', nodes: [] },
   ];
 
-  // Take the last 4 articles (Steps 1~4) cleanly
-  const targetArticles = stepArticles.slice(-4);
-  const items = targetArticles.map((art, i) => ({
-    num: labels[i].num,
-    label: labels[i].label,
-    nodes: [art],
-  }));
+  // v54: Group all #v34-tenmin-routine cards into the 4 left-rail panes
+  const tenMin = container.querySelector('#v34-tenmin-routine');
+  let afterConcept = [];
+  if (tenMin) {
+    const tmCards = Array.from(tenMin.children);
+    tmCards.forEach(card => {
+      const txt = (card.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/10분 학습 루틴|질문 열기/.test(txt)) {
+        buckets[0].nodes.push(card);
+      } else if (/흔한 오해/.test(txt)) {
+        afterConcept.push(card);
+      } else if (/두 가지 사례 비교|내 사주 1분 체크/.test(txt)) {
+        buckets[1].nodes.push(card);
+      } else if (/오늘의 실천|한 줄 메모|이어서 함께 보기/.test(txt)) {
+        afterConcept.push({ _bucket: 3, el: card });
+      } else {
+        afterConcept.push(card);
+      }
+    });
+    tenMin.remove();
+  }
+
+  // Place core step articles in their exact logical order
+  buckets[0].nodes.push(targetArticles[0]);
+  afterConcept.forEach(item => {
+    if (item && item._bucket === 3) return;
+    buckets[0].nodes.push(item);
+  });
+
+  buckets[1].nodes.push(targetArticles[1]);
+  buckets[2].nodes.push(targetArticles[2]);
+  buckets[3].nodes.push(targetArticles[3]);
+  afterConcept.forEach(item => {
+    if (item && item._bucket === 3) buckets[3].nodes.push(item.el);
+  });
 
   const splitEl = _v53BuildSplit(
-    items,
+    buckets,
     _v53TodayIdx,
     (idx) => { _v53TodayIdx = idx; },
     'v53-today-split'
@@ -7910,35 +7959,39 @@ function applyV53SplitToToday() {
 function _v53ShortReportLabel(node, fallbackIdx) {
   const h = node.querySelector('h3, h2, summary');
   const txt = h ? (h.textContent || '').replace(/\s+/g, ' ').trim() : '';
-  if (/오행.*밸런스|합산/.test(txt)) return '오행';
-  if (/기둥|교차|1:1/.test(txt)) return '교차';
-  if (/십성|일상 리듬/.test(txt)) return '관계';
-  if (/자녀별|형제|자매/.test(txt)) return '비교';
-  if (/균형 리듬|3각/.test(txt)) return '리듬';
-  if (/타고난 기질|큰 그림/.test(txt)) return '기질';
-  if (/합·충|신살/.test(txt)) return '신살';
-  if (/월운|흐름/.test(txt)) return '운세';
-  if (/공망|납음/.test(txt)) return '심화';
-  if (/대운/.test(txt)) return '대운';
-  if (/이름/.test(txt)) return '이름';
-  if (/개운/.test(txt)) return '개운';
-  if (/배워/.test(txt)) return '학습';
-  if (txt) return txt.slice(0, 2);
-  return '항목' + (fallbackIdx + 1);
+  if (/총람/.test(txt)) return '원국';
+  if (/오행.*밸런스|합산/.test(txt)) return '원국';
+  if (/기둥|교차|1:1/.test(txt)) return '궁합';
+  if (/십성|일상 리듬/.test(txt)) return '궁합';
+  if (/자녀별|형제|자매/.test(txt)) return '궁합';
+  if (/균형 리듬|3각/.test(txt)) return '궁합';
+  if (/타고난 기질|큰 그림/.test(txt)) return '궁합';
+  if (/합·충|신살/.test(txt)) return '궁합';
+  if (/월운|흐름|세운|2027|2026/.test(txt)) return '운세';
+  if (/대운/.test(txt)) return '운세';
+  if (/공망|납음/.test(txt)) return '생활';
+  if (/이름/.test(txt)) return '생활';
+  if (/개운|실생활|적성/.test(txt)) return '생활';
+  if (/배워|학습/.test(txt)) return '생활';
+  return '원국';
 }
 
 function applyV53SplitToReport() {
   const container = document.getElementById('tab-report');
   if (!container || container.querySelector('#v53-report-split')) return;
 
-  // Prefer the app's native sub-panels (원국·만세력 / 기질·십성 / 2027·세운 / 개운·학습, or duo/tri panels)
-  const subPanels = Array.from(container.querySelectorAll(':scope > [data-rsub-panel], :scope > [data-duosub-panel], :scope > [data-trisub-panel]'));
+  // Always hide the duplicate horizontal sub-tab bar when left-rail split is active
+  const subBar = container.querySelector('#report-subtab-bar');
+  if (subBar) subBar.style.display = 'none';
+
+  // Prefer the app's native sub-panels (self / duo / tri)
+  const subPanels = Array.from(container.querySelectorAll('[data-rsub-panel], [data-duosub-panel], [data-trisub-panel]'));
   if (subPanels.length >= 2) {
-    // Hide the redundant horizontal sub-tab pill bar right above the panels
-    Array.from(container.children).forEach(el => {
-      if (el.querySelector && el.querySelector('[data-rsub-btn], [data-duosub-btn], [data-trisub-btn]')) {
-        el.style.display = 'none';
-      }
+    container.querySelectorAll('[data-rsub-btn], [data-duosub-btn], [data-trisub-btn]').forEach(btn => {
+      const bar = btn.closest('.grid, .flex') || btn.parentElement;
+      if (bar && bar !== container) bar.style.display = 'none';
+      const outer = bar && bar.parentElement;
+      if (outer && outer !== container && outer.children.length === 1) outer.style.display = 'none';
     });
 
     const isSingle = (typeof reportSelectedPerson === 'undefined' || reportSelectedPerson === 'self');
@@ -7962,6 +8015,15 @@ function applyV53SplitToReport() {
       };
     });
 
+    // v54: Ensure any top-level "사주 총람 / 궁합 총람" hero card is included inside pane 0 ("1 원국")
+    Array.from(container.children).forEach(ch => {
+      if (ch === subBar || ch.contains && subPanels.some(p => ch === p || ch.contains(p))) return;
+      const h = ch.querySelector && ch.querySelector('h2');
+      if (h && /총람/.test(h.textContent || '')) {
+        items[0].nodes.unshift(ch);
+      }
+    });
+
     if (_v53ReportIdx >= items.length) _v53ReportIdx = 0;
     const splitEl = _v53BuildSplit(
       items,
@@ -7973,27 +8035,46 @@ function applyV53SplitToReport() {
     return;
   }
 
-  // Fallback for multi-child / other layouts
+  // v54: Fallback (e.g. 세 가족 / 우리 가족 궁합 tri mode) — group cleanly into 4 buckets
   const children = Array.from(container.children);
   if (children.length < 3) return;
-  const contentNodes = children.slice(1).filter(el => !(el.querySelector && el.querySelector('[data-rchild-idx]')));
+  const contentNodes = children.slice(1).filter(el => {
+    if (el === subBar) return false;
+    if (el.querySelector && el.querySelector('[data-rchild-idx]')) return false;
+    return true;
+  });
   if (contentNodes.length < 2) return;
-  const items = contentNodes.map((node, i) => ({
+
+  const bucketDefs = [
+    { key: '원국', label: '원국', nodes: [] },
+    { key: '궁합', label: '궁합', nodes: [] },
+    { key: '운세', label: '운세', nodes: [] },
+    { key: '생활', label: '생활', nodes: [] },
+  ];
+  contentNodes.forEach((node, i) => {
+    const lbl = _v53ShortReportLabel(node, i);
+    const b = bucketDefs.find(x => x.key === lbl) || bucketDefs[0];
+    b.nodes.push(node);
+  });
+
+  const nonEmpty = bucketDefs.filter(b => b.nodes.length > 0).map((b, i) => ({
     num: String(i + 1),
-    label: _v53ShortReportLabel(node, i),
-    nodes: [node],
+    label: b.label,
+    nodes: b.nodes,
   }));
-  if (_v53ReportIdx >= items.length) _v53ReportIdx = 0;
-  const splitEl = _v53BuildSplit(items, _v53ReportIdx, (idx) => { _v53ReportIdx = idx; }, 'v53-report-split');
+  if (nonEmpty.length < 2) return;
+
+  if (_v53ReportIdx >= nonEmpty.length) _v53ReportIdx = 0;
+  const splitEl = _v53BuildSplit(nonEmpty, _v53ReportIdx, (idx) => { _v53ReportIdx = idx; }, 'v53-report-split');
   container.appendChild(splitEl);
 }
 
-// Wrap renderToday & renderReport so every re-render automatically applies v53 2:8 split
+// Wrap renderToday & renderReport so every re-render automatically applies v54 1:9 split
 if (typeof renderToday === 'function') {
   const _v53OrigRenderToday = renderToday;
   renderToday = function() {
     const res = _v53OrigRenderToday.apply(this, arguments);
-    try { applyV53SplitToToday(); } catch (e) { console.error('v53 today split err:', e); }
+    try { applyV53SplitToToday(); } catch (e) { console.error('v54 today split err:', e); }
     return res;
   };
 }
@@ -8001,7 +8082,7 @@ if (typeof renderReport === 'function') {
   const _v53OrigRenderReport = renderReport;
   renderReport = function() {
     const res = _v53OrigRenderReport.apply(this, arguments);
-    try { applyV53SplitToReport(); } catch (e) { console.error('v53 report split err:', e); }
+    try { applyV53SplitToReport(); } catch (e) { console.error('v54 report split err:', e); }
     return res;
   };
 }
