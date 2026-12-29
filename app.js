@@ -7807,3 +7807,206 @@ function buildV30DuoSectionHTML(selfChart, spouseChart, commonBranches) {
 
   return barHtml + panelChart + panelChem + panel2027 + panelLife;
 }
+
+
+// === saju-study v53 : 2:8 Left Rail + Right Switching Pane (오늘 수업 · 내 사주) ===
+let _v53TodayIdx = 0;
+let _v53ReportIdx = 0;
+
+function _v53BuildSplit(items, activeIdx, onSelect, splitId) {
+  const safeIdx = (activeIdx >= 0 && activeIdx < items.length) ? activeIdx : 0;
+  const wrap = document.createElement('div');
+  wrap.className = 'v53-split';
+  wrap.id = splitId;
+
+  const rail = document.createElement('nav');
+  rail.className = 'v53-rail';
+  rail.setAttribute('aria-label', '섹션 바로가기');
+
+  const pane = document.createElement('div');
+  pane.className = 'v53-pane';
+
+  const buttons = [];
+  const groups = [];
+
+  const activate = (idx, shouldScroll) => {
+    const targetIdx = (idx >= 0 && idx < items.length) ? idx : 0;
+    buttons.forEach((b, i) => {
+      const isAct = i === targetIdx;
+      b.classList.toggle('active', isAct);
+      b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+    });
+    groups.forEach((g, i) => {
+      g.classList.toggle('v53-pane-hidden', i !== targetIdx);
+    });
+    if (typeof onSelect === 'function') onSelect(targetIdx);
+    if (shouldScroll) {
+      const rect = wrap.getBoundingClientRect();
+      if (rect.top < 56) {
+        const y = Math.max(0, window.scrollY + rect.top - 64);
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }
+  };
+
+  items.forEach((item, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'v53-rail-btn' + (idx === safeIdx ? ' active' : '');
+    btn.setAttribute('data-v53-idx', String(idx));
+    btn.setAttribute('aria-pressed', idx === safeIdx ? 'true' : 'false');
+    btn.innerHTML = (item.num ? `<span class="v53-rail-num">${item.num}</span>` : '') + `<span class="v53-rail-label">${item.label}</span>`;
+    btn.addEventListener('click', () => activate(idx, true));
+    rail.appendChild(btn);
+    buttons.push(btn);
+
+    const group = document.createElement('div');
+    group.className = 'v53-pane-group' + (idx === safeIdx ? '' : ' v53-pane-hidden');
+    group.setAttribute('data-v53-pane', String(idx));
+    item.nodes.forEach(n => {
+      if (n) group.appendChild(n);
+    });
+    pane.appendChild(group);
+    groups.push(group);
+  });
+
+  wrap.appendChild(rail);
+  wrap.appendChild(pane);
+  return wrap;
+}
+
+function applyV53SplitToToday() {
+  const container = document.getElementById('tab-today');
+  if (!container || container.querySelector('#v53-today-split')) return;
+
+  const children = Array.from(container.children);
+  const stepArticles = children.filter(el => el.tagName === 'ARTICLE');
+  if (stepArticles.length < 4) return;
+
+  const labels = [
+    { num: '1', label: '개념' },
+    { num: '2', label: '대입' },
+    { num: '3', label: '운세' },
+    { num: '4', label: '퀴즈' },
+  ];
+
+  // Take the last 4 articles (Steps 1~4) cleanly
+  const targetArticles = stepArticles.slice(-4);
+  const items = targetArticles.map((art, i) => ({
+    num: labels[i].num,
+    label: labels[i].label,
+    nodes: [art],
+  }));
+
+  const splitEl = _v53BuildSplit(
+    items,
+    _v53TodayIdx,
+    (idx) => { _v53TodayIdx = idx; },
+    'v53-today-split'
+  );
+  container.appendChild(splitEl);
+}
+
+function _v53ShortReportLabel(node, fallbackIdx) {
+  const h = node.querySelector('h3, h2, summary');
+  const txt = h ? (h.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  if (/오행.*밸런스|합산/.test(txt)) return '오행';
+  if (/기둥|교차|1:1/.test(txt)) return '교차';
+  if (/십성|일상 리듬/.test(txt)) return '관계';
+  if (/자녀별|형제|자매/.test(txt)) return '비교';
+  if (/균형 리듬|3각/.test(txt)) return '리듬';
+  if (/타고난 기질|큰 그림/.test(txt)) return '기질';
+  if (/합·충|신살/.test(txt)) return '신살';
+  if (/월운|흐름/.test(txt)) return '운세';
+  if (/공망|납음/.test(txt)) return '심화';
+  if (/대운/.test(txt)) return '대운';
+  if (/이름/.test(txt)) return '이름';
+  if (/개운/.test(txt)) return '개운';
+  if (/배워/.test(txt)) return '학습';
+  if (txt) return txt.slice(0, 2);
+  return '항목' + (fallbackIdx + 1);
+}
+
+function applyV53SplitToReport() {
+  const container = document.getElementById('tab-report');
+  if (!container || container.querySelector('#v53-report-split')) return;
+
+  // Prefer the app's native sub-panels (원국·만세력 / 기질·십성 / 2027·세운 / 개운·학습, or duo/tri panels)
+  const subPanels = Array.from(container.querySelectorAll(':scope > [data-rsub-panel], :scope > [data-duosub-panel], :scope > [data-trisub-panel]'));
+  if (subPanels.length >= 2) {
+    // Hide the redundant horizontal sub-tab pill bar right above the panels
+    Array.from(container.children).forEach(el => {
+      if (el.querySelector && el.querySelector('[data-rsub-btn], [data-duosub-btn], [data-trisub-btn]')) {
+        el.style.display = 'none';
+      }
+    });
+
+    const isSingle = (typeof reportSelectedPerson === 'undefined' || reportSelectedPerson === 'self');
+    const labels = isSingle
+      ? ['원국', '십성', '운세', '심화', '학습']
+      : ['원국', '궁합', '운세', '생활', '심화'];
+
+    const items = subPanels.map((panel, i) => {
+      panel.classList.remove('hidden');
+      const attrVal = panel.getAttribute('data-rsub-panel') || panel.getAttribute('data-duosub-panel') || panel.getAttribute('data-trisub-panel') || '';
+      let lbl = labels[i] || _v53ShortReportLabel(panel, i);
+      if (/chart/i.test(attrVal)) lbl = '원국';
+      else if (/char|trait|mind/i.test(attrVal)) lbl = '기질';
+      else if (/chem|rel/i.test(attrVal)) lbl = '궁합';
+      else if (/202|year|luck/i.test(attrVal)) lbl = '운세';
+      else if (/life|tip/i.test(attrVal)) lbl = isSingle ? '개운' : '생활';
+      return {
+        num: String(i + 1),
+        label: lbl,
+        nodes: [panel],
+      };
+    });
+
+    if (_v53ReportIdx >= items.length) _v53ReportIdx = 0;
+    const splitEl = _v53BuildSplit(
+      items,
+      _v53ReportIdx,
+      (idx) => { _v53ReportIdx = idx; },
+      'v53-report-split'
+    );
+    container.appendChild(splitEl);
+    return;
+  }
+
+  // Fallback for multi-child / other layouts
+  const children = Array.from(container.children);
+  if (children.length < 3) return;
+  const contentNodes = children.slice(1).filter(el => !(el.querySelector && el.querySelector('[data-rchild-idx]')));
+  if (contentNodes.length < 2) return;
+  const items = contentNodes.map((node, i) => ({
+    num: String(i + 1),
+    label: _v53ShortReportLabel(node, i),
+    nodes: [node],
+  }));
+  if (_v53ReportIdx >= items.length) _v53ReportIdx = 0;
+  const splitEl = _v53BuildSplit(items, _v53ReportIdx, (idx) => { _v53ReportIdx = idx; }, 'v53-report-split');
+  container.appendChild(splitEl);
+}
+
+// Wrap renderToday & renderReport so every re-render automatically applies v53 2:8 split
+if (typeof renderToday === 'function') {
+  const _v53OrigRenderToday = renderToday;
+  renderToday = function() {
+    const res = _v53OrigRenderToday.apply(this, arguments);
+    try { applyV53SplitToToday(); } catch (e) { console.error('v53 today split err:', e); }
+    return res;
+  };
+}
+if (typeof renderReport === 'function') {
+  const _v53OrigRenderReport = renderReport;
+  renderReport = function() {
+    const res = _v53OrigRenderReport.apply(this, arguments);
+    try { applyV53SplitToReport(); } catch (e) { console.error('v53 report split err:', e); }
+    return res;
+  };
+}
+// Apply immediately on initial load if already rendered
+try {
+  if (document.getElementById('tab-today') && document.getElementById('tab-today').children.length) applyV53SplitToToday();
+  if (document.getElementById('tab-report') && document.getElementById('tab-report').children.length) applyV53SplitToReport();
+} catch (e) {}
