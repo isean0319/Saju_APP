@@ -7914,15 +7914,52 @@ function _v53BuildSplit(items, activeIdx, onSelect, splitId) {
   wrap.className = 'v53-split';
   wrap.id = splitId;
 
-  const rail = document.createElement('nav');
-  rail.className = 'v53-rail';
-  rail.setAttribute('aria-label', '섹션 바로가기');
-
   const pane = document.createElement('div');
   pane.className = 'v53-pane';
 
+  const fabWrap = document.createElement('div');
+  fabWrap.className = 'v61-fab-wrap';
+  fabWrap.setAttribute('aria-label', '섹션 목차');
+
+  const menu = document.createElement('div');
+  menu.className = 'v61-fab-menu';
+  menu.setAttribute('role', 'menu');
+
+  const fabBtn = document.createElement('button');
+  fabBtn.type = 'button';
+  fabBtn.className = 'v61-fab-btn';
+  fabBtn.setAttribute('aria-expanded', 'false');
+  fabBtn.setAttribute('aria-haspopup', 'menu');
+
+  const updateFabLabel = (targetIdx) => {
+    const cur = items[targetIdx] || items[0];
+    const lbl = cur ? cur.label : '목차';
+    fabBtn.innerHTML = `<span>${lbl}</span><span class="v61-fab-count">${targetIdx + 1}/${items.length}</span>`;
+  };
+  updateFabLabel(safeIdx);
+
   const buttons = [];
   const groups = [];
+
+  const closeMenu = () => {
+    fabWrap.classList.remove('open');
+    fabBtn.setAttribute('aria-expanded', 'false');
+  };
+
+  fabBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = fabWrap.classList.toggle('open');
+    fabBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  });
+
+  const onDocClick = (e) => {
+    if (!fabWrap.isConnected) {
+      document.removeEventListener('click', onDocClick);
+      return;
+    }
+    if (!fabWrap.contains(e.target)) closeMenu();
+  };
+  document.addEventListener('click', onDocClick);
 
   const activate = (idx, shouldScroll) => {
     const targetIdx = (idx >= 0 && idx < items.length) ? idx : 0;
@@ -7934,6 +7971,8 @@ function _v53BuildSplit(items, activeIdx, onSelect, splitId) {
     groups.forEach((g, i) => {
       g.classList.toggle('v53-pane-hidden', i !== targetIdx);
     });
+    updateFabLabel(targetIdx);
+    closeMenu();
     if (typeof onSelect === 'function') onSelect(targetIdx);
     if (shouldScroll) {
       const rect = wrap.getBoundingClientRect();
@@ -7950,9 +7989,10 @@ function _v53BuildSplit(items, activeIdx, onSelect, splitId) {
     btn.className = 'v53-rail-btn' + (idx === safeIdx ? ' active' : '');
     btn.setAttribute('data-v53-idx', String(idx));
     btn.setAttribute('aria-pressed', idx === safeIdx ? 'true' : 'false');
+    btn.setAttribute('role', 'menuitem');
     btn.innerHTML = (item.num ? `<span class="v53-rail-num">${item.num}</span>` : '') + `<span class="v53-rail-label">${item.label}</span>`;
     btn.addEventListener('click', () => activate(idx, true));
-    rail.appendChild(btn);
+    menu.appendChild(btn);
     buttons.push(btn);
 
     const group = document.createElement('div');
@@ -7965,8 +8005,10 @@ function _v53BuildSplit(items, activeIdx, onSelect, splitId) {
     groups.push(group);
   });
 
-  wrap.appendChild(rail);
+  fabWrap.appendChild(menu);
+  fabWrap.appendChild(fabBtn);
   wrap.appendChild(pane);
+  wrap.appendChild(fabWrap);
   return wrap;
 }
 
