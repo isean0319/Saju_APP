@@ -3266,25 +3266,77 @@
       const seasonRaw = (climate && climate.season) ? climate.season : '봄';
       const tipClean = (climate && climate.tip) ? climate.tip.replace(/\.$/, '') : '';
       const secEl = strength.secondaryEl || strength.primaryEl;
+      const safeName = escapeAttr(chart.name);
+      const zEls = ['wood', 'fire', 'earth', 'metal', 'water'].filter(k => (chart.elements[k] || 0) === 0);
+      const highCnt = chart.elements[highElKey] || 0;
+      const lowClause = zEls.length
+        ? `<strong>${zEls.map(k => EL_KO[k]).join('·')}</strong> 기운은 원국에 0개로 비어 있어요.`
+        : `<strong>${EL_KO[chart.lowEl]}</strong> 기운은 상대적으로 적은 편이에요.`;
+      const stemOrder = '甲乙丙丁戊己庚辛壬癸';
+      const brOrder = '子丑寅卯辰巳午未申酉戌亥';
+      const seed = (Math.max(0, stemOrder.indexOf(chart.dayStem)) * 3 + Math.max(0, brOrder.indexOf(chart.monthBranch)) + zEls.length) % 4;
+      const relLead = (relations && relations.length)
+        ? `원국 안의 <strong>${relations.slice(0, 2).map(r => `${r.kind}(${r.pair})`).join(' · ')}</strong> 작용 덕분에 환경이 바뀔 때마다 몸과 마음이 빠르게 감을 잡습니다.`
+        : '원국 안에 크게 부딪히는 합·충이 적어, 요란함보다 한결같은 리듬을 오래 지켜 가는 힘이 큽니다.';
+      const shinsalCore = hasList.length
+        ? `함께 자리한 <strong>${hasList.join(' · ')}</strong>의 기운은 사람 사이의 인연과 전환점마다 은근한 도움의 결로 이어집니다.`
+        : '복잡한 신살보다 오행의 담백한 짜임새 자체가 이 명식의 가장 깔끔한 바탕이 됩니다.';
+
+      const archetypes = [
+        {
+          // 0: 계절 풍경형
+          sub: '계절과 물상으로 읽는 내 사주',
+          title: `${seasonRaw}에 놓인 ${dInfo.img} — ${topName}의 결`,
+          p1: `${safeName}님의 이야기는 <strong>${seasonRaw}(${chart.monthBranch}월)</strong> 풍경 속 <strong>${dInfo.img}(${chart.dayStem})</strong>에서 열립니다. ${STEM_STORY[chart.dayStem] || ''}`,
+          p2: `${EL_SCENE[highElKey]} <strong>${EL_KO[highElKey]}</strong>(${highCnt}개) 기운이 도드라지고 ${lowClause} ${strengthFlavor} ${grpSentence}`,
+          p3: `${lowSentence} ${shinsalLine}${relSummary}`,
+          closing: `이 명식의 중심을 편안하게 지켜 주는 열쇠는 1순위 <strong>${EL_KO[strength.primaryEl]}</strong>, 2순위 <strong>${EL_KO[secEl]}</strong>${EL_COPULA[secEl]}. ${climate.tip} ${activeYr.year}년(${activeYr.yg.stem}${activeYr.yg.branch}년)에는 “${activeYr.summary}”라는 결이 곁에 오니, 내 속도에 맞는 선택부터 차근히 쌓아 가 보세요.`
+        },
+        {
+          // 1: 기질 선제시형
+          sub: '성향의 중심부터 읽는 내 사주',
+          title: `${topName}의 리듬으로 살아가는 ${dInfo.img}`,
+          p1: `${safeName}님을 가장 먼저 설명하는 분위기는 <strong>${topName}</strong>의 결입니다. ${grpSentence} 여기에 <strong>${dInfo.img}(${chart.dayStem})</strong>의 기질이 얹혀 ${STEM_STORY[chart.dayStem] || ''}`,
+          p2: `배경이 되는 계절은 <strong>${seasonRaw}(${chart.monthBranch}월)</strong>입니다. 원국에서는 <strong>${EL_KO[highElKey]}</strong> 기운이 ${highCnt}개로 가장 뚜렷하고, ${lowClause} ${strengthFlavor}`,
+          p3: `${shinsalCore} ${relLead} ${lowSentence}`,
+          closing: `${seasonRaw}의 공기를 다듬는 실천 힌트는 분명합니다. ${climate.tip} 우선 챙길 균형 오행은 <strong>${EL_KO[strength.primaryEl]}</strong>(보조 <strong>${EL_KO[secEl]}</strong>)이며, ${activeYr.year}년(${activeYr.yg.stem}${activeYr.yg.branch}년)에는 “${activeYr.summary}” 흐름에 맞춰 호흡을 고르시면 한결 수월합니다.`
+        },
+        {
+          // 2: 오행 대비형
+          sub: '기운의 농담(濃淡)으로 읽는 내 사주',
+          title: `${EL_KO[highElKey].split('(')[0]} 기운이 짙은 ${seasonRaw}의 명식`,
+          p1: `한눈에 들어오는 대비는 분명합니다. <strong>${EL_KO[highElKey]}</strong> 기운이 ${highCnt}개로 중심을 잡는 반면, ${lowClause} ${EL_SCENE[highElKey]} ${strengthFlavor}`,
+          p2: `이런 지형 한가운데 <strong>${seasonRaw}(${chart.monthBranch}월)</strong>에 태어난 <strong>${dInfo.img}(${chart.dayStem})</strong>이 서 있습니다. ${STEM_STORY[chart.dayStem] || ''} 그래서 일상에서는 자연스럽게 ${topName}의 결이 먼저 드러납니다.`,
+          p3: `${lowSentence} ${relLead} ${shinsalCore}`,
+          closing: `${safeName}님에게 균형의 스위치는 <strong>${EL_KO[strength.primaryEl]}</strong>, 그리고 곁을 받쳐 주는 <strong>${EL_KO[secEl]}</strong>${EL_COPULA[secEl]}. ${climate.tip} 특히 ${activeYr.year}년(${activeYr.yg.stem}${activeYr.yg.branch}년)은 “${activeYr.summary}”라는 메시지가 흐르는 해이니, 비어 있는 감각을 무리하지 않고 일상 습관으로 조금씩 더해 보세요.`
+        },
+        {
+          // 3: 관계·흐름형
+          sub: '결의 움직임으로 읽는 내 사주',
+          title: `${(relations && relations.length) ? '변화와 조율이 살아 있는' : '잔잔한 호흡이 돋보이는'} ${dInfo.img}의 길`,
+          p1: `${safeName}님의 사주는 겉으로 요란하게 설명하기보다 결의 움직임으로 읽을수록 선명합니다. ${relLead} ${shinsalCore}`,
+          p2: `그 흐름의 주인은 <strong>${seasonRaw}(${chart.monthBranch}월)</strong>의 <strong>${dInfo.img}(${chart.dayStem})</strong>입니다. ${STEM_STORY[chart.dayStem] || ''}`,
+          p3: `오행 분포를 보면 <strong>${EL_KO[highElKey]}</strong>(${highCnt}개) 기운이 또렷하게 힘을 싣고, ${lowClause} ${grpSentence} ${lowSentence}`,
+          closing: `하루의 균형을 잡는 가장 쉬운 기준은 <strong>${EL_KO[strength.primaryEl]}</strong>을 1순위, <strong>${EL_KO[secEl]}</strong>을 2순위로 두는 거예요. ${climate.tip} 다가오는 ${activeYr.year}년(${activeYr.yg.stem}${activeYr.yg.branch}년)의 핵심인 “${activeYr.summary}” 흐름을 마음에 가볍게 담아 두세요.`
+        }
+      ];
+      const story = archetypes[seed];
 
       return `
         <article class="rounded-2xl bg-[#FFFDF9] border border-[#E8E2D8] p-4 sm:p-6 space-y-3.5 shadow-sm">
           <div class="flex flex-wrap items-start justify-between gap-2 border-b border-[#E8E2D8] pb-3">
             <div>
-              <div class="text-[11px] font-bold text-[#2D6A4F] tracking-wide">내 명식 이야기 · 에세이로 읽는 사주</div>
-              <h3 class="text-base sm:text-lg font-bold text-[#1F2421] mt-1 leading-snug">${seasonRaw}에 놓인 ${dInfo.img} — ${topName}의 결로 살아가는 사람</h3>
+              <div class="text-[11px] font-bold text-[#2D6A4F] tracking-wide">내 명식 이야기 · ${story.sub}</div>
+              <h3 class="text-base sm:text-lg font-bold text-[#1F2421] mt-1 leading-snug">${story.title}</h3>
             </div>
             <span class="px-2.5 py-1 rounded-full bg-[#E8F3EE] text-[#2D6A4F] text-[10px] font-bold">${strength.label}</span>
           </div>
 
           <div class="space-y-3 text-xs sm:text-sm leading-relaxed text-[#2C332E]">
-            <p>${escapeAttr(chart.name)}님의 이야기는 <strong>${seasonRaw}(${chart.monthBranch}월)</strong>이라는 계절의 풍경 속에 놓인 <strong>${dInfo.img}(${chart.dayStem})</strong>에서 시작합니다. ${STEM_STORY[chart.dayStem] || ''}</p>
-
-            <p>${EL_SCENE[highElKey]} <strong>${EL_KO[highElKey]}</strong> 기운이 도드라지고 <strong>${EL_KO[chart.lowEl]}</strong> 기운은 상대적으로 여백처럼 남아 있어요. ${strengthFlavor} ${grpSentence} ${lowSentence}</p>
-
-            <p>${shinsalLine}${relSummary}</p>
-
-            <p class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3.5 text-xs sm:text-sm leading-relaxed text-[#2C332E]">그래서 ${escapeAttr(chart.name)}님을 가장 편안하게 지켜 주는 중심 열쇠는 1순위 <strong>${EL_KO[strength.primaryEl]}</strong>, 2순위 <strong>${EL_KO[secEl]}</strong>${EL_COPULA[secEl]}. 계절의 온도를 다듬는 한 줄 힌트로는, ${climate.tip} 특히 ${activeYr.year}년(${activeYr.yg.stem}${activeYr.yg.branch}년)에는 “${activeYr.summary}”라는 흐름이 곁에 오니, 무리해서 완벽을 좇기보다 내 마음이 먼저 편안해지는 선택부터 하나씩 차근차근 쌓아 가 보세요.</p>
+            <p>${story.p1}</p>
+            <p>${story.p2}</p>
+            <p>${story.p3}</p>
+            <p class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-3.5 text-xs sm:text-sm leading-relaxed text-[#2C332E]">${story.closing}</p>
           </div>
         </article>`;
     }
@@ -5681,7 +5733,7 @@ const V34_BESPOKE_ROUTINE = {
 function cleanV35Topic(title) {
   let t = String(title || '').split(':')[0].trim();
   // Strip leading stage/order tags like "천간 1 ", "지지 5 ", "12운성 4 "
-  t = t.replace(/^(천간|지지|십성|12운성|신살|합충|기초|심화)\s*[\u2460-\u2473\d]+\s*/g, '');
+  t = t.replace(/^(천간|지지|십성|12운성|신살|합충|기초|심화)\s*[\u2460-\u2473\d]+\s+/g, '');
   // Strip parenthetical Hanja/English notes
   t = t.replace(/\s*\([^)]*\)/g, '').trim();
   // Trim trailing verbose suffixes for smoother Korean phrasing
@@ -5739,7 +5791,7 @@ function getV34StageRoutine(lesson) {
     ],
     2: [
       {
-        question: `천간 ‘${t}’의 결은 나의 평소 생각이나 표현 방식과 어떤 점이 닮아 있나요?`,
+        question: `${t.startsWith('천간') ? `‘${t}’` : `천간 ‘${t}’`}의 결은 나의 평소 생각이나 표현 방식과 어떤 점이 닮아 있나요?`,
         qaQ: '천간과 지지는 어떻게 구분해 읽는 게 가장 쉬울까요?',
         qaA: '천간(윗줄)은 생각·방향·드러나는 인상, 지지(아랫줄)는 계절·현실 환경·생활 기반으로 나누어 보면 훨씬 선명합니다.',
         caseATitle: '천간만 단독으로 볼 때',
@@ -5777,7 +5829,7 @@ function getV34StageRoutine(lesson) {
     ],
     3: [
       {
-        question: `지지 ‘${t}’는 일 년의 계절 흐름 중 어떤 온도와 분위기를 품고 있나요?`,
+        question: `${t.startsWith('지지') ? `‘${t}’` : `지지 ‘${t}’`}는 일 년의 계절 흐름 중 어떤 온도와 분위기를 품고 있나요?`,
         qaQ: '지지는 해당 띠 동물의 성격과 똑같다고 봐야 하나요?',
         qaA: '동물은 외우기 쉽게 붙인 상징이며, 정통 명리에서는 계절의 온도·습도와 지장간 구성으로 읽는 것이 정확합니다.',
         caseATitle: '동물 이미지만 볼 때',
