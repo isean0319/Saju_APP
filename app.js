@@ -2817,21 +2817,36 @@
       const wealthMap = { wood: 'earth', fire: 'metal', earth: 'water', metal: 'wood', water: 'fire' };
       const supportEl = genMap[dayEl];
 
+      const e = chart.elements || {};
+      const _elSubj = (k) => (k === 'wood' || k === 'metal') ? '이' : '가';
+      const _pickCaution = (preferred) => {
+        const blocked = new Set([strength.primaryEl, strength.secondaryEl]);
+        if (preferred && !blocked.has(preferred) && (e[preferred] || 0) > 0) return preferred;
+        const ranked = ['wood', 'fire', 'earth', 'metal', 'water']
+          .filter(k => !blocked.has(k) && (e[k] || 0) > 0)
+          .sort((a, b) => (e[b] || 0) - (e[a] || 0));
+        if (ranked.length) return ranked[0];
+        const fallback = ['wood', 'fire', 'earth', 'metal', 'water']
+          .filter(k => (e[k] || 0) > 0)
+          .sort((a, b) => (e[b] || 0) - (e[a] || 0));
+        return fallback[0] || chart.topEl || preferred || drainMap[dayEl];
+      };
+
       // 1. 억부 용신 설명
       let eokbuReason = '';
-      let cautionEl = ctrlMap[dayEl];
+      let cautionEl = _pickCaution(ctrlMap[dayEl]);
       if (strength.label.includes('신강')) {
-        eokbuReason = `원국에서 내 힘(${elName[dayEl]}·${elName[supportEl]})이 넉넉한 편이라, 기운을 부드럽게 흘려보내거나 다듬는 <strong>${elName[strength.primaryEl]}</strong>이 억부 용신 역할을 해 줘요.`;
-        cautionEl = supportEl;
+        eokbuReason = `원국에서 내 힘(${elName[dayEl]}·${elName[supportEl]})이 넉넉한 편이라, 기운을 부드럽게 흘려보내거나 다듬는 <strong>${elName[strength.primaryEl]}</strong>${_elSubj(strength.primaryEl)} 억부 용신 역할을 해 줘요.`;
+        cautionEl = _pickCaution(chart.topEl && (e[chart.topEl] || 0) >= 3 ? chart.topEl : supportEl);
       } else if (strength.label.includes('신약')) {
-        eokbuReason = `바깥 기운이 상대적으로 강한 편이라, 먼저 나를 돕고 쉬게 해 주는 <strong>${elName[strength.primaryEl]}</strong>이 억부 용신으로 중심을 잡아 줘요.`;
-        cautionEl = ctrlMap[dayEl];
+        eokbuReason = `바깥 기운이 상대적으로 강한 편이라, 먼저 나를 돕고 쉬게 해 주는 <strong>${elName[strength.primaryEl]}</strong>${_elSubj(strength.primaryEl)} 억부 용신으로 중심을 잡아 줘요.`;
+        cautionEl = _pickCaution(ctrlMap[dayEl]);
       } else {
         eokbuReason = `안팎의 힘이 고르게 균형을 이뤄서, 원국에서 가장 적은 <strong>${elName[strength.primaryEl]}</strong>을 가볍게 보태 주면 순환이 훨씬 매끄러워져요.`;
-        cautionEl = chart.highEl || drainMap[dayEl];
+        cautionEl = _pickCaution(chart.topEl || drainMap[dayEl]);
       }
 
-      // 2. 조후 용신 (월지 계절 온도·습도 기준)
+      // 2. 조후 용신 (월지 계절 온도·습도 기준, 원국 과다·기신 충돌 방지)
       const mb = chart.monthBranch;
       let johuEl = 'fire', johuDesc = '';
       if (['亥','子','丑'].includes(mb)) {
@@ -2841,19 +2856,31 @@
         johuEl = 'water';
         johuDesc = '여름에 태어난 명식이라 열기를 식히고 촉촉함을 더하는 수(水) 기운이 조후 용신으로 여유를 지켜 줘요.';
       } else if (['寅','卯','辰'].includes(mb)) {
-        johuEl = (chart.elements.fire || 0) === 0 ? 'fire' : 'metal';
+        johuEl = (e.fire || 0) === 0 ? 'fire' : 'metal';
         johuDesc = johuEl === 'fire'
           ? '초봄의 아직 서늘한 기운을 펴 주기 위해 따뜻한 햇살 같은 화(火) 기운이 보조 조후로 잘 맞아요.'
           : '봄의 생기가 넘치는 계절이라 질서를 잡아 주는 금(金) 기운이 조후 균형을 깔끔하게 다듬어 줘요.';
       } else {
-        johuEl = (chart.elements.water || 0) === 0 ? 'water' : 'fire';
+        johuEl = (e.water || 0) === 0 ? 'water' : 'fire';
         johuDesc = johuEl === 'water'
           ? '가을의 건조함을 부드럽게 적셔 주는 수(水) 기운이 조후 균형을 편안하게 맞춰 줘요.'
           : '선선해지는 가을 기운에 따뜻한 화(火) 기운을 살짝 곁들이면 생기가 오래 유지돼요.';
       }
+      if ((e[johuEl] || 0) >= 4 || johuEl === cautionEl) {
+        const altJohu = ['water', 'fire', 'metal', 'wood', 'earth']
+          .filter(k => k !== cautionEl && (e[k] || 0) < 3)
+          .sort((a, b) => (e[a] || 0) - (e[b] || 0))[0];
+        if (altJohu && altJohu !== johuEl) {
+          johuEl = altJohu;
+          johuDesc = `원국에서 이미 치우친 기운이 있어, 상대적으로 여유를 더해 주는 ${elName[johuEl]} 기운이 조후 보조로 더 편안하게 맞아요.`;
+        }
+      }
+      const activeElCount = ['wood', 'fire', 'earth', 'metal', 'water'].filter(k => (e[k] || 0) > 0).length;
+      const extremeNote = activeElCount <= 2
+        ? `<div class="rounded-lg bg-[#FAF2E1] border border-[#E8E2D8] p-2.5 text-[11px] text-[#8A5E19]"><strong>극단 집중 명식 참고:</strong> 오행이 ${activeElCount}개에만 크게 모인 구조라, 전문 명리에서는 일반 억부·조후와 함께 종격·전왕격 가능성도 함께 살핍니다.</div>`
+        : '';
 
       // 3. 통관 오행 (서로 충돌하는 큰 두 기운 사이를 잇는 다리)
-      const e = chart.elements;
       const tongPairs = [
         { a: 'metal', b: 'wood', bridge: 'water', msg: '금(金)과 목(木)이 함께 도드라져 긴장감이 생기기 쉬울 때, 수(水) 기운이 중간 다리(통관) 역할을 하며 부드럽게 이어 줘요.' },
         { a: 'water', b: 'fire', bridge: 'wood', msg: '수(水)와 화(火)의 온도 차가 클 때, 목(木) 기운이 물의 차분함을 불의 활력으로 자연스럽게 연결해 줘요.' },
@@ -2884,6 +2911,7 @@
             <span><strong>과열 주의(기신 참고):</strong> ${elName[cautionEl]}</span>
           </div>
           ${topPair ? `<div class="rounded-lg bg-[#FAF8F3] border border-[#E8E2D8] p-2.5 text-[11px] text-[#48504B]"><strong>통관(通關) 포인트 · ${elName[topPair.bridge]}:</strong> ${topPair.msg}</div>` : ''}
+          ${extremeNote}
         </div>`;
     }
 
@@ -3953,7 +3981,13 @@ ${reportSelectedPerson === 'tri' && childChart ? (
               </div>`).join('')}
           </div>
           <p class="text-xs sm:text-sm leading-relaxed text-[#2C332E]">
-            원국에서 <strong>${topGrp[0]}(${grpMeta[topGrp[0]]})</strong> 기운이 중심을 이루며, 상대적으로 <strong>${lowGrp[0]}(${grpMeta[lowGrp[0]]})</strong> 기운은 조용한 편입니다. 잘하는 쪽은 편안하게 살리면서, 비어 있는 <strong>${lowGrp[0]}</strong> 습관을 가볍게 보태면 삶의 균형이 훨씬 부드러워집니다.
+            ${(() => {
+              const zeroGrps = Object.entries(groups).filter(([, c]) => c === 0).map(([g]) => g);
+              if (zeroGrps.length >= 2) {
+                return `원국에서 <strong>${topGrp[0]}(${grpMeta[topGrp[0]]})</strong> 기운이 중심을 이루며, <strong>${zeroGrps.join('·')}</strong> 기운은 모두 0개로 비어 있습니다. 잘하는 쪽은 편안하게 살리면서, 일상에서 <strong>${zeroGrps[0]}</strong> 등 비어 있는 습관부터 가볍게 보태면 균형이 훨씬 부드러워집니다.`;
+              }
+              return `원국에서 <strong>${topGrp[0]}(${grpMeta[topGrp[0]]})</strong> 기운이 중심을 이루며, 상대적으로 <strong>${lowGrp[0]}(${grpMeta[lowGrp[0]]})</strong> 기운은 조용한 편입니다. 잘하는 쪽은 편안하게 살리면서, 비어 있는 <strong>${lowGrp[0]}</strong> 습관을 가볍게 보태면 삶의 균형이 훨씬 부드러워집니다.`;
+            })()}
           </p>
         </article>
 
@@ -7027,7 +7061,15 @@ function buildV23DeepReadingHTML(chart) {
   };
   const yongEl = chart.lowEl || sea.need;
   const lg = luckyGuide[yongEl] || luckyGuide.water;
-  const seaLg = luckyGuide[sea.need] || luckyGuide.fire;
+  const elCountsSafe = chart.elements || {};
+  let seaAuxEl = sea.need;
+  if ((elCountsSafe[seaAuxEl] || 0) >= 3) {
+    const lowAlt = ['wood', 'fire', 'earth', 'metal', 'water']
+      .filter(k => k !== yongEl && (elCountsSafe[k] || 0) < 3)
+      .sort((a, b) => (elCountsSafe[a] || 0) - (elCountsSafe[b] || 0))[0];
+    if (lowAlt) seaAuxEl = lowAlt;
+  }
+  const seaLg = luckyGuide[seaAuxEl] || luckyGuide.fire;
 
   // Count ten gods from pillars (excluding day stem)
   const tgCount = {};
@@ -7668,10 +7710,10 @@ function buildV30DuoSectionHTML(selfChart, spouseChart, commonBranches) {
               </tr>
             </thead>
             <tbody>
-              <tr><th class="py-2 px-2 text-[11px] bg-[#FAF8F3] text-[#666E68] border-b border-[#E8E2D8]">일간(나)</th><td class="py-2 border-b border-[#E8E2D8]"><span class="hanja font-bold text-sm">${selfChart.dayStem}</span> · ${dA.ko || ''}</td><td class="py-2 border-b border-[#E8E2D8]"><span class="hanja font-bold text-sm">${spouseChart.dayStem}</span> · ${dB.ko || ''}</td></tr>
-              <tr><th class="py-2 px-2 text-[11px] bg-[#FAF8F3] text-[#666E68] border-b border-[#E8E2D8]">시주·일주</th><td class="py-2 border-b border-[#E8E2D8]">${pillStr(selfChart,'시주')} · ${pillStr(selfChart,'일주')}</td><td class="py-2 border-b border-[#E8E2D8]">${pillStr(spouseChart,'시주')} · ${pillStr(spouseChart,'일주')}</td></tr>
-              <tr><th class="py-2 px-2 text-[11px] bg-[#FAF8F3] text-[#666E68] border-b border-[#E8E2D8]">월주·연주</th><td class="py-2 border-b border-[#E8E2D8]">${pillStr(selfChart,'월주')} · ${pillStr(selfChart,'연주')}</td><td class="py-2 border-b border-[#E8E2D8]">${pillStr(spouseChart,'월주')} · ${pillStr(spouseChart,'연주')}</td></tr>
-              <tr><th class="py-2 px-2 text-[11px] bg-[#FAF8F3] text-[#666E68]">보완 오행</th><td class="py-2 font-bold text-[#2D6A4F]">${EL_NAME[selfChart.lowEl] || '-'}</td><td class="py-2 font-bold text-[#2D6A4F]">${EL_NAME[spouseChart.lowEl] || '-'}</td></tr>
+              <tr><th class="py-2 px-2 text-[11px] bg-[#FAF8F3] text-[#666E68] border-b border-[#E8E2D8] whitespace-nowrap">일간(나)</th><td class="py-2 px-2 border-b border-[#E8E2D8]"><span class="hanja font-bold text-sm">${selfChart.dayStem}</span> · ${dA.ko || ''}</td><td class="py-2 border-b border-[#E8E2D8]"><span class="hanja font-bold text-sm">${spouseChart.dayStem}</span> · ${dB.ko || ''}</td></tr>
+              <tr><th class="py-2 px-2 text-[11px] bg-[#FAF8F3] text-[#666E68] border-b border-[#E8E2D8] whitespace-nowrap">시주·일주</th><td class="py-2 px-1.5 border-b border-[#E8E2D8] leading-snug"><span class="whitespace-nowrap">${pillStr(selfChart,'시주')}</span><br><span class="whitespace-nowrap">${pillStr(selfChart,'일주')}</span></td><td class="py-2 px-1.5 border-b border-[#E8E2D8] leading-snug"><span class="whitespace-nowrap">${pillStr(spouseChart,'시주')}</span><br><span class="whitespace-nowrap">${pillStr(spouseChart,'일주')}</span></td></tr>
+              <tr><th class="py-2 px-2 text-[11px] bg-[#FAF8F3] text-[#666E68] border-b border-[#E8E2D8] whitespace-nowrap">월주·연주</th><td class="py-2 px-1.5 border-b border-[#E8E2D8] leading-snug"><span class="whitespace-nowrap">${pillStr(selfChart,'월주')}</span><br><span class="whitespace-nowrap">${pillStr(selfChart,'연주')}</span></td><td class="py-2 px-1.5 border-b border-[#E8E2D8] leading-snug"><span class="whitespace-nowrap">${pillStr(spouseChart,'월주')}</span><br><span class="whitespace-nowrap">${pillStr(spouseChart,'연주')}</span></td></tr>
+              <tr><th class="py-2 px-2 text-[11px] bg-[#FAF8F3] text-[#666E68] whitespace-nowrap">보완 오행</th><td class="py-2 px-2 font-bold text-[#2D6A4F]">${EL_NAME[selfChart.lowEl] || '-'}</td><td class="py-2 px-2 font-bold text-[#2D6A4F]">${EL_NAME[spouseChart.lowEl] || '-'}</td></tr>
             </tbody>
           </table>
         </div>
@@ -8016,13 +8058,16 @@ function _v55FixReportPanelOrder(panel, isSingle) {
 }
 
 function _v53ShortReportLabel(node) {
+  const nid = node.id || '';
+  if (nid === 'v29-seun-accordions' || nid === 'v27-fortune-card') return '운세';
   const h = node.querySelector('h3, h2, summary');
   const txt = h ? (h.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  const lead = (node.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80);
   if (/총람/.test(txt)) return '원국';
   if (/오행.*밸런스|합산/.test(txt)) return '원국';
   if (/기둥|교차|1:1/.test(txt)) return '궁합';
   if (/십성|일상 리듬|타고난 기질|큰 그림|합·충|신살|균형 리듬|3각|자녀별|형제|자매/.test(txt)) return '궁합';
-  if (/월운|흐름|세운|2027|2026|대운/.test(txt)) return '운세';
+  if (/월운|흐름|세운|2027|2026|대운/.test(txt) || /2027년 스토리 해설|신년운세/.test(lead)) return '운세';
   if (/공망|납음|이름|개운|실생활|적성|배워|학습/.test(txt)) return '생활';
   return '원국';
 }
@@ -8031,16 +8076,29 @@ function applyV53SplitToReport() {
   const container = document.getElementById('tab-report');
   if (!container || container.querySelector('#v53-report-split')) return;
 
+  ['#report-subtab-bar', '#duo-subtab-bar', '#tri-subtab-bar'].forEach(sel => {
+    const el = container.querySelector(sel);
+    if (el) el.style.display = 'none';
+  });
   const subBar = container.querySelector('#report-subtab-bar');
-  if (subBar) subBar.style.display = 'none';
 
   const subPanels = Array.from(container.querySelectorAll('[data-rsub-panel], [data-duosub-panel], [data-trisub-panel]'));
   if (subPanels.length >= 2) {
     container.querySelectorAll('[data-rsub-btn], [data-duosub-btn], [data-trisub-btn]').forEach(btn => {
-      const bar = btn.closest('.grid, .flex') || btn.parentElement;
+      const bar = btn.closest('#report-subtab-bar, #duo-subtab-bar, #tri-subtab-bar, .grid, .flex') || btn.parentElement;
       if (bar && bar !== container) bar.style.display = 'none';
       const outer = bar && bar.parentElement;
-      if (outer && outer !== container && outer.children.length === 1) outer.style.display = 'none';
+      if (outer && outer !== container && outer.children.length <= 2 && !outer.querySelector('[data-rsub-panel], [data-duosub-panel], [data-trisub-panel]')) {
+        outer.style.display = 'none';
+      }
+    });
+    // Remove empty card shells inside #tab-report that only held the hidden bar
+    Array.from(container.querySelectorAll('.bg-white\\/95, .rounded-2xl')).forEach(el => {
+      if (el.id === 'duo-subtab-bar' || el.id === 'report-subtab-bar') { el.style.display = 'none'; return; }
+      const visKids = Array.from(el.children).filter(k => k.style.display !== 'none');
+      if (el.children.length > 0 && visKids.length === 0 && !el.textContent.trim()) {
+        el.style.display = 'none';
+      }
     });
 
     const isSingle = (typeof reportSelectedPerson === 'undefined' || reportSelectedPerson === 'self');
@@ -8075,6 +8133,15 @@ function applyV53SplitToReport() {
       'v53-report-split'
     );
     container.appendChild(splitEl);
+    Array.from(container.children).forEach(ch => {
+      if (ch === splitEl) return;
+      if (!ch.textContent.trim() && !ch.querySelector('input, select, button, img, svg')) {
+        ch.style.display = 'none';
+      }
+      if (ch.id === 'duo-subtab-bar' || ch.id === 'report-subtab-bar' || ch.id === 'tri-subtab-bar') {
+        ch.style.display = 'none';
+      }
+    });
     return;
   }
 
@@ -8109,6 +8176,18 @@ function applyV53SplitToReport() {
     const [heroEl] = bucketDefs[0].nodes.splice(heroIdx, 1);
     bucketDefs[0].nodes.unshift(heroEl);
   }
+  // Sort 운세 bucket chronologically (2026 -> 2027 -> 2027 스토리 -> 2026~2028 -> 대운)
+  const _triSeunScore = (el) => {
+    const id = el.id || '';
+    const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (/12개월 월운|2026년\(丙午년\)/.test(t)) return 10;
+    if (id === 'v27-fortune-card' || /2027년.*신년운세/.test(t)) return 20;
+    if (id === 'v29-seun-accordions' || /2027년 스토리 해설/.test(t)) return 30;
+    if (/3개년 세운 흐름/.test(t)) return 40;
+    if (/대운/.test(t)) return 50;
+    return 35;
+  };
+  bucketDefs[2].nodes.sort((a, b) => _triSeunScore(a) - _triSeunScore(b));
 
   const nonEmpty = bucketDefs.filter(b => b.nodes.length > 0).map((b, i) => ({
     num: String(i + 1),
@@ -8143,3 +8222,47 @@ try {
   if (document.getElementById('tab-today') && document.getElementById('tab-today').children.length) applyV53SplitToToday();
   if (document.getElementById('tab-report') && document.getElementById('tab-report').children.length) applyV53SplitToReport();
 } catch (e) {}
+
+// === saju-study v56 : Performance Optimization (Family Data Memoization) ===
+(function() {
+  if (typeof getActiveFamilyData !== 'function') return;
+  const _v56RawGetFam = getActiveFamilyData;
+  let _v56FamKey = null;
+  let _v56FamVal = null;
+  function _v56ComputeKey() {
+    try {
+      const s = (typeof state !== 'undefined' && state) ? state : {};
+      const pf = s.profile || {};
+      const yaj = (typeof localStorage !== 'undefined') ? (localStorage.getItem('saju_yajasi_mode') || '') : '';
+      return JSON.stringify([
+        s.activeProfileId || '',
+        s.savedProfiles || [],
+        pf.self || null,
+        pf.spouse || null,
+        pf.child || null,
+        pf.children || null,
+        yaj
+      ]);
+    } catch (e) {
+      return null;
+    }
+  }
+  getActiveFamilyData = function() {
+    const key = _v56ComputeKey();
+    if (key && key === _v56FamKey && _v56FamVal) return _v56FamVal;
+    const val = _v56RawGetFam.apply(this, arguments);
+    if (key) {
+      _v56FamKey = key;
+      _v56FamVal = val;
+    }
+    return val;
+  };
+  if (typeof saveState === 'function') {
+    const _v56OrigSave = saveState;
+    saveState = function() {
+      _v56FamKey = null;
+      _v56FamVal = null;
+      return _v56OrigSave.apply(this, arguments);
+    };
+  }
+})();
