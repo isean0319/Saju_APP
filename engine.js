@@ -2,63 +2,87 @@ const NAPEUM_30=["해중금(海中金)","노중화(爐中火)","대림목(大林
 function calcSajuMbti(chart){
   if(!chart||!chart.pillars||!chart.pillars.length)return null;
   const pls=chart.pillars.filter(p=>p&&p.stem&&p.branch);
-  const el=chart.elements||{wood:0,fire:0,earth:0,metal:0,water:0};
-  const yy=chart.yinyang||{yang:4,yin:4};
-  const tg={비견:0,겁재:0,식신:0,상관:0,편재:0,정재:0,편관:0,정관:0,편인:0,정인:0};
+  const yy=chart.yinyang||{yang:4,"음":4};
+  const yinCount=Number(yy["음"]!==undefined?yy["음"]:(yy.yin||0));
+  const yangCount=Number(yy.yang||0);
+  const wStemMap={"연주":0.75,"월주":1.15,"일주":0.0,"시주":0.85};
+  const wBranchMap={"연주":0.75,"월주":1.35,"일주":1.75,"시주":0.85};
+  const tgW={비견:0,겁재:0,식신:0,상관:0,편재:0,정재:0,편관:0,정관:0,편인:0,정인:0};
+  const elW={wood:0,fire:0,earth:0,metal:0,water:0};
   const branches=[];
+  let dayBranchTG="",stemHapCount=0;
   pls.forEach(p=>{
-    if(p.tenStem&&tg[p.tenStem]!==undefined)tg[p.tenStem]++;
-    if(p.tenBranch&&tg[p.tenBranch]!==undefined)tg[p.tenBranch]++;
+    const ws=wStemMap[p.label]!==undefined?wStemMap[p.label]:0.8;
+    const wb=wBranchMap[p.label]!==undefined?wBranchMap[p.label]:0.9;
+    if(p.tenStem&&tgW[p.tenStem]!==undefined)tgW[p.tenStem]+=ws;
+    if(p.tenBranch&&tgW[p.tenBranch]!==undefined)tgW[p.tenBranch]+=wb;
+    if(typeof STEM_EL!=="undefined"&&STEM_EL[p.stem])elW[STEM_EL[p.stem]]+=(p.label==="일주"?1.1:ws);
+    if(typeof BRANCH_EL!=="undefined"&&BRANCH_EL[p.branch])elW[BRANCH_EL[p.branch]]+=wb;
+    if(p.label==="일주")dayBranchTG=p.tenBranch||"";
     branches.push(p.branch);
   });
-  const bigyeop=tg.비견+tg.겁재, siksang=tg.식신+tg.상관, jaeseong=tg.편재+tg.정재, gwanseong=tg.편관+tg.정관, inseong=tg.편인+tg.정인;
+  const stems=pls.map(p=>p.stem);
+  for(let i=0;i<stems.length;i++){
+    for(let j=i+1;j<stems.length;j++){
+      if(typeof STEM_HAP!=="undefined"&&typeof pairKey==="function"&&pairKey(stems[i],stems[j],STEM_HAP))stemHapCount++;
+    }
+  }
+  const st=typeof calcStrengthEstimate==="function"?calcStrengthEstimate(chart):{score:50,label:"중화"};
+  const stScore=Number.isFinite(st.score)?st.score:50;
+  const stShort=(st.label||"중화").replace(/\(.*\)/,"").trim();
+  const isWeak=stScore<=38,isStrong=stScore>=60;
+  const bigyeopW=tgW.비견+tgW.겁재,siksangW=tgW.식신+tgW.상관,jaeseongW=tgW.편재+tgW.정재,gwanseongW=tgW.편관+tgW.정관,inseongW=tgW.편인+tgW.정인;
   const dohwa=branches.filter(b=>"子午卯酉".includes(b)).length;
   const yeokma=branches.filter(b=>"寅申巳亥".includes(b)).length;
   const hwagae=branches.filter(b=>"辰戌丑未".includes(b)).length;
+  const hyeonchim=pls.reduce((acc,p)=>acc+("甲辛卯午申".includes(p.stem)?1:0)+("甲辛卯午申".includes(p.branch)?1:0),0);
   let chungCount=0;
   for(let i=0;i<branches.length;i++){
     for(let j=i+1;j<branches.length;j++){
-      const pair=branches[i]+branches[j], rev=branches[j]+branches[i];
+      const pair=branches[i]+branches[j],rev=branches[j]+branches[i];
       if(typeof BRANCH_CHUNG!=="undefined"&&(BRANCH_CHUNG.includes(pair)||BRANCH_CHUNG.includes(rev)))chungCount++;
     }
   }
-  const toPct=score=>{const p=Math.round(50+Math.min(36,Math.abs(score)*7));return Math.max(52,Math.min(86,p));};
-  const eScore=(el.fire||0)*1.1+siksang*0.9+tg.편재*0.8+yeokma*0.6+((Number(yy.yang||0))-(Number(yy["음"]!==undefined?yy["음"]:(yy.yin||0))))*0.5-inseong*1.2-hwagae*0.7-(el.water||0)*0.4;
-  const nScore=inseong*1.1+tg.편인*0.9+tg.상관*0.7+hwagae*0.6+(el.water||0)*0.4-jaeseong*0.9-tg.정재*0.7-(el.earth||0)*0.6-(el.metal||0)*0.3;
-  const fScore=siksang*1.0+tg.정인*0.8+(el.wood||0)*0.6+(el.fire||0)*0.5+(dohwa>=2?0.7:0)-gwanseong*1.2-tg.편관*0.5-(el.metal||0)*0.9-bigyeop*0.4;
-  const pScore=siksang*0.8+tg.편재*0.9+yeokma*0.8+chungCount*1.3-gwanseong*1.0-tg.정관*0.8-tg.정재*0.9-((el.earth||0)>=2?0.6:0);
+  const mBranch=chart.monthBranch||"";
+  const isWinter="亥子丑".includes(mBranch),isSummer="巳午未".includes(mBranch);
+  const eScore=(isStrong?1.5:isWeak?-1.4:0)+elW.fire*0.65+siksangW*0.65+tgW.편재*0.55+yeokma*0.5+(yangCount-yinCount)*0.2+(isSummer?0.5:isWinter?-0.7:0)-inseongW*0.65-elW.water*0.35-hwagae*0.5;
+  const nScore=inseongW*0.72+tgW.편인*0.38+tgW.상관*0.42+elW.water*0.4+hwagae*0.5+(hyeonchim>=3?0.4:0)+(dayBranchTG==="정인"||dayBranchTG==="편인"?0.9:0)+(dayBranchTG==="상관"||dayBranchTG==="식신"?0.45:0)-jaeseongW*0.65-tgW.정재*0.35-elW.earth*0.45-bigyeopW*0.3;
+  const fScore=siksangW*0.52+tgW.정인*0.5+elW.wood*0.32+elW.fire*0.28+(dohwa>=2?0.4:0)-gwanseongW*0.85-elW.metal*0.62-tgW.편관*0.35-bigyeopW*0.28;
+  const pScore=siksangW*0.45+tgW.편재*0.55+yeokma*0.45+(dayBranchTG==="식신"||dayBranchTG==="상관"||dayBranchTG==="편재"?0.45:0)+chungCount*0.4-tgW.정관*0.9-tgW.정재*0.72-tgW.편관*0.4-stemHapCount*0.65-elW.earth*0.35;
+  const toPct=score=>Math.max(51,Math.min(86,Math.round(50+Math.min(36,Math.abs(score)*7.5))));
   const axes=[
     {
       key:"EI",label:"에너지 방향",left:"E",right:"I",
-      pred:eScore>0?"E":"I",pct:toPct(eScore),
-      reason:eScore>0?"화(불)·식상·역마 기운이 활발해 표현과 활동으로 에너지를 푸는 결이에요.":"인성·화개 기운이나 음의 결이 살아 혼자 정리하고 쉴 때 충전돼요.",
-      flipReason:eScore>0?"겉으론 화·도화·식상으로 밝고 활발해 E처럼 보이지만, 속은 혼자 충전하는 I일 수 있어요.":"내면은 조용한 I에 가깝지만, 역할이나 상황에 따라 E처럼 적극적으로 움직일 때가 많아요.",
+      pred:eScore>0?"E":"I",pct:toPct(eScore),isBorderline:toPct(eScore)<=59,
+      reason:eScore>0?"일지·월지와 신강약 가중 기준으로 화(불)·식상·역마가 살아 표현과 활동으로 푸는 결이에요.":"일지·월지 가중과 신약/인성·화개 결이 살아 혼자 정리하고 쉴 때 충전되는 쪽이에요.",
+      flipReason:eScore>0?"겉으론 화·도화·식상으로 활발해 E처럼 보이지만, 속은 혼자 충전하는 I일 수 있어요.":"내면은 조용한 I에 가깝지만, 역할이나 상황에 따라 E처럼 적극적으로 움직일 때가 많아요.",
       lessonId:eScore>0?"lv4-15":"lv1-7"
     },
     {
       key:"NS",label:"인식 방식",left:"N",right:"S",
-      pred:nScore>0?"N":"S",pct:toPct(nScore),
-      reason:nScore>0?"인성·편인·화개·상관이 살아 큰 그림과 패턴, 본질을 빨리 짚는 결이에요.":"재성·토(흙) 기운이 뚜렷해 눈에 보이는 현실·경험·디테일에 강한 결이에요.",
-      flipReason:nScore>0?"사주상 직관(N) 요소가 강하지만, 일상과 실무에선 디테일과 검증(S)을 꼼꼼히 챙기는 편이에요.":"사주엔 현실 감각(S)이 두드러지지만, 머릿속에선 본질과 가능성(N)을 폭넓게 연결해요.",
+      pred:nScore>0?"N":"S",pct:toPct(nScore),isBorderline:toPct(nScore)<=59,
+      reason:nScore>0?"일지·월지의 인성·상관·수/화개·현침 비중이 높아 큰 그림과 패턴을 빨리 짚는 결이에요.":"재성·토(흙)·비겁 비중이 뚜렷해 눈에 보이는 현실·경험·디테일에 강한 결이에요.",
+      flipReason:nScore>0?"사주상 직관(N) 요소가 강하지만, 일상과 실행에선 디테일과 검증(S)을 꼼꼼히 챙기는 편이에요.":"사주엔 현실 감각(S)이 두드러지지만, 머릿속에선 본질과 가능성(N)을 폭넓게 연결해요.",
       lessonId:nScore>0?"lv3-9":"lv3-6"
     },
     {
       key:"FT",label:"판단 기준",left:"F",right:"T",
-      pred:fScore>0?"F":"T",pct:toPct(fScore),
-      reason:fScore>0?"식상·목/화 온기가 살아 공감과 표현의 온도, 분위기 감각을 중시해요.":"관성·금(쇠) 기운이 뚜렷해 감정보다 기준·원칙·합리성을 먼저 세우는 결이에요.",
+      pred:fScore>0?"F":"T",pct:toPct(fScore),isBorderline:toPct(fScore)<=59,
+      reason:fScore>0?"식상·정인·목/화 온기가 살아 공감과 표현의 온도, 분위기 감각을 중시해요.":"관성·금(쇠) 비중이 뚜렷해 감정보다 기준·원칙·합리성을 먼저 세우는 결이에요.",
       flipReason:fScore>0?"표현과 감성(F)이 도드라져 보이지만, 속 판단은 기준과 선이 분명한 T일 수 있어요.":"겉으론 관성·금(T)으로 단단해 보이지만, 안으로는 마음과 온도를 깊이 챙기는 F 결이 있어요.",
       lessonId:fScore>0?"lv3-4":"lv3-8"
     },
     {
       key:"PJ",label:"생활 리듬",left:"P",right:"J",
-      pred:pScore>0?"P":"J",pct:toPct(pScore),
-      reason:pScore>0?"역마·편재·식상·충 기운이 있어 변화에 유연하고 열어 두는 리듬이 편해요.":"관성·정재 기운이 중심을 잡아 기준을 세우고 깔끔하게 마무리하는 J 결이에요.",
-      flipReason:pScore>0?"움직임과 유연함(P)이 커 보이지만, 실제 결정과 마무리에선 단정한 J 성향이 강할 수 있어요.":"관성·정재 때문에 겉으론 J처럼 정교하게 챙기지만, 속은 가능성을 열어 두는 P 결일 수 있어요.",
+      pred:pScore>0?"P":"J",pct:toPct(pScore),isBorderline:toPct(pScore)<=59,
+      reason:pScore>0?"역마·편재·식상·충 기운이 있어 변화에 유연하고 가능성을 열어 두는 리듬이 편해요.":"정관·정재·천간합이 중심을 잡아 기준을 세우고 깔끔하게 마무리하는 J 결이에요.",
+      flipReason:pScore>0?"움직임과 유연함(P)이 커 보이지만, 실제 결정과 마무리에선 단정한 J 성향이 강할 수 있어요.":"겉의 관성·합 때문에 J처럼 단정하게 챙기지만, 속은 가능성을 열어 두는 P 결일 수 있어요.",
       lessonId:pScore>0?"lv4-6":"lv3-8"
     }
   ];
   const predicted=axes.map(a=>a.pred).join("");
-  return{predicted:predicted,axes:axes};
+  const basis=`일지·월지 가중 · ${stShort}(${stScore}점)${dayBranchTG?` · 일지 ${dayBranchTG}`:""}`;
+  return{predicted:predicted,axes:axes,basis:basis,strengthScore:stScore,strengthLabel:stShort};
 }
 
 "undefined"!=typeof module&&module.exports&&(module.exports={getTenGod:getTenGod,jdFromUTC:jdFromUTC,sunLongitude:sunLongitude,calculateEquationOfTime:calculateEquationOfTime,formatJdKST:formatJdKST,findJeolgiJD:findJeolgiJD,calculateSajuFromSolar:calculateSajuFromSolar,getCommonBranchesFromPair:getCommonBranchesFromPair,getIljin:getIljin,getTodayKST:getTodayKST,getTenGodGroup:getTenGodGroup,pairKey:pairKey,pairIn:pairIn,getYearGanjiExact:getYearGanjiExact,getMonthGanjiForYear:getMonthGanjiForYear,getSeasonClimateInfo:getSeasonClimateInfo,calcStrengthEstimate:calcStrengthEstimate,inPairList:inPairList,getPillarPairMeta:getPillarPairMeta,analyzePillarVertical:analyzePillarVertical,calcTwelveStage:calcTwelveStage,calcGongmang:calcGongmang,calcDaewun:calcDaewun,analyzeChartRelations:analyzeChartRelations,analyzeShinsal:analyzeShinsal,calcGyeokguk:calcGyeokguk,analyzePairCross:analyzePairCross,getSuriKeyword:getSuriKeyword,getHanjaMeaning:getHanjaMeaning,analyzeHangulPronunciation:analyzeHangulPronunciation,getNameResourceElements:getNameResourceElements,lunarLeapMonth:lunarLeapMonth,lunarLeapDays:lunarLeapDays,lunarMonthDays:lunarMonthDays,lunarYearDays:lunarYearDays,lunarToSolar:lunarToSolar,getCalMeta:getCalMeta,get12Stage:get12Stage,getSeasonClimate:getSeasonClimate,analyzeStrength:analyzeStrength,getGongmang:getGongmang,detectRelations:detectRelations,detectShinsal:detectShinsal,calcSajuMbti:calcSajuMbti});

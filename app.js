@@ -12,7 +12,7 @@ function buildV67MbtiInnerHTML(chart){
   const opts='<option value="">내 실제 MBTI 선택</option>'+V67_MBTI_TYPES.map(t=>`<option value="${t}"${t===actual?" selected":""}>${t}</option>`).join("");
   const gridHTML=res.axes.map(a=>`<div class="rounded-xl bg-[#FAF8F3] border border-[#E8E2D8] p-2.5 text-center">
       <div class="text-[10px] text-[#666E68]">${a.label}</div>
-      <div class="text-xs font-bold text-[#1F2421] mt-0.5">${a.pred} <span class="text-[11px] font-semibold text-[#2D6A4F]">${a.pct}%</span></div>
+      <div class="text-xs font-bold text-[#1F2421] mt-0.5">${a.pred} <span class="text-[11px] font-semibold text-[#2D6A4F]">${a.pct}%</span>${a.isBorderline?' <span class="text-[10px] font-normal text-[#666E68]">경계</span>':""}</div>
       <div class="w-full h-1.5 rounded-full bg-[#E8E2D8] overflow-hidden mt-1.5"><div class="h-full bg-[#2D6A4F] rounded-full" style="width:${a.pct}%"></div></div>
     </div>`).join("");
   const summaryLine=actual?`<div class="rounded-xl bg-[#E8F3EE] border border-[#B7DEC9] px-3 py-2 text-xs text-[#1E563E] font-semibold flex items-center justify-between gap-2">
@@ -36,7 +36,7 @@ function buildV67MbtiInnerHTML(chart){
       <button type="button" data-jump-lesson="${a.lessonId}" class="text-[11px] font-bold text-[#2D6A4F] hover:underline cursor-pointer">관련 강의 →</button>
     </div>`;
   }).join("");
-  return`<p class="text-[11px] text-[#666E68] leading-relaxed">사주 글자를 성향 언어로 가볍게 읽어 본 재미용 비유 카드예요 (과학적 인과 아님).</p>
+  return`<p class="text-[11px] text-[#666E68] leading-relaxed">사주 글자를 성향 언어로 가볍게 읽어 본 재미용 비유 카드예요 (과학적 인과 아님). <span class="font-semibold text-[#2D6A4F]">${res.basis||""}</span></p>
     <div class="grid grid-cols-4 gap-1.5">${gridHTML}</div>
     <div class="flex items-center justify-between gap-2 bg-white rounded-xl border border-[#E8E2D8] px-3 py-2">
       <label for="v67-mbti-select" class="text-xs font-bold text-[#1F2421] shrink-0">실제 MBTI</label>
