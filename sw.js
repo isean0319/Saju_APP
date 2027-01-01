@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saju-study-cache-v69';
+const CACHE_NAME = 'saju-study-cache-v71';
 const ASSETS = [
   './',
   './index.html',
@@ -9,9 +9,7 @@ const ASSETS = [
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
-  './apple-touch-icon.png',
-  './CHANGELOG.txt',
-  './NOTICE.txt'
+  './apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
