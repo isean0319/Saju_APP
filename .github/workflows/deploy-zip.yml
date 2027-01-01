@@ -1,0 +1,32 @@
+name: Unzip & Deploy Saju PWA
+
+on:
+  push:
+    paths:
+      - 'saju_pwa_github.zip'
+
+permissions:
+  contents: write
+
+jobs:
+  unzip-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip release bundle
+        run: |
+          unzip -o saju_pwa_github.zip -d .
+          rm -f saju_pwa_github.zip
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "변경 사항 없음"
+          else
+            git commit -m "chore: auto-extract saju_pwa_github.zip"
+            git push
+          fi
