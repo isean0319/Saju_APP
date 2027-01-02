@@ -1,3 +1,11 @@
+[v76] 2027-01-02
+- 대운 정밀도: calcDaewun()의 고정 UTC-9 기준을 역사적 한국 표준시(1954~1961년 127.5° / UTC+8.5) 및 서머타임(-1시간) 보정 기준으로 통일.
+- 백업·복원 무결성: buildBackupPayload()에 savedProfiles 포함, applyBackupPayload()에서 dstAuto·yajasiMode 설정 복원 및 전역 계산 옵션 동기화 추가.
+
+[v75] 2027-01-02
+- 엔진 안정성: calculateSajuFromSolar() 실존 양력 날짜 검증(윤년·월말·비정상 문자열) 및 출생 시각 범위 검증(00:00~23:59) 가드 추가 (1,000건 자동 테스트 P0 2건·P1 7건 해결).
+- 경도 보정: getBirthCityInfo() 빈 문자열·null 경도가 0°(그리니치)로 오인되던 오류 수정 (기본값 서울 126.978° 유지).
+
 [v74] 2027-01-02
 - 엔진·성능: calcStrengthEstimate에 _strengthCache 메모이제이션(최대 64건) 추가.
 - 명리·MBTI: 40명 표본 기준으로 P/J 가중치 균형 미세 조정.
