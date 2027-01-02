@@ -1,3 +1,8 @@
+[v74] 2027-01-02
+- 엔진·성능: calcStrengthEstimate에 _strengthCache 메모이제이션(최대 64건) 추가.
+- 명리·MBTI: 40명 표본 기준으로 P/J 가중치 균형 미세 조정.
+- UI·CSS: index.html 내 중복 font-size: 16px !important 선언 1건 정리.
+
 [v73] 2027-01-01
 - UI/UX: '내 사주 × MBTI 비교'를 기질·십성 하단 인라인 카드에서 독립 팝업 모달(#mbti-modal)로 분리.
 - UI/UX: 내 사주 첫 화면(원국·만세력) 상단에 '내 사주 × MBTI 비교 · 예상 XXXX · 팝업 열기 →' 버튼을 배치해 언제든 한 번에 팝업으로 열 수 있게 개선.
